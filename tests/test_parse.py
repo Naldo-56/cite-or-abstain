@@ -122,3 +122,59 @@ def test_unknown_tag_is_reported_and_kept():
 
     assert sheet.sections[0].text == "Texte neuf\ny"
     assert warnings == ["unknown tag: Nouveau", "unknown tag: X"]
+
+
+def case(title, body):
+    return f"<Cas><Titre>{p(title)}</Titre><TitreRiche>{p(title)}</TitreRiche>{body}</Cas>"
+
+
+def cases(*items):
+    return "<BlocCas affichage='radio'>" + "".join(items) + "</BlocCas>"
+
+
+def test_text_of_a_case_carries_every_enclosing_title():
+    inner = cases(case("Moins de 11 salariés", p("Taux A.")), case("11 et plus", p("Taux B.")))
+    body = text(
+        titled(
+            "Chapitre",
+            "Taux",
+            p("Avant.")
+            + cases(case("En Alsace", p("Local.") + inner + p("Encore.")))
+            + p("Après."),
+        )
+    )
+
+    assert sections(body) == (
+        Section(("Taux",), (), "Avant."),
+        Section(("Taux",), ("En Alsace",), "Local."),
+        Section(("Taux",), ("En Alsace", "Moins de 11 salariés"), "Taux A."),
+        Section(("Taux",), ("En Alsace", "11 et plus"), "Taux B."),
+        Section(("Taux",), ("En Alsace",), "Encore."),
+        Section(("Taux",), (), "Après."),
+    )
+
+
+def test_situation_title_is_a_condition():
+    body = (
+        "<ListeSituations affichage='onglet'>"
+        f"<Situation><Titre>{p('SARL')}</Titre><TitreRiche>{p('SARL')}</TitreRiche>"
+        f"<Introduction><Texte>{p('Pour commencer.')}</Texte></Introduction>"
+        + text(titled("Chapitre", "Siège", cases(case("Même ville", p("Oui.")))))
+        + "</Situation></ListeSituations>"
+    )
+
+    assert sections(body) == (
+        Section((), ("SARL",), "Pour commencer."),
+        Section(("Siège",), ("SARL", "Même ville"), "Oui."),
+    )
+
+
+def test_floating_title_stays_inside_its_case():
+    body = text(
+        cases(case("SA", f"<TitreFlottant>{p('Vote')}</TitreFlottant>" + p("A."))) + p("B.")
+    )
+
+    assert sections(body) == (
+        Section(("Vote",), ("SA",), "A."),
+        Section((), (), "B."),
+    )

@@ -26,7 +26,17 @@ EXCLUDED = {
     "VoirAussi",
 }
 # Elements that only group other content.
-CONTAINERS = {"Contenu", "ContenuIllustre", "Introduction", "Texte"}
+CONTAINERS = {
+    "Aide",
+    "BlocCas",
+    "Contenu",
+    "ContenuIllustre",
+    "Introduction",
+    "ListeSituations",
+    "Texte",
+}
+# Elements whose title says who the content applies to.
+CASES = {"Cas", "Situation"}
 HEADED = {"Chapitre", "SousChapitre"}
 INLINE = {
     "Date",
@@ -115,45 +125,54 @@ def _parse(data: bytes) -> tuple[Sheet, list[str]]:
 @dataclass(frozen=True)
 class _Block:
     path: tuple[str, ...]
+    conditions: tuple[str, ...]
     text: str
 
 
 class _Walker:
-    """Collect the blocks of text of a sheet, each with the headings above it."""
+    """Collect the blocks of text of a sheet, each with its headings and conditions."""
 
     def __init__(self):
         self.blocks: list[_Block] = []
         self.warnings: list[str] = []
 
     def sections(self) -> tuple[Section, ...]:
-        """Group each run of blocks that share the same headings."""
-        runs = groupby(self.blocks, key=lambda block: block.path)
+        """Group each run of blocks that share the same headings and conditions."""
+        runs = groupby(self.blocks, key=lambda block: (block.path, block.conditions))
         return tuple(
-            Section(path, (), "\n".join(block.text for block in blocks)) for path, blocks in runs
+            Section(path, conditions, "\n".join(block.text for block in blocks))
+            for (path, conditions), blocks in runs
         )
 
-    def emit(self, text: str, path: tuple[str, ...]) -> None:
+    def emit(self, text: str, path: tuple[str, ...], conditions: tuple[str, ...]) -> None:
         if text:
-            self.blocks.append(_Block(path, text))
+            self.blocks.append(_Block(path, conditions, text))
 
-    def element(self, element: ElementTree.Element, path: tuple[str, ...]) -> None:
+    def element(
+        self, element: ElementTree.Element, path: tuple[str, ...], conditions: tuple[str, ...] = ()
+    ) -> None:
         tag = element.tag
         if tag in EXCLUDED:
             return
         if tag == "Paragraphe":
-            self.emit(self.inline(element), path)
+            self.emit(self.inline(element), path, conditions)
         elif tag == "ServiceEnLigne":
             label = SERVICE_LABELS.get(element.get("type"), "Service en ligne")
-            self.emit(f"{label} : {self.title(element)}", path)
+            self.emit(f"{label} : {self.title(element)}", path, conditions)
         elif tag in HEADED:
             heading = self.title(element)
-            self.children(element, (*path, heading) if heading else path)
+            self.children(element, (*path, heading) if heading else path, conditions)
+        elif tag in CASES:
+            title = self.title(element)
+            self.children(element, path, (*conditions, title) if title else conditions)
         elif tag in CONTAINERS:
-            self.children(element, path)
+            self.children(element, path, conditions)
         else:
-            self.unknown(element, path)
+            self.unknown(element, path, conditions)
 
-    def children(self, element: ElementTree.Element, path: tuple[str, ...]) -> None:
+    def children(
+        self, element: ElementTree.Element, path: tuple[str, ...], conditions: tuple[str, ...]
+    ) -> None:
         current = path
         for child in element:
             if child.tag in ("Titre", "TitreRiche"):
@@ -162,12 +181,14 @@ class _Walker:
                 # A floating title heads what follows it, up to the next heading.
                 current = (*path, self.inline(child))
                 continue
-            self.element(child, path if child.tag in HEADED else current)
+            self.element(child, path if child.tag in HEADED else current, conditions)
 
-    def unknown(self, element: ElementTree.Element, path: tuple[str, ...]) -> None:
+    def unknown(
+        self, element: ElementTree.Element, path: tuple[str, ...], conditions: tuple[str, ...]
+    ) -> None:
         """Keep the text of a tag we do not know, and say so."""
         self.warnings.append(f"unknown tag: {element.tag}")
-        self.emit(_clean("".join(element.itertext())), path)
+        self.emit(_clean("".join(element.itertext())), path, conditions)
 
     def title(self, element: ElementTree.Element) -> str:
         title = element.find("Titre")
