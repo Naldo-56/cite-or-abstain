@@ -102,6 +102,9 @@ test("causes come from the data", () => {
 test("only official addresses become links", () => {
   const url = "https://entreprendre.service-public.gouv.fr/vosdroits/F1";
   assert.equal(officialUrl(url), url);
+  const other = "https://www.service-public.gouv.fr/particuliers/vosdroits/F2034";
+  assert.equal(officialUrl(other), other);
+  assert.equal(officialUrl("https://www.service-public.gouv.fr.example.org/F1"), null);
   assert.equal(officialUrl("https://example.org/F1"), null);
   assert.equal(officialUrl("javascript:alert(1)"), null);
   assert.equal(officialUrl(undefined), null);
