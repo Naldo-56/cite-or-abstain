@@ -1,6 +1,9 @@
 """Ask a system every question of a set and save what happened."""
 
+import argparse
 import re
+import subprocess
+import sys
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
@@ -10,13 +13,22 @@ from pathlib import Path
 from typing import Protocol
 
 from assistant.answer import SCHEMA_WITHOUT_DOCUMENTS
-from assistant.model import Model, ModelError, ModelUnavailable
-from assistant.prompt import clean_question, without_documents
-from assistant.systems import Kind, Outcome
+from assistant.model import HttpModel, Model, ModelError, ModelUnavailable
+from assistant.prompt import (
+    SYSTEM_WITH_DOCUMENTS,
+    SYSTEM_WITHOUT_DOCUMENTS,
+    clean_question,
+    without_documents,
+)
+from assistant.retrieval import Searcher
+from assistant.settings import Settings, SettingsError, load_settings
+from assistant.systems import BasicRag, CiteOrAbstain, Kind, ModelAlone, Outcome
+from tools import questions as question_files
 from tools.questions import Question
 from tools.runs import (
     FORMAT_VERSION,
     INFO_NAME,
+    SYSTEMS,
     Commit,
     Result,
     RunInfo,
@@ -26,6 +38,11 @@ from tools.runs import (
     write_info,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
+RUNS = ROOT / "runs"
+TIMEOUT_SECONDS = 120
+MAX_TOKENS = 1500
+SEED = 42
 CRASH = "crash"
 WARM_UP_QUESTION = "Qu'est-ce qu'une entreprise ?"
 
@@ -36,6 +53,14 @@ class System(Protocol):
 
 class WarmUpFailed(Exception):
     """The model did not answer before the first question: nothing was written."""
+
+
+class Refused(Exception):
+    """The run must not be started."""
+
+
+class SearchNotAvailable(Exception):
+    pass
 
 
 @dataclass(frozen=True)
@@ -186,3 +211,121 @@ def _public_name(model: str) -> str:
     if re.match(r"[/~.\\]|[A-Za-z]:", model) or "\\" in model:
         return re.split(r"[/\\]", model)[-1]
     return model
+
+
+def build_searcher(settings: Settings) -> tuple[Searcher, dict]:
+    """The search of systems B and C, with its settings and index information to save.
+
+    The only place to connect it. What it returns is published: no address, no path.
+    """
+    raise SearchNotAvailable("search is not available yet")
+
+
+def git_commit(root: Path) -> Commit:
+    def git(*args: str) -> str:
+        command = ["git", "-C", str(root), *args]
+        return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()
+
+    try:
+        # Asked for explicitly: a user setting can hide new files.
+        changes = git("status", "--porcelain", "--untracked-files=normal")
+        return Commit(git("rev-parse", "HEAD"), bool(changes))
+    except (OSError, subprocess.CalledProcessError):
+        raise Refused("cannot read the Git commit of the code") from None
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m tools.run", description=__doc__)
+    parser.add_argument("--system", choices=SYSTEMS, required=True)
+    parser.add_argument("--questions", type=Path, required=True, help="question file")
+    parser.add_argument("--set", choices=question_files.PREFIXES, required=True)
+    parser.add_argument("--threshold", type=_finite, help="only for cite-or-abstain")
+    parser.add_argument("--model-version", help="label of the model's version, saved with the run")
+    args = parser.parse_args(argv)
+    if (args.system == "cite-or-abstain") != (args.threshold is not None):
+        parser.error("--threshold is required for cite-or-abstain and refused otherwise")
+
+    try:
+        path = _start(args)
+    except KeyboardInterrupt:
+        print("interrupted: a run that was started stays incomplete", file=sys.stderr)
+        return 130
+    except (Refused, SearchNotAvailable, SettingsError, WarmUpFailed, OSError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(f"saved: {path}")
+    return 0
+
+
+def _start(args: argparse.Namespace) -> Path:
+    digest = question_files.file_hash(args.questions)
+    questions = _read_questions(args.questions, args.set)
+    commit = git_commit(ROOT)
+    if args.set == "test":
+        _check_test_run(args.questions, commit)
+
+    settings = load_settings(env_file=ROOT / ".env")
+    model = HttpModel(settings, TIMEOUT_SECONDS, MAX_TOKENS, SEED)
+    search = None
+    prompt = SYSTEM_WITHOUT_DOCUMENTS
+    if args.system == "model-alone":
+        system = ModelAlone(model)
+    else:
+        searcher, search = build_searcher(settings)
+        prompt = SYSTEM_WITH_DOCUMENTS
+        if args.system == "basic-rag":
+            system = BasicRag(model, searcher)
+        else:
+            system = CiteOrAbstain(model, searcher, args.threshold)
+
+    metadata = Metadata(
+        system=args.system,
+        question_set=args.set,
+        questions_sha256=digest,
+        model_version=args.model_version,
+        generation={
+            "temperature": 0,  # fixed by HttpModel
+            "max_tokens": MAX_TOKENS,
+            "seed": SEED,
+            "timeout_seconds": TIMEOUT_SECONDS,
+        },
+        system_prompt=prompt,
+        threshold=args.threshold,
+        search=search,
+        commit=commit,
+    )
+    return run(system, questions, RUNS, metadata, model=model)
+
+
+def _read_questions(path: Path, name: str) -> tuple[Question, ...]:
+    loaded = question_files.load_questions(path)
+    if loaded.problems:
+        raise Refused("the question file has problems: " + "; ".join(loaded.problems))
+    # Otherwise the test file could be run as development, without the checks of a test run.
+    if loaded.set != name:
+        raise Refused(f"the question file holds the {loaded.set} set, not {name}")
+    if not loaded.questions:
+        raise Refused("the question file has no question")
+    return loaded.questions
+
+
+def _check_test_run(path: Path, commit: Commit) -> None:
+    hash_path = question_files.HASH_PATH
+    if not hash_path.exists():
+        raise Refused(f"the test set is not frozen: there is no {hash_path.name}")
+    frozen = question_files.check_frozen(path, hash_path)
+    if not frozen.ok:
+        raise Refused(frozen.message)
+    if commit.uncommitted:
+        raise Refused("a test run needs a Git tree without uncommitted changes")
+
+
+def _finite(text: str) -> float:
+    value = float(text)
+    if not isfinite(value):
+        raise argparse.ArgumentTypeError("the threshold must be a finite number")
+    return value
+
+
+if __name__ == "__main__":
+    sys.exit(main())

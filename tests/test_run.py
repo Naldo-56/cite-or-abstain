@@ -1,4 +1,5 @@
 import json
+import subprocess
 from dataclasses import replace
 from datetime import UTC, date, datetime
 
@@ -9,8 +10,10 @@ from assistant.model import Completion, FakeModel, ModelError, ModelUnavailable
 from assistant.retrieval import SearchResult, SearchUnavailable
 from assistant.systems import BasicRag, CiteOrAbstain, Kind, ModelAlone
 from pipeline.passages import Passage
-from tools.questions import Question
-from tools.run import Metadata, WarmUpFailed, run
+from tools import questions as question_files
+from tools import run as command
+from tools.questions import Question, file_hash
+from tools.run import Metadata, Refused, WarmUpFailed, git_commit, run
 from tools.runs import Commit, read_run
 
 PASSAGE = Passage(
@@ -240,3 +243,225 @@ def test_model_names_that_are_files_lose_their_directory(tmp_path):
     assert saved.info.models_returned == ("small.gguf",)
     assert (saved.results[0].prompt_tokens, saved.results[0].completion_tokens) == (10, 5)
     assert "planted" not in written(tmp_path).replace("planted fact", "")
+
+
+PLANTED = {
+    "DATABASE_URL": "postgresql://planted_user:planted_password@planted.example/db",
+    "LLM_BASE_URL": "http://planted.example/v1",
+    "LLM_MODEL": "small",
+    "LLM_API_KEY": "sk-planted",
+}
+CLEAN = Commit("c" * 40, False)
+
+
+@pytest.fixture
+def setup(tmp_path, monkeypatch):
+    """The command with planted settings, a fake model and temporary folders."""
+
+    class Setup:
+        def __init__(self):
+            self.runs = tmp_path / "runs"
+            self.hash_path = tmp_path / "test.sha256"
+            self.commit = CLEAN
+            self.replies = [WARM, alone()]
+            self.models = []
+
+        def question_file(self, name="development"):
+            path = tmp_path / f"{name}.json"
+            item = {
+                "id": "D01" if name == "development" else "T01",
+                "type": "close",
+                "question": "Une question ?",
+                "expected": "abstain",
+                "note": "planted fact",
+            }
+            data = {"set": name, "snapshot_sha256": "0" * 64, "questions": [item]}
+            path.write_text(json.dumps(data), encoding="utf-8")
+            return path
+
+        def run(self, *options, system="model-alone", name="development", path=None):
+            path = path or self.question_file(name)
+            args = ["--system", system, "--questions", str(path), "--set", name]
+            return command.main([*args, *options])
+
+    setup = Setup()
+
+    def fake_model(settings, timeout, max_tokens, seed):
+        model = FakeModel(setup.replies)
+        model.name = settings.llm_model
+        setup.models.append((timeout, max_tokens, seed))
+        return model
+
+    for name, value in PLANTED.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setattr(command, "ROOT", tmp_path)
+    monkeypatch.setattr(command, "RUNS", setup.runs)
+    monkeypatch.setattr(command, "HttpModel", fake_model)
+    monkeypatch.setattr(command, "git_commit", lambda root: setup.commit)
+    monkeypatch.setattr(question_files, "HASH_PATH", setup.hash_path)
+    return setup
+
+
+def only_run(setup):
+    (folder,) = setup.runs.iterdir()
+    return read_run(folder)
+
+
+def test_the_command_runs_the_model_alone(setup, capsys):
+    assert setup.run("--model-version", "2026-12") == 0
+
+    saved = only_run(setup)
+    info = saved.info
+    assert info.questions_sha256 == file_hash(setup.runs.parent / "development.json")
+    assert (info.model, info.model_version, info.commit) == ("small", "2026-12", CLEAN)
+    assert (info.threshold, info.search) == (None, None)
+    assert info.system_prompt.startswith("Tu réponds")
+    assert info.generation == {
+        "temperature": 0,
+        "max_tokens": 1500,
+        "seed": 42,
+        "timeout_seconds": 120,
+    }
+    assert setup.models == [(120, 1500, 42)]
+    assert len(saved.results) == 1
+    assert "saved:" in capsys.readouterr().out
+
+
+def test_no_setting_or_local_path_reaches_the_files(setup):
+    setup.replies = [WARM, RuntimeError(" ".join(PLANTED.values()))]
+
+    assert setup.run() == 0
+
+    text = written(setup.runs)
+    assert "planted" not in text
+    assert str(setup.runs.parent) not in text
+
+
+@pytest.mark.parametrize("system", ["basic-rag", "cite-or-abstain"])
+def test_search_is_not_available_yet(setup, capsys, system):
+    options = ["--threshold", "0.5"] if system == "cite-or-abstain" else []
+
+    assert setup.run(*options, system=system) == 1
+
+    assert "search is not available yet" in capsys.readouterr().err
+    assert not setup.runs.exists()
+
+
+@pytest.mark.parametrize("system", ["basic-rag", "cite-or-abstain"])
+def test_the_command_runs_a_system_that_searches(setup, monkeypatch, system):
+    built = FakeSearcher(found()), {"passages": 1}
+    monkeypatch.setattr(command, "build_searcher", lambda settings: built)
+    setup.replies = [WARM, reply()]
+    threshold = 0.5 if system == "cite-or-abstain" else None
+    options = ["--threshold", "0.5"] if threshold else []
+
+    assert setup.run(*options, system=system) == 0
+
+    saved = only_run(setup)
+    assert (saved.info.system, saved.info.threshold) == (system, threshold)
+    assert saved.info.search == {"passages": 1}
+    assert "passages" in saved.info.system_prompt
+    assert saved.results[0].kind is Kind.ANSWER
+
+
+@pytest.mark.parametrize(
+    ("system", "options"),
+    [
+        ("cite-or-abstain", []),
+        ("cite-or-abstain", ["--threshold", "nan"]),
+        ("model-alone", ["--threshold", "0.5"]),
+        ("basic-rag", ["--threshold", "0"]),
+    ],
+)
+def test_the_threshold_belongs_to_cite_or_abstain(setup, system, options):
+    with pytest.raises(SystemExit):
+        setup.run(*options, system=system)
+
+    assert not setup.runs.exists()
+
+
+def freeze(setup):
+    path = setup.question_file("test")
+    setup.hash_path.write_text(f"{file_hash(path)}  test.json\n", encoding="utf-8")
+    return path
+
+
+def test_a_frozen_test_set_can_be_run(setup):
+    path = freeze(setup)
+
+    assert setup.run(name="test", path=path) == 0
+
+    assert only_run(setup).info.question_set == "test"
+
+
+def refused(setup, capsys, message, **options):
+    assert setup.run(**options) == 1
+    assert message in capsys.readouterr().err
+    assert setup.models == []
+    assert not setup.runs.exists()
+
+
+def test_a_test_set_that_is_not_frozen_is_refused(setup, capsys):
+    refused(setup, capsys, "not frozen", name="test")
+
+
+def test_a_wrong_hash_is_refused(setup, capsys):
+    path = freeze(setup)
+    path.write_text(path.read_text(encoding="utf-8") + " ", encoding="utf-8")
+
+    refused(setup, capsys, "differs from the frozen test set", name="test", path=path)
+
+
+def test_uncommitted_changes_are_refused_for_the_test_set_only(setup, capsys):
+    setup.commit = Commit("c" * 40, True)
+    path = freeze(setup)
+
+    refused(setup, capsys, "uncommitted changes", name="test", path=path)
+
+    assert setup.run() == 0
+    assert only_run(setup).info.commit.uncommitted
+
+
+def test_the_test_file_cannot_be_run_as_development(setup, capsys):
+    path = setup.question_file("test")
+
+    refused(setup, capsys, "holds the test set", path=path)
+
+
+def test_a_missing_question_file_is_an_error(setup, capsys, tmp_path):
+    refused(setup, capsys, "error:", path=tmp_path / "absent.json")
+
+
+def test_an_interrupted_command_says_so(setup, capsys, monkeypatch):
+    def interrupt(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(command, "run", interrupt)
+
+    assert setup.run() == 130
+    assert "incomplete" in capsys.readouterr().err
+
+
+def test_the_git_commit_and_its_changes_are_read(tmp_path):
+    def git(*args):
+        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.org"]
+        options = [*identity, "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+        subprocess.run(["git", "-C", str(tmp_path), *options, *args], check=True)
+
+    git("init", "--quiet")
+    git("config", "status.showUntrackedFiles", "no")
+    git("commit", "--quiet", "--allow-empty", "-m", "Start")
+
+    clean = git_commit(tmp_path)
+    (tmp_path / "new.py").write_text("x = 1\n", encoding="utf-8")
+
+    assert len(clean.hash) == 40
+    assert not clean.uncommitted
+    assert git_commit(tmp_path) == Commit(clean.hash, True)
+
+
+def test_a_folder_without_git_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+
+    with pytest.raises(Refused):
+        git_commit(tmp_path)
