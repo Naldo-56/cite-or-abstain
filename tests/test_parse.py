@@ -331,3 +331,26 @@ def test_table_joins_stacked_headers_and_takes_new_ones():
         "Autorisation - Secteur protégé: Déclaration\n"
         "Puissance: 3 KW | Cas général: Aucune | Permis"
     )
+
+
+def test_note_starts_with_its_own_title():
+    body = text(
+        titled("ANoter", "À noter", p("Un.") + p("Deux."))
+        + titled("Attention", "Attention", f"<Liste>{item(p('trois'))}</Liste>")
+        + f"<Evolution><Titre>{p('Évolution')}</Titre><SousTitre>{p('Nouveau délai')}</SousTitre>"
+        + "</Evolution>"
+        + titled("ASavoir", "À savoir", titled("Reference", "Code"))
+    )
+
+    assert sections(body)[0].text == (
+        "À noter : Un.\nDeux.\nAttention :\n- trois\nÉvolution : Nouveau délai"
+    )
+
+
+def test_note_with_cases_heads_all_of_them():
+    body = text(titled("Complement", "Outre-mer", p("Règle.") + cases(case("Mayotte", p("Taux.")))))
+
+    assert sections(body) == (
+        Section(("Outre-mer",), (), "Règle."),
+        Section(("Outre-mer",), ("Mayotte",), "Taux."),
+    )

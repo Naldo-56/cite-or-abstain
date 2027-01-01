@@ -1,7 +1,7 @@
 """Turn an official sheet into readable sections that keep their conditions."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from itertools import groupby
 from xml.etree import ElementTree
@@ -33,8 +33,11 @@ CONTAINERS = {
     "ContenuIllustre",
     "Introduction",
     "ListeSituations",
+    "SousTitre",
     "Texte",
 }
+# Boxes whose title says how to read them: "À noter", "Attention", "Exemple"...
+NOTES = {"ANoter", "ASavoir", "Attention", "Complement", "Evolution", "Exemple", "Rappel"}
 # Elements whose title says who the content applies to.
 CASES = {"Cas", "Situation"}
 HEADED = {"Chapitre", "SousChapitre"}
@@ -159,6 +162,7 @@ class _Block:
     path: tuple[str, ...]
     conditions: tuple[str, ...]
     text: str
+    prose: bool  # False for list and table lines, which cannot follow a label
 
 
 class _Walker:
@@ -177,9 +181,15 @@ class _Walker:
             for (path, conditions), blocks in runs
         )
 
-    def emit(self, text: str, path: tuple[str, ...], conditions: tuple[str, ...]) -> None:
+    def emit(
+        self,
+        text: str,
+        path: tuple[str, ...],
+        conditions: tuple[str, ...],
+        prose: bool = True,
+    ) -> None:
         if text:
-            self.blocks.append(_Block(path, conditions, text))
+            self.blocks.append(_Block(path, conditions, text, prose))
 
     def element(
         self, element: ElementTree.Element, path: tuple[str, ...], conditions: tuple[str, ...] = ()
@@ -187,7 +197,7 @@ class _Walker:
         tag = element.tag
         if tag in EXCLUDED:
             return
-        title = self.title(element) if tag in CASES | HEADED else ""
+        title = self.title(element) if tag in CASES | HEADED | NOTES else ""
         if tag in CASES and title:
             conditions = (*conditions, title)
         condition = element.find("Condition")
@@ -205,18 +215,43 @@ class _Walker:
         if tag == "Paragraphe":
             self.emit(self.inline(element), path, conditions)
         elif tag == "Liste":
-            self.emit("\n".join(self.list_lines(element)), path, conditions)
+            self.emit("\n".join(self.list_lines(element)), path, conditions, prose=False)
         elif tag == "Tableau":
-            self.emit("\n".join(self.table_lines(element)), path, conditions)
+            self.emit("\n".join(self.table_lines(element)), path, conditions, prose=False)
         elif tag == "ServiceEnLigne":
             label = SERVICE_LABELS.get(element.get("type"), "Service en ligne")
             self.emit(f"{label} : {self.title(element)}", path, conditions)
         elif tag in HEADED:
             self.children(element, (*path, title) if title else path, conditions)
+        elif tag in NOTES:
+            self.note(element, title, path, conditions)
         elif tag in CONTAINERS | CASES | {"FragmentConditionne"}:
             self.children(element, path, conditions)
         else:
             self.unknown(element, path, conditions)
+
+    def note(
+        self,
+        element: ElementTree.Element,
+        title: str,
+        path: tuple[str, ...],
+        conditions: tuple[str, ...],
+    ) -> None:
+        inner_parts = ("BlocCas", "TitreFlottant", "*/Condition")
+        if title and any(element.find(f".//{part}") is not None for part in inner_parts):
+            # The content splits into several sections: the title has to head them all.
+            self.children(element, (*path, title), conditions)
+            return
+        start = len(self.blocks)
+        self.children(element, path, conditions)
+        if not title or len(self.blocks) == start:
+            return
+        first = self.blocks[start]
+        if first.prose:
+            self.blocks[start] = replace(first, text=f"{title} : {first.text}")
+        else:
+            label = _Block(first.path, first.conditions, f"{title} :", True)
+            self.blocks.insert(start, label)
 
     def children(
         self, element: ElementTree.Element, path: tuple[str, ...], conditions: tuple[str, ...]
