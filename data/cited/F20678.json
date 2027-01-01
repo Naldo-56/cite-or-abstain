@@ -1,0 +1,76 @@
+{
+  "id": "F20678",
+  "title": "Cessation d'activité du micro-entrepreneur (fermeture volontaire)",
+  "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F20678",
+  "updated": "2025-12-09",
+  "notice": null,
+  "sections": [
+    {
+      "path": [
+        "Introduction"
+      ],
+      "conditions": [],
+      "text": "Le micro-entrepreneur qui souhaite cesser définitivement son activité doit réaliser plusieurs démarches sociales et fiscales."
+    },
+    {
+      "path": [
+        "Déclarer la cessation d'activité"
+      ],
+      "conditions": [],
+      "text": "Dans les 30 jours qui suivent l’arrêt de l’activité, le micro-entrepreneur doit procéder à la déclaration de cessation d'activité sur le site du guichet des formalités des entreprises :\nService en ligne : Guichet des formalités des entreprises\nPour cela, il doit fournir une pièce d’identité (carte d’identité ou passeport) ou un titre de séjour permettant d’exercer une activité non salariée (pour les ressortissants étrangers).\nLa déclaration de cessation d'activité entraîne la radiation automatique du registre national des entreprises (RNE) et du registre du commerce et des sociétés (RCS) en cas d’activité commerciale."
+    },
+    {
+      "path": [
+        "Déclarer le dernier chiffre d’affaires et régler les cotisations sociales"
+      ],
+      "conditions": [],
+      "text": "Le micro-entrepreneur doit déclarer son dernier chiffre d’affaires sur le site autoentrepreneur.urssaf.fr.\n- Lorsque la déclaration de chiffre d’affaires est mensuelle : la dernière déclaration doit avoir lieu dans un délai de 30 jours suivant la date de fermeture définitive de l’entreprise.\n- Lorsque la déclaration de chiffre d’affaires est trimestrielle : la dernière déclaration de chiffre d’affaires doit avoir lieu dans le mois suivant le trimestre civil de la fermeture définitive de l’entreprise.\nService en ligne : Compte en ligne autoentrepreneur.urssaf.fr\nLors de sa dernière déclaration de chiffre d’affaires sur le site autoentrepreneur.urssaf.fr, le micro-entrepreneur doit régler ses cotisations sociales.\nIl a un délai de 30 jours à compter de la date de cessation d’activité.\nS’il a versé trop de cotisations, il est remboursé dans un délai de 30 jours.\nL'Urssaf met à disposition un simulateur pour aider le micro-entrepreneur à calculer le montant des cotisations dues avant de cesser son activité :\nSimulateur : Simulateur de cotisations sociales dues en cas de cessation d'activité d'un indépendant"
+    },
+    {
+      "path": [
+        "Reporter le montant du chiffre d’affaires dans la déclaration d’impôt sur le revenu"
+      ],
+      "conditions": [],
+      "text": "Le micro-entrepreneur est soumis soit au versement forfaitaire libératoire, soit au régime classique de la micro-entreprise :"
+    },
+    {
+      "path": [
+        "Reporter le montant du chiffre d’affaires dans la déclaration d’impôt sur le revenu"
+      ],
+      "conditions": [
+        "Versement forfaitaire libératoire de l'impôt sur le revenu (IR)"
+      ],
+      "text": "En cas de prélèvement forfaitaire libératoire, l’impôt sur le revenu (IR) est réglé en même temps que les cotisations sociales.\nAu moment de la campagne de déclaration des revenus, le micro-entrepreneur doit remplir une déclaration complémentaire n° 2042-C PRO . Il doit inscrire le chiffre d'affaires réalisé l’année N-1 du 1er janvier jusqu'à la date de cessation d’activité dans la partie « revenus industriels et commerciaux professionnels ».\nCette déclaration complémentaire doit être effectuée sur l’espace Particulier du site impots.gouv.fr :\nService en ligne : Impôts : accéder à votre espace Finances publiques\nÀ savoir : Les revenus de micro-entrepreneur ne sont pas imposés 2 fois, mais sont pris en compte dans la détermination du taux d'imposition des autres revenus du foyer fiscal."
+    },
+    {
+      "path": [
+        "Reporter le montant du chiffre d’affaires dans la déclaration d’impôt sur le revenu"
+      ],
+      "conditions": [
+        "Régime classique de la micro-entreprise"
+      ],
+      "text": "Au moment de la campagne de déclaration des revenus, le micro-entrepreneur doit remplir une déclaration complémentaire n° 2042-C PRO . Il doit inscrire le chiffre d'affaires réalisé l’année N-1 du 1er janvier jusqu'à la date de cessation d’activité dans la partie « revenus industriels et commerciaux professionnels ».\nCette déclaration complémentaire doit être effectuée sur l’espace Particulier du site impots.gouv.fr :\nService en ligne : Impôts : accéder à votre espace Finances publiques\nCes revenus seront pris en compte pour le calcul de l’impôt sur le revenu du micro-entrepreneur, et imposé au barème progressif de l’impôt sur le revenu.\nL’impôt est réglé au moment du paiement de l’impôt sur le revenu."
+    },
+    {
+      "path": [
+        "Reporter le montant du chiffre d’affaires dans la déclaration d’impôt sur le revenu"
+      ],
+      "conditions": [],
+      "text": "Pour plus de détails, vous pouvez consulter notre fiche sur le régime fiscal de la micro-entreprise."
+    },
+    {
+      "path": [
+        "Transmettre la déclaration de TVA"
+      ],
+      "conditions": [],
+      "text": "En principe, le micro-entrepreneur bénéficie du régime de la franchise en base de TVA qui le dispense de la déclaration et du paiement de la TVA. Pour bénéficier de ce régime, l'entreprise ne doit pas dépasser un certain seuil de chiffre d'affaires.\nLe micro-entrepreneur est redevable de la TVA lorsqu’il opte pour un régime réel d’imposition à la TVA ou lorsque le chiffre d’affaires dépasse le seuil de la franchise en base de TVA.\nDans les 60 jours suivant la cessation d’activité, le micro-entrepreneur doit faire une déclaration n° 3517-S-SD (CA12).\nCette déclaration doit être effectuée de manière dématérialisée (l’envoi de formulaires papiers n’est plus possible) :\n- Soit par une saisie manuelle en ligne des formulaires (mode EFI). L’entreprise les complète elle-même, en se connectant sur son espace professionnel impots.gouv.fr :\nService en ligne : Compte fiscal en ligne pour les professionnels (mode EFI)\n- Soit en passant par un logiciel d’échange spécial (mode EDI). Dans ce cas, l’entreprise ou plus généralement son mandataire (par exemple un expert-comptable) saisissent l’ensemble des informations exigées puis les télétransmettent à l’administration.\n- Soit en passant par le compte Portailpro\nService en ligne : Compte professionnel portailpro.gouv\nÀ savoir : L’administration fiscale met à disposition à titre indicatif un modèle de déclaration n° 3517-S-SD."
+    },
+    {
+      "path": [
+        "Payer la cotisation foncière des entreprises (CFE)"
+      ],
+      "conditions": [],
+      "text": "La cotisation foncière des entreprises (CFE) est due pour l’année entière par le micro-entrepreneur qui exerce son activité au 1erjanvier de l'année.\nEn cas de cessation d'activité en cours d'année, la CFE reste établie pour l'année entière mais le micro-entrepreneur peut demander une réduction du montant de la CFE pour les mois sans activité. On parle de dégrèvement de la CFE.\nPour obtenir ce dégrèvement, le micro-entrepreneur doit attendre d’avoir reçu son avis d'imposition à la CFE. Il adresse alors une réclamation par l’un des moyens suivants :\n- Depuis la messagerie sécurisée de l’espace professionnel du site impots.gouv.fr\n- Par courrier à l’adresse du service des impôts des entreprises:\nPour connaître les démarches à réaliser pour obtenir un dégrèvement de la CFE, vous pouvez consulter la page du site des impôts.\nÀ savoir : Si le chiffre d'affaires ou les recettes n'excèdent pas 5 000 € sur une période de 12 mois, le micro-entrepreneur est exonéré de CFE."
+    }
+  ]
+}

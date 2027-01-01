@@ -40,7 +40,7 @@ def make(folders: Sequence[Path], questions: Path, out: Path) -> tuple[int, int]
     ids = [question.id for question in question_set.questions]
     if len(set(ids)) != len(ids):
         raise ReviewError(f"{questions.name}: a question id is used twice")
-    runs = _read_runs(folders, digest, set(ids))
+    runs = read_runs(folders, digest, set(ids))
 
     review_id = secrets.token_hex(16)
     key = {
@@ -75,7 +75,7 @@ def make(folders: Sequence[Path], questions: Path, out: Path) -> tuple[int, int]
     return len(key["answers"]), len(key["quotes"])
 
 
-def _read_runs(folders: Sequence[Path], digest: str, ids: set[str]) -> dict[str, tuple[str, Run]]:
+def read_runs(folders: Sequence[Path], digest: str, ids: set[str]) -> dict[str, tuple[str, Run]]:
     """One complete run of each system on these questions, with its folder name."""
     runs: dict[str, tuple[str, Run]] = {}
     for folder in folders:
