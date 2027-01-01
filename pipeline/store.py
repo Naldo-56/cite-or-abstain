@@ -3,7 +3,7 @@
 Each function runs in its own transaction, or joins the one the caller has open.
 """
 
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass
 
 import psycopg
 from psycopg import sql
@@ -59,6 +59,8 @@ class IndexInfo:
     model_name: str
     model_revision: str | None
     dimension: int
+    # The same snapshot gives other passages when the cutting code changes
+    passages_sha256: str
 
 
 def create_schema(conn: psycopg.Connection, dimension: int) -> None:
@@ -100,7 +102,8 @@ def create_schema(conn: psycopg.Connection, dimension: int) -> None:
                 snapshot_sha256 text NOT NULL,
                 model_name text NOT NULL,
                 model_revision text,
-                dimension integer NOT NULL
+                dimension integer NOT NULL,
+                passages_sha256 text NOT NULL
             )
             """
         )
@@ -151,10 +154,11 @@ def replace_all(
         conn.execute("DELETE FROM index_info")
         conn.execute(
             """
-            INSERT INTO index_info (snapshot_sha256, model_name, model_revision, dimension)
-            VALUES (%s, %s, %s, %s)
+            INSERT INTO index_info
+                (snapshot_sha256, model_name, model_revision, dimension, passages_sha256)
+            VALUES (%s, %s, %s, %s, %s)
             """,
-            (info.snapshot_sha256, info.model_name, info.model_revision, info.dimension),
+            astuple(info),
         )
 
 
@@ -162,7 +166,8 @@ def read_info(conn: psycopg.Connection) -> IndexInfo | None:
     """What the current index was built from, or None before the first build."""
     with conn.transaction():
         row = conn.execute(
-            "SELECT snapshot_sha256, model_name, model_revision, dimension FROM index_info"
+            "SELECT snapshot_sha256, model_name, model_revision, dimension, passages_sha256 "
+            "FROM index_info"
         ).fetchone()
     return IndexInfo(*row) if row else None
 
