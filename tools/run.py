@@ -6,7 +6,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from math import isfinite
 from pathlib import Path
@@ -20,7 +20,7 @@ from assistant.prompt import (
     clean_question,
     without_documents,
 )
-from assistant.retrieval import Searcher
+from assistant.retrieval import Searcher, SearchUnavailable
 from assistant.settings import Settings, SettingsError, load_settings
 from assistant.systems import BasicRag, CiteOrAbstain, Kind, ModelAlone, Outcome
 from tools import questions as question_files
@@ -46,6 +46,7 @@ MAX_TOKENS = 1500
 SEED = 42
 CRASH = "crash"
 WARM_UP_QUESTION = "Qu'est-ce qu'une entreprise ?"
+SEARCH_OPTIONS = ("candidates", "limit", "rrf_constant")  # fields of SearchParameters
 
 
 class System(Protocol):
@@ -53,15 +54,11 @@ class System(Protocol):
 
 
 class WarmUpFailed(Exception):
-    """The model did not answer before the first question: nothing was written."""
+    """The model or the search failed before the first question: nothing was written."""
 
 
 class Refused(Exception):
     """The run must not be started."""
-
-
-class SearchNotAvailable(Exception):
-    pass
 
 
 @dataclass(frozen=True)
@@ -88,18 +85,23 @@ def run(
     *,
     model: Model,
     warm_up_model: Model | None = None,
+    searcher: Searcher | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> Path:
     """Record one run in a new folder inside `folder`, and return it.
 
     `model` must be the one the system uses. `warm_up_model` is the same one with more time to
-    answer, when given. An interruption propagates and leaves the run marked incomplete.
+    answer, when given. `searcher` is the one the system uses, if it searches. An interruption
+    propagates and leaves the run marked incomplete.
     """
     # Checked before anything is written: these are mistakes in the file, not results.
     cleaned = [(question.id, clean_question(question.question)) for question in questions]
     if len({identifier for identifier, _ in cleaned}) != len(cleaned):
         raise ValueError("two questions have the same id")
 
+    # The search first: it is the quicker one to fail.
+    if searcher is not None:
+        _warm_up_search(searcher)
     _warm_up(warm_up_model or model)
 
     started = now()
@@ -162,6 +164,16 @@ def _warm_up(model: Model) -> None:
         raise WarmUpFailed(f"the warm-up call to the model failed: {kind}") from None
 
 
+def _warm_up_search(searcher: Searcher) -> None:
+    """The first search is slower than the others: it must not be a measured one."""
+    try:
+        searcher.search(WARM_UP_QUESTION)
+    except SearchUnavailable as error:
+        raise WarmUpFailed(f"the warm-up search failed: {error}") from None
+    except Exception as error:  # noqa: BLE001 - any failure stops before the run
+        raise WarmUpFailed(f"the warm-up search failed: {type(error).__name__}") from None
+
+
 def _ask(system: System, identifier: str, question: str) -> tuple[Result, str | None]:
     """The result of one question, and the model name the service returned."""
     start = time.perf_counter()
@@ -218,12 +230,31 @@ def _public_name(model: str) -> str:
     return model
 
 
-def build_searcher(settings: Settings) -> tuple[Searcher, dict]:
+def build_searcher(
+    settings: Settings, chosen: dict[str, int], device: str
+) -> tuple[Searcher, dict]:
     """The search of systems B and C, with its settings and index information to save.
 
     The only place to connect it. What it returns is published: no address, no path.
     """
-    raise SearchNotAvailable("search is not available yet")
+    # Imported here: the model alone runs without any search or embedding code.
+    from assistant.search import HybridSearcher, SearchParameters, read_index_info
+    from pipeline.embed import LocalEmbedder
+
+    parameters = SearchParameters(**chosen)
+    info = read_index_info(settings.database_url)
+    try:
+        embedder = LocalEmbedder(info.model_name, info.model_revision, device)
+    except ImportError:
+        raise SearchUnavailable(
+            "the local dependencies are not installed: uv sync --group local"
+        ) from None
+    except Exception as error:  # noqa: BLE001 - its text may hold a path or an address
+        raise SearchUnavailable(
+            f"cannot load the embedding model {info.model_name} ({type(error).__name__})"
+        ) from None
+    searcher = HybridSearcher(settings.database_url, embedder, parameters)
+    return searcher, asdict(parameters) | asdict(info) | {"device": device}
 
 
 def git_commit(root: Path) -> Commit:
@@ -247,16 +278,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--set", choices=question_files.PREFIXES, required=True)
     parser.add_argument("--threshold", type=_finite, help="only for cite-or-abstain")
     parser.add_argument("--model-version", help="label of the model's version, saved with the run")
+    # No default here: they belong to SearchParameters, which the model alone does not load.
+    for name in SEARCH_OPTIONS:
+        parser.add_argument(_flag(name), type=int, help="search setting, not for model-alone")
+    parser.add_argument(
+        "--device",
+        choices=("cpu", "cuda"),
+        help="where questions are embedded (default: cpu), not for model-alone",
+    )
     args = parser.parse_args(argv)
     if (args.system == "cite-or-abstain") != (args.threshold is not None):
         parser.error("--threshold is required for cite-or-abstain and refused otherwise")
+    for name in (*SEARCH_OPTIONS, "device"):
+        if args.system == "model-alone" and getattr(args, name) is not None:
+            parser.error(f"{_flag(name)} is refused for model-alone, which does not search")
 
     try:
         path = _start(args)
     except KeyboardInterrupt:
         print("interrupted: a run that was started stays incomplete", file=sys.stderr)
         return 130
-    except (Refused, SearchNotAvailable, SettingsError, WarmUpFailed, OSError, ValueError) as error:
+    except (Refused, SearchUnavailable, SettingsError, WarmUpFailed, OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     print(f"saved: {path}")
@@ -270,14 +312,19 @@ def _start(args: argparse.Namespace) -> Path:
     if args.set == "test":
         _check_test_run(args.questions, commit)
 
-    settings = load_settings(env_file=ROOT / ".env")
+    searches = args.system != "model-alone"
+    settings = load_settings(env_file=ROOT / ".env", require_database=searches)
     model = HttpModel(settings, TIMEOUT_SECONDS, MAX_TOKENS, SEED)
-    search = None
+    searcher = search = None
     prompt, schema = SYSTEM_WITHOUT_DOCUMENTS, SCHEMA_WITHOUT_DOCUMENTS
-    if args.system == "model-alone":
+    if not searches:
         system = ModelAlone(model)
     else:
-        searcher, search = build_searcher(settings)
+        chosen = {
+            name: getattr(args, name) for name in SEARCH_OPTIONS if getattr(args, name) is not None
+        }
+        # cpu by default: the answering model occupies the graphics card.
+        searcher, search = build_searcher(settings, chosen, args.device or "cpu")
         prompt, schema = SYSTEM_WITH_DOCUMENTS, SCHEMA_WITH_DOCUMENTS
         if args.system == "basic-rag":
             system = BasicRag(model, searcher)
@@ -302,7 +349,15 @@ def _start(args: argparse.Namespace) -> Path:
         commit=commit,
     )
     warm_up_model = HttpModel(settings, WARM_UP_TIMEOUT_SECONDS, MAX_TOKENS, SEED)
-    return run(system, questions, RUNS, metadata, model=model, warm_up_model=warm_up_model)
+    return run(
+        system,
+        questions,
+        RUNS,
+        metadata,
+        model=model,
+        warm_up_model=warm_up_model,
+        searcher=searcher,
+    )
 
 
 def _read_questions(path: Path, name: str) -> tuple[Question, ...]:
@@ -326,6 +381,10 @@ def _check_test_run(path: Path, commit: Commit) -> None:
         raise Refused(frozen.message)
     if commit.uncommitted:
         raise Refused("a test run needs a Git tree without uncommitted changes")
+
+
+def _flag(name: str) -> str:
+    return "--" + name.replace("_", "-")
 
 
 def _finite(text: str) -> float:
