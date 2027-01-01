@@ -23,7 +23,8 @@ jobs:
     steps:
       - uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         id: metadata
-      # Merges by itself once the required checks pass. Not the images: CI does not build them.
+      # Merges by itself once the required checks pass. Not the images: CI never
+      # starts the assistant with its models.
       - if: >-
           !startsWith(steps.metadata.outputs.package-ecosystem, 'docker') &&
           (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||

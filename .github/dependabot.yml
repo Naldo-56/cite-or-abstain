@@ -21,7 +21,7 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
-  # The database image. The same tag is written in ci.yml and sheets.yml: change it there too.
+  # The database image. The same tag is written in ci.yml (twice) and sheets.yml: change it there too.
   - package-ecosystem: docker-compose
     directory: /
     schedule:

@@ -9,8 +9,9 @@
   passed on a commit, and it cannot be deleted or force-pushed. Only deploy keys are exempt. To
   update it, push to `dev`, wait for CI, then move `main` forward to the same commit.
 - **Dependabot** proposes updates every week. Minor and patch ones merge by themselves once the
-  checks pass; major ones and those of the Docker images, which CI does not build, wait for a
-  decision. Merge `main` back into `dev` afterwards. Such a
+  checks pass; major ones and those of the Docker images wait for a decision. The check `image`
+  builds the assistant's image and runs the Python tests in it, but never starts the assistant
+  with its models. Merge `main` back into `dev` afterwards. Such a
   merge starts no workflow on `main`: run Pages by hand if the page is concerned.
 - The release v1.0.0 holds the measured sheets.
 
