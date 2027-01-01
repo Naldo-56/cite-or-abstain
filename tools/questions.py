@@ -44,7 +44,7 @@ EXPECTED = {
 BASE_KEYS = ("id", "type", "question", "expected")
 KEYS = {
     "answer": ("sheet", "other_sheets", "depends_on_case", "passages", "facts"),
-    "correct": ("sheet", "passages", "facts"),
+    "correct": ("sheet", "other_sheets", "passages", "facts"),
     "abstain": ("note",),
 }
 
@@ -400,6 +400,7 @@ def _question(item: object, number: int, problems: list[str]) -> Question:
         values["facts"] = fields.texts("facts")
     if "other_sheets" in keys:
         values["other_sheets"] = fields.texts("other_sheets", empty_allowed=True)
+    if "depends_on_case" in keys:
         values["depends_on_case"] = fields.flag("depends_on_case")
     if "note" in keys:
         values["note"] = fields.text("note") or None

@@ -19,7 +19,7 @@ and `expected`. The other keys depend on the type, and no other key is accepted.
 | `answer` | the sheets contain the answer | `answer` | `sheet`, `other_sheets`, `depends_on_case`, `passages`, `facts` |
 | `unrelated` | the subject is not covered | `abstain` | `note` |
 | `close` | a nearby subject is covered, not this one | `abstain` | `note` |
-| `false_assumption` | the question takes something false for granted | `correct` | `sheet`, `passages`, `facts` |
+| `false_assumption` | the question takes something false for granted | `correct` | `sheet`, `other_sheets`, `passages`, `facts` |
 | | | or `abstain` | `note` |
 
 - `passages`: list of `{"sheet", "conditions", "quote"}`. The quote is word for word from a

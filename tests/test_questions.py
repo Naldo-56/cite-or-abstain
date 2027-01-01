@@ -84,9 +84,26 @@ def test_loaded_values(tmp_path):
 def test_false_assumption_may_be_corrected(tmp_path):
     data = question_set()
     corrected = answer("D20", type="false_assumption", expected="correct")
-    del corrected["other_sheets"], corrected["depends_on_case"]
+    del corrected["depends_on_case"]
+    corrected["other_sheets"] = ["F3"]
     data["questions"][-1] = corrected
-    assert validate(load(tmp_path, data)) == []
+    loaded = load(tmp_path, data)
+    assert validate(loaded) == []
+    assert loaded.questions[-1].other_sheets == ("F3",)
+    corrected["depends_on_case"] = True
+    assert validate(load(tmp_path, data)) == ["D20: unknown key depends_on_case"]
+
+
+def test_other_sheets_of_a_correction_count_in_overlap(tmp_path):
+    development = question_set()
+    corrected = answer("D01", type="false_assumption", expected="correct", other_sheets=["F3"])
+    del corrected["depends_on_case"]
+    development["questions"] = [corrected]
+    test = question_set("test")
+    test["questions"] = [answer("T01", question="Sujet différent", sheet="F3", passages=[])]
+    assert overlap(load(tmp_path, development), load(tmp_path, test)) == [
+        "sheet F3 is expected in both sets: D01, T01"
+    ]
 
 
 def test_every_problem_is_named_at_once(tmp_path):
