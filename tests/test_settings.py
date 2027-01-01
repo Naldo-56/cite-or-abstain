@@ -54,6 +54,14 @@ def test_api_key_is_not_in_repr():
     assert "secret-key" not in repr(load_settings(ENV | {"LLM_API_KEY": "secret-key"}))
 
 
+def test_database_password_is_not_in_repr():
+    url = "postgresql://user:db-password@localhost/assistant"
+    settings = load_settings(ENV | {"DATABASE_URL": url})
+
+    assert settings.database_url == url
+    assert "db-password" not in repr(settings)
+
+
 def test_reads_env_file(tmp_path):
     env_file = tmp_path / ".env"
     env_file.write_text(

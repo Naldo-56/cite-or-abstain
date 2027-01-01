@@ -16,7 +16,7 @@ class SettingsError(Exception):
 
 @dataclass(frozen=True)
 class Settings:
-    database_url: str
+    database_url: str = field(repr=False)
     llm_base_url: str
     llm_model: str
     llm_api_key: str = field(default="", repr=False)
