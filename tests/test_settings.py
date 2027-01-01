@@ -56,6 +56,16 @@ def test_names_every_missing_or_blank_variable():
     assert "secret-key" not in message
 
 
+def test_the_database_url_can_be_left_out_by_a_caller_that_never_searches():
+    env = {name: value for name, value in ENV.items() if name != "DATABASE_URL"}
+
+    assert load_settings(env, require_database=False).database_url == ""
+    with pytest.raises(SettingsError, match="DATABASE_URL"):
+        load_settings(env)
+    with pytest.raises(SettingsError, match="LLM_BASE_URL, LLM_MODEL"):
+        load_settings({}, require_database=False)
+
+
 def test_api_key_is_not_in_repr():
     assert "secret-key" not in repr(load_settings(ENV | {"LLM_API_KEY": "secret-key"}))
 

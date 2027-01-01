@@ -23,14 +23,17 @@ class Settings:
 
 
 def load_settings(
-    env: Mapping[str, str] | None = None, env_file: str | Path | None = None
+    env: Mapping[str, str] | None = None,
+    env_file: str | Path | None = None,
+    require_database: bool = True,
 ) -> Settings:
     """Build the settings from `env` (default: os.environ) and an optional file.
 
-    A variable present in `env` wins over the file.
+    A variable present in `env` wins over the file. Without `require_database`, for a
+    caller that never searches, DATABASE_URL may be missing.
     """
     values = _values(env, env_file)
-    _require(values, REQUIRED)
+    _require(values, tuple(n for n in REQUIRED if require_database or n != "DATABASE_URL"))
     return Settings(**{name.lower(): value for name, value in values.items()})
 
 

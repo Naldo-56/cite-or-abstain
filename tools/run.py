@@ -270,11 +270,12 @@ def _start(args: argparse.Namespace) -> Path:
     if args.set == "test":
         _check_test_run(args.questions, commit)
 
-    settings = load_settings(env_file=ROOT / ".env")
+    searches = args.system != "model-alone"
+    settings = load_settings(env_file=ROOT / ".env", require_database=searches)
     model = HttpModel(settings, TIMEOUT_SECONDS, MAX_TOKENS, SEED)
     search = None
     prompt, schema = SYSTEM_WITHOUT_DOCUMENTS, SCHEMA_WITHOUT_DOCUMENTS
-    if args.system == "model-alone":
+    if not searches:
         system = ModelAlone(model)
     else:
         searcher, search = build_searcher(settings)

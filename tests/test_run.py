@@ -1,7 +1,10 @@
 import json
+import os
 import subprocess
+import sys
 from dataclasses import replace
 from datetime import UTC, date, datetime
+from pathlib import Path
 
 import pytest
 
@@ -342,6 +345,45 @@ def test_the_command_runs_the_model_alone(setup, capsys):
     assert setup.models == [(120, 1500, 42), (300, 1500, 42)]
     assert len(saved.results) == 1
     assert "saved:" in capsys.readouterr().out
+
+
+MODEL_ALONE_SCRIPT = """
+import sys
+from pathlib import Path
+
+from assistant.model import FakeModel
+from tools import run as command
+
+command.ROOT = Path(sys.argv[1])
+command.RUNS = command.ROOT / "runs"
+command.git_commit = lambda root: command.Commit("c" * 40, False)
+command.HttpModel = lambda *args: FakeModel([sys.argv[3]])
+code = command.main(
+    ["--system", "model-alone", "--questions", sys.argv[2], "--set", "development"]
+)
+search = {"assistant.search", "pipeline.embed", "pipeline.store", "psycopg", "torch"}
+print("loaded:", sorted(search & sys.modules.keys()))
+sys.exit(code)
+"""
+
+
+def test_the_model_alone_needs_no_database_and_loads_no_search_code(setup):
+    # A new process: the other tests have already loaded the search.
+    env = {name: value for name, value in os.environ.items() if name != "DATABASE_URL"}
+    path = setup.question_file()
+
+    done = subprocess.run(
+        [sys.executable, "-c", MODEL_ALONE_SCRIPT, str(path.parent), str(path), alone()],
+        check=False,
+        cwd=Path(command.__file__).parents[1],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+    assert done.returncode == 0, done.stderr
+    assert "loaded: []" in done.stdout
+    assert only_run(setup).results[0].kind is Kind.ANSWER
 
 
 def test_no_setting_or_local_path_reaches_the_files(setup):
