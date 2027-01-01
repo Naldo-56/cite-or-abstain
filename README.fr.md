@@ -71,9 +71,8 @@ Une question sur 40 vaut 2,5 points.
 
 ![Comparaison des trois systèmes sur la page de résultats](docs/comparison-fr.png)
 
-La [page de résultats](web/README.md) montre les trois réponses à chacune des 40 questions, avec
-chaque citation dans son passage, et tout ce que cite-or-abstain a raté. Elle n'est pas encore en
-ligne : voir « Lancer le projet » pour l'ouvrir sur votre ordinateur.
+La **[page de résultats](https://naldo-56.github.io/cite-or-abstain/)** montre les trois réponses à chacune des 40 questions, avec
+chaque citation dans son passage, et tout ce que cite-or-abstain a raté.
 
 ## Fonctionnement
 
