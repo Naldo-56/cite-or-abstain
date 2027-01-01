@@ -1,4 +1,4 @@
-"""Write the published results from the saved files."""
+"""Write the published results and the score tables of the READMEs from the saved files."""
 
 import argparse
 import json
@@ -13,16 +13,25 @@ from tools.scores import (
     QUESTIONS,
     REVIEW,
     ROOT,
+    SAMPLE_WARNING,
     Review,
     clean,
     named_passage,
     quote_found,
     read_review,
     score,
+    table,
 )
 
 FORMAT_VERSION = 1
 RESULTS = "web/data/results.json"
+READMES = {"en": "README.md", "fr": "README.fr.md"}
+START, END = "<!-- scores:start -->", "<!-- scores:end -->"
+
+_POINTS = {
+    "en": "One question out of {questions} is {points} points.",
+    "fr": "Une question sur {questions} vaut {points} points.",
+}
 
 
 def results(review: Review, review_folder: str, manifest: dict) -> dict:
@@ -196,12 +205,45 @@ def _without_bold(value: object) -> object:
     return value
 
 
+def markdown(data: dict, language: str) -> str:
+    """The score table of a README, with its warning when the marks are a sample."""
+    totals = data["totals"]
+    lines = []
+    if data["review"]["kind"] == "sample":
+        lines += [f"**{SAMPLE_WARNING[language]}**", ""]
+    points = f"{100 / totals['questions']:g}"
+    if language == "fr":
+        points = points.replace(".", ",")
+    lines += [_POINTS[language].format(questions=totals["questions"], points=points), ""]
+    lines += [f"| | {' | '.join(SYSTEMS)} |", "| --- |" + " ---: |" * len(SYSTEMS)]
+    for label, cells in table(totals, data["scores"], language):
+        if cells is None:
+            lines.append(f"| **{label}** |" + " |" * len(SYSTEMS))
+        else:
+            lines.append(f"| {label} | {' | '.join(cells)} |")
+    return "\n".join(lines)
+
+
+def update_readme(text: str, data: dict, language: str) -> str:
+    """The README with the table between its two markers, the rest untouched."""
+    if text.count(START) != 1 or text.count(END) != 1 or text.index(START) > text.index(END):
+        raise ValueError(f"{READMES[language]} needs one {START} followed by one {END}")
+    before = text[: text.index(START) + len(START)]
+    after = text[text.index(END) :]
+    return f"{before}\n{markdown(data, language)}\n{after}"
+
+
 def published(root: Path, review_folder: str = REVIEW) -> dict[Path, str]:
     """Every file to publish, with what the saved files give for it."""
     review = read_review(root / review_folder, root / "runs", root / QUESTIONS)
     manifest = json.loads((root / MANIFEST).read_text(encoding="utf-8"))
     data = results(review, review_folder, manifest)
-    return {root / RESULTS: json.dumps(data, ensure_ascii=False, indent=1) + "\n"}
+    files = {root / RESULTS: json.dumps(data, ensure_ascii=False, indent=1) + "\n"}
+    for language, name in READMES.items():
+        path = root / name
+        if path.exists():
+            files[path] = update_readme(path.read_bytes().decode("utf-8"), data, language)
+    return files
 
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:

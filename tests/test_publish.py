@@ -1,14 +1,23 @@
 import json
 from dataclasses import replace
 
-from test_scores import SYSTEMS, default_results, passage, project, result
+from test_scores import (
+    SYSTEMS,
+    default_results,
+    marks_for,
+    passage,
+    project,
+    result,
+    save,
+)
 
 from assistant.answer import Statement
 from assistant.decision import Rejected
 from assistant.normalise import normalise
 from assistant.quote_check import QuoteReason
 from tools.publish import RESULTS, main, quoted
-from tools.scores import ROOT
+from tools.review.build import KEY_NAME
+from tools.scores import REVIEW, ROOT
 
 
 def publish(root):
@@ -107,3 +116,43 @@ def test_the_committed_quotes_are_highlighted_and_in_the_cited_sheets():
                 content = json.loads(sheet.read_text(encoding="utf-8"))
                 parts = [s["text"] for s in content["sections"]] + [content["notice"] or ""]
                 assert any(wanted in normalise(part) for part in parts), question["id"]
+
+
+def test_the_readme_tables_are_rewritten_and_checked(tmp_path, capsys):
+    root = project(tmp_path)
+    original = "# Titre\n\n<!-- scores:start -->\nold\n<!-- scores:end -->\n\nAfter.\n"
+    for name in ("README.md", "README.fr.md"):
+        (root / name).write_text(original, encoding="utf-8", newline="\n")
+    publish(root)
+    english = (root / "README.md").read_text(encoding="utf-8")
+    french = (root / "README.fr.md").read_text(encoding="utf-8")
+    for text in (english, french):
+        assert text.startswith("# Titre\n\n<!-- scores:start -->\n**")
+        assert text.endswith("<!-- scores:end -->\n\nAfter.\n")
+        assert "old" not in text
+    assert "no person has reviewed the answers yet" in english
+    assert "One question out of 5 is 20 points." in english
+    assert "| Correct | 3 (100%) | 2 (66.7%) | 2 (66.7%) |" in english
+    assert "personne n'a encore relu" in french
+    assert "Une question sur 5 vaut 20 points." in french
+    assert "| Correct | 3 (100 %) | 2 (66,7 %) | 2 (66,7 %) |" in french
+    assert main(["--check"], root) == 0
+
+    (root / "README.fr.md").write_text(original, encoding="utf-8", newline="\n")
+    capsys.readouterr()
+    assert main(["--check"], root) == 1
+    assert "README.fr.md" in capsys.readouterr().err
+
+    key = json.loads((root / REVIEW / KEY_NAME).read_text(encoding="utf-8"))
+    save(root / REVIEW / "marks.json", marks_for(key))
+    publish(root)
+    assert "Provisional" not in (root / "README.md").read_text(encoding="utf-8")
+    assert "provisoires" not in (root / "README.fr.md").read_text(encoding="utf-8")
+
+
+def test_a_readme_without_its_markers_is_refused(tmp_path, capsys):
+    root = project(tmp_path)
+    (root / "README.md").write_text("# Titre\n", encoding="utf-8")
+    assert main([], root) == 1
+    assert "README.md needs one" in capsys.readouterr().err
+    assert not (root / RESULTS).exists()
