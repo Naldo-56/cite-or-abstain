@@ -49,7 +49,7 @@ def download(url: str, out: Path, timeout: float = TIMEOUT_SECONDS) -> tuple[Pat
         # A chunked read ends quietly when the connection drops, so compare sizes.
         if expected is not None and size != int(expected):
             raise DownloadError(f"incomplete download: got {size} of {expected} bytes")
-        _check_zip(temporary)
+        check_zip(temporary)
 
         metadata = {
             "source_url": url,
@@ -79,7 +79,7 @@ def _last_modified(header: str | None) -> datetime:
     return parsed.astimezone(UTC)
 
 
-def _check_zip(path: Path) -> None:
+def check_zip(path: Path) -> None:
     try:
         with zipfile.ZipFile(path) as archive:
             damaged = archive.testzip()
