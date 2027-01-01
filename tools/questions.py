@@ -16,6 +16,21 @@ COUNTS = {
     "test": {"answer": 30, "unrelated": 4, "close": 3, "false_assumption": 3},
 }
 MIN_DEPENDS_ON_CASE = 10  # over both sets together
+# Two questions are nearly the same when this share of the meaningful words of both
+# (words in common over words in either) is reached. At 0.6, two questions of three or
+# four meaningful words that differ by one, SAS against SARL, stay distinct.
+SAME_QUESTION = 0.6
+# French words that say little about the subject, written without accents.
+STOP_WORDS = frozenset(
+    re.findall(
+        "[a-z]+",
+        """a ai as au aux avec avoir c ce ces cet cette combien comment d dans de des doit dois
+    du elle en est et etre faire faut il ils j je l la le les leur lorsque m ma mais mes mon
+    n ne nous on ont ou par pas peut peux pour pourquoi qu quand que quel quelle quelles
+    quels qui quoi s sa sans se ses si son sont suis sur t ta te tes ton tu un une vos votre
+    vous y""",
+    )
+)
 EXPECTED = {
     "answer": ("answer",),
     "unrelated": ("abstain",),
@@ -151,6 +166,50 @@ def check_passages(question_set: QuestionSet, zip_path: str | Path) -> list[str]
             elif all(sorted(section.conditions) != wanted for section in found):
                 problems.append(f"{where}: quote found, but not under these conditions")
     return problems
+
+
+def overlap(first: QuestionSet, second: QuestionSet) -> list[str]:
+    """Questions, and expected sheets, that the two sets share.
+
+    Questions are compared without case, accents, punctuation, common words or a final
+    plural letter; see SAME_QUESTION for the threshold.
+    """
+    problems = []
+    for one in first.questions:
+        for two in second.questions:
+            if _same_question(one.question, two.question):
+                problems.append(f"{one.id}, {two.id}: same or nearly the same question")
+    sheets = _expected_sheets(second)
+    for sheet, identifiers in sorted(_expected_sheets(first).items()):
+        if sheet in sheets:
+            both = ", ".join((*identifiers, *sheets[sheet]))
+            problems.append(f"sheet {sheet} is expected in both sets: {both}")
+    return problems
+
+
+def _same_question(one: str, two: str) -> bool:
+    if not one.strip() or not two.strip():
+        return False
+    if _plain(one) == _plain(two):
+        return True
+    words, others = _meaningful(one), _meaningful(two)
+    union = words | others
+    return bool(union) and len(words & others) / len(union) >= SAME_QUESTION
+
+
+def _meaningful(text: str) -> set[str]:
+    words = (word for word in _plain(text).split() if word not in STOP_WORDS)
+    return {word[:-1] if len(word) > 3 and word[-1] in "sx" else word for word in words}
+
+
+def _expected_sheets(question_set: QuestionSet) -> dict[str, list[str]]:
+    """For each sheet a set relies on, the questions that do."""
+    found: dict[str, list[str]] = {}
+    for question in question_set.questions:
+        sheets = (question.sheet, *question.other_sheets, *(p.sheet for p in question.passages))
+        for sheet in dict.fromkeys(filter(None, sheets)):
+            found.setdefault(sheet, []).append(question.id)
+    return found
 
 
 def _plain(text: str) -> str:

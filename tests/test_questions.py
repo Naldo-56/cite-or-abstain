@@ -8,6 +8,7 @@ from tools.questions import (
     check_passages,
     file_hash,
     load_questions,
+    overlap,
     validate,
 )
 
@@ -206,3 +207,31 @@ def test_wrong_quotes_conditions_and_snapshot_are_reported(tmp_path):
         "D01 passage 4: quote found, but not under these conditions",
         "D01 passage 5: sheet F2 is not read from the ZIP",
     ]
+
+
+def test_overlap_finds_near_questions_and_shared_sheets(tmp_path):
+    development = question_set()
+    test = question_set("test")
+    for question in test["questions"]:
+        question["question"] = f"Sujet {question['id']}"
+        if question["type"] == "answer":
+            question["sheet"] = "F2"
+            question["passages"][0]["sheet"] = "F2"
+    assert overlap(load(tmp_path, development), load(tmp_path, test)) == []
+    development["questions"][0]["question"] = "Quel est le délai pour déclarer une enseigne ?"
+    test["questions"][0]["question"] = "DELAIS pour declarer l'enseigne"
+    test["questions"][1]["other_sheets"] = ["F1"]
+    assert overlap(load(tmp_path, development), load(tmp_path, test))[0] == (
+        "D01, T01: same or nearly the same question"
+    )
+    assert overlap(load(tmp_path, development), load(tmp_path, test))[1].startswith(
+        "sheet F1 is expected in both sets: D01, "
+    )
+
+
+def test_questions_differing_by_their_subject_are_distinct(tmp_path):
+    development = question_set()
+    development["questions"] = [abstain("D01", "close", question="Quel capital pour une SAS ?")]
+    test = question_set("test")
+    test["questions"] = [abstain("T01", "close", question="Quel capital pour une SARL ?")]
+    assert overlap(load(tmp_path, development), load(tmp_path, test)) == []
