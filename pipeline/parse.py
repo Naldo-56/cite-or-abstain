@@ -204,6 +204,8 @@ class _Walker:
             conditions = (*conditions, *(word for word in words if word not in conditions))
         if tag == "Paragraphe":
             self.emit(self.inline(element), path, conditions)
+        elif tag == "Liste":
+            self.emit("\n".join(self.list_lines(element)), path, conditions)
         elif tag == "ServiceEnLigne":
             label = SERVICE_LABELS.get(element.get("type"), "Service en ligne")
             self.emit(f"{label} : {self.title(element)}", path, conditions)
@@ -247,6 +249,23 @@ class _Walker:
             else:
                 return None
         return found
+
+    def list_lines(self, liste: ElementTree.Element, indent: str = "") -> list[str]:
+        """One "- " line per item; what else an item holds is indented under it."""
+        lines: list[str] = []
+        for item in liste:
+            marker = "- "
+            for child in item:
+                if child.tag == "Liste":
+                    lines.extend(self.list_lines(child, indent + "  "))
+                    continue
+                if child.tag != "Paragraphe":
+                    self.warnings.append(f"unknown tag: {child.tag}")
+                text = self.inline(child)
+                if text:
+                    lines.append(indent + marker + text)
+                    marker = "  "
+        return lines
 
     def title(self, element: ElementTree.Element) -> str:
         title = element.find("Titre")

@@ -249,3 +249,22 @@ def test_content_with_an_unsayable_condition_is_left_out(condition):
     assert sheet.sections == (Section((), (), "Avant."),)
     assert len(warnings) == 1
     assert "content left out" in warnings[0] and "Secret" in warnings[0]
+
+
+def item(*content):
+    return "<Item>" + "".join(content) + "</Item>"
+
+
+def test_lists_keep_one_line_per_item():
+    inner = f"<Liste type='puce'>{item(p('en métropole'))}{item(p('outre-mer'))}</Liste>"
+    body = text(
+        p("Sont concernés :")
+        + "<Liste type='puce'>"
+        + item(p("les SARL"), inner)
+        + item(p("les SA."), p("Même cotées."))
+        + "</Liste>"
+    )
+
+    assert sections(body)[0].text == (
+        "Sont concernés :\n- les SARL\n  - en métropole\n  - outre-mer\n- les SA.\n  Même cotées."
+    )
