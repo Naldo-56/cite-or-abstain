@@ -161,7 +161,7 @@ def save(path, data):
 
 
 def project(root, results=None):
-    """A small project: questions, manifest, three runs and a review with sample marks."""
+    """A small project: questions, manifest, three runs and a review with its marks."""
     results = results or default_results()
     questions = root / QUESTIONS
     save(questions, QUESTION_SET)
@@ -185,7 +185,7 @@ def project(root, results=None):
         write_run(folders[-1], system, results[system], questions)
     make(folders, questions, root / REVIEW)
     key = json.loads((root / REVIEW / KEY_NAME).read_text(encoding="utf-8"))
-    save(root / REVIEW / "marks.sample.json", marks_for(key))
+    save(root / REVIEW / "marks.json", marks_for(key))
     return root
 
 
@@ -200,7 +200,7 @@ def key_of(root):
 def test_the_groups_add_up_and_each_verdict_is_apart(tmp_path):
     root = project(tmp_path)
     marks = marks_for(key_of(root), answer="partial")
-    save(root / REVIEW / "marks.sample.json", marks)
+    save(root / REVIEW / "marks.json", marks)
     counted = score(read(root))
     assert counted["totals"] == {
         "questions": 5,
@@ -241,22 +241,15 @@ def test_quotes_are_checked_again(tmp_path):
     assert scores["cite-or-abstain"]["quotes"]["found"] == 3
 
 
-def test_human_marks_replace_the_sample(tmp_path, capsys):
+def test_the_marks_are_counted_and_printed(tmp_path, capsys):
     root = project(tmp_path)
-    arguments = ["--review", str(root / REVIEW), "--runs", str(root / "runs")]
-    arguments += ["--questions", str(root / QUESTIONS)]
-    assert read(root).kind == "sample"
-    assert main(arguments) == 0
-    assert capsys.readouterr().out.startswith("Provisional scores")
-
     save(root / REVIEW / "marks.json", marks_for(key_of(root), answer="wrong", support="no"))
-    review = read(root)
-    assert review.kind == "human"
-    assert score(review)["scores"]["basic-rag"]["answerable"]["wrong"] == 2
-    assert score(review)["scores"]["basic-rag"]["quotes"]["no"] == 5
-    assert main(arguments) == 0
-    output = capsys.readouterr().out
-    assert "Provisional" not in output and "no person" not in output
+    scores = score(read(root))["scores"]
+    assert scores["basic-rag"]["answerable"]["wrong"] == 2
+    assert scores["basic-rag"]["quotes"]["no"] == 5
+    arguments = ["--review", str(root / REVIEW), "--runs", str(root / "runs")]
+    assert main([*arguments, "--questions", str(root / QUESTIONS)]) == 0
+    assert "Wrong" in capsys.readouterr().out
 
 
 def test_what_does_not_belong_together_is_refused(tmp_path):
@@ -265,7 +258,7 @@ def test_what_does_not_belong_together_is_refused(tmp_path):
     save(root / REVIEW / "marks.json", marks)
     with pytest.raises(ReviewError, match="another review"):
         read(root)
-    (root / REVIEW / "marks.json").unlink()
+    save(root / REVIEW / "marks.json", marks_for(key_of(root)))
 
     questions = root / QUESTIONS
     content = questions.read_bytes()

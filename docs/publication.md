@@ -21,6 +21,6 @@ To be done by hand, in this order.
 10. Actions: run Pages by hand once, then Sheets, and check both.
 11. In both READMEs, replace "It is not online yet" with the address of the page.
 
-If `reviews/2027-01-01/marks.json` is added, before or after this, run
+If the marks in `reviews/2027-01-01/marks.json` change, run
 `uv run python -m tools.publish`, build the page, and take the two images
 `docs/comparison-*.png` again.

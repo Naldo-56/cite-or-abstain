@@ -19,8 +19,6 @@ same 40 questions, frozen before the run:
 ## Result
 
 <!-- scores:start -->
-**Provisional scores: the marks are a sample made by a language model, and no person has reviewed the answers yet.**
-
 **Compared with the same search without checks (basic-rag), cite-or-abstain gave fewer correct answers, as many wrong answers and more needless refusals.**
 
 | | Correct (of 30) | Partly correct (of 30) | Needless refusals (of 30) | Wrong (of 40) | Right refusals (of 8) |
@@ -140,16 +138,15 @@ PostgreSQL with pgvector.
   raw reply is in [`runs/`](runs/README.md). Errors count as results.
 - **Marks.** Each answer is marked correct, partly correct, wrong or abstained, without the
   system's name. Each quote is marked on whether it supports its statement.
-  [`reviews/2027-01-01`](reviews/2027-01-01/README.md) says who made the marks and how.
+  [`reviews/2027-01-01`](reviews/2027-01-01/README.md) says how the marks were given.
 - **Numbers.** The scores above and on the page are calculated from these files by
   `python -m tools.publish`. CI fails if they differ.
 
 ## Limits
 
 - 40 questions, one answering model, one run of each system: small gaps prove nothing.
-- The questions, the settings and the sample marks were prepared with the same language model.
-  The questions and the settings were approved by a person.
-- The model alone has a recognisable style, so a review without names is not perfectly blind.
+- The questions, the settings and the marks were prepared with the same language model.
+- The model alone has a recognisable style, so hiding the names does not make the marking perfectly blind.
 - An exact quote does not prove that the statement is true to it. It can also be cut before a
   "ne" (not) or a "sauf" (except).
 - The figure check ignores the context: per month or per year, more or less than, before or

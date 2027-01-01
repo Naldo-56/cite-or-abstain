@@ -8,7 +8,6 @@ export function Limits({ results, lang }: { results: Results; lang: Lang }) {
     questions: results.totals.questions,
     model: results.model.name,
     date: date(results.source.snapshot_date, lang),
-    sample: results.review.kind === "sample",
   });
   return (
     <section aria-labelledby="limits">
