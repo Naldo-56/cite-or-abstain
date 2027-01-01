@@ -15,7 +15,7 @@ from assistant.answer import Statement
 from assistant.decision import Rejected
 from assistant.normalise import normalise
 from assistant.quote_check import QuoteReason
-from tools.publish import RESULTS, main, quoted
+from tools.publish import RESULTS, main, markdown, quoted
 from tools.review.build import KEY_NAME
 from tools.scores import REVIEW, ROOT
 
@@ -156,3 +156,18 @@ def test_a_readme_without_its_markers_is_refused(tmp_path, capsys):
     assert main([], root) == 1
     assert "README.md needs one" in capsys.readouterr().err
     assert not (root / RESULTS).exists()
+
+
+def test_the_result_sentence_follows_the_scores_whichever_system_did_better():
+    data = json.loads((ROOT / RESULTS).read_text(encoding="utf-8"))
+    checked = data["scores"]["cite-or-abstain"]
+    basic = data["scores"]["basic-rag"]
+    checked["answerable"]["correct"], basic["answerable"]["correct"] = 20, 10
+    checked["all"]["wrong"], basic["all"]["wrong"] = 1, 2
+    checked["answerable"]["abstained"] = basic["answerable"]["abstained"] = 3
+
+    english, french = markdown(data, "en"), markdown(data, "fr")
+
+    assert "gave more correct answers, fewer wrong answers and as many needless" in english
+    assert "plus de réponses justes, moins de réponses fausses et autant de refus" in french
+    assert "| cite-or-abstain | 20 (66.7%) |" in english

@@ -20,6 +20,7 @@ from tools.scores import (
     quote_found,
     read_review,
     score,
+    share,
     table,
 )
 
@@ -205,23 +206,77 @@ def _without_bold(value: object) -> object:
     return value
 
 
+_RESULT = {
+    "en": {
+        "sentence": "**Compared with the same search without checks (basic-rag), cite-or-abstain "
+        "gave {correct} correct answers, {wrong} wrong answers and {abstained} needless refusals.**",
+        "words": ("fewer", "as many", "more"),
+        "head": "| | Correct (of {answerable}) | Partly correct (of {answerable}) "
+        "| Needless refusals (of {answerable}) | Wrong (of {questions}) "
+        "| Right refusals (of {decline}) |",
+        "details": "All the measures",
+    },
+    "fr": {
+        "sentence": "**Comparé à la même recherche sans contrôle (basic-rag), cite-or-abstain a "
+        "donné {correct} réponses justes, {wrong} réponses fausses et {abstained} refus "
+        "inutiles.**",
+        "words": ("moins de", "autant de", "plus de"),
+        "head": "| | Justes (sur {answerable}) | Partiellement justes (sur {answerable}) "
+        "| Refus inutiles (sur {answerable}) | Fausses (sur {questions}) "
+        "| Refus justifiés (sur {decline}) |",
+        "details": "Toutes les mesures",
+    },
+}
+
+
+def _result(totals: dict, scores: dict, language: str) -> list[str]:
+    """One sentence and a short table, true whichever system did better."""
+    texts = _RESULT[language]
+    checked, basic = scores["cite-or-abstain"], scores["basic-rag"]
+
+    def compared(group: str, verdict: str) -> str:
+        ours, theirs = checked[group][verdict], basic[group][verdict]
+        return texts["words"][(ours > theirs) - (ours < theirs) + 1]
+
+    sentence = texts["sentence"].format(
+        correct=compared("answerable", "correct"),
+        wrong=compared("all", "wrong"),
+        abstained=compared("answerable", "abstained"),
+    )
+    lines = [sentence, "", texts["head"].format(**totals), "| --- |" + " ---: |" * 5]
+    for system in SYSTEMS:
+        answerable, one = scores[system]["answerable"], scores[system]
+        cells = [
+            *(
+                share(answerable[v], totals["answerable"], language)
+                for v in ("correct", "partial", "abstained")
+            ),
+            share(one["all"]["wrong"], totals["questions"], language),
+            share(one["decline"]["abstained"], totals["decline"], language),
+        ]
+        lines.append(f"| {system} | {' | '.join(cells)} |")
+    return lines
+
+
 def markdown(data: dict, language: str) -> str:
-    """The score table of a README, with its warning when the marks are a sample."""
+    """The result of a README, with its warning when the marks are a sample."""
     totals = data["totals"]
     lines = []
     if data["review"]["kind"] == "sample":
         lines += [f"**{SAMPLE_WARNING[language]}**", ""]
+    lines += [*_result(totals, data["scores"], language), ""]
     points = f"{100 / totals['questions']:g}"
     if language == "fr":
         points = points.replace(".", ",")
     lines += [_POINTS[language].format(questions=totals["questions"], points=points), ""]
+    lines += ["<details>", f"<summary>{_RESULT[language]['details']}</summary>", ""]
     lines += [f"| | {' | '.join(SYSTEMS)} |", "| --- |" + " ---: |" * len(SYSTEMS)]
     for label, cells in table(totals, data["scores"], language):
         if cells is None:
             lines.append(f"| **{label}** |" + " |" * len(SYSTEMS))
         else:
             lines.append(f"| {label} | {' | '.join(cells)} |")
-    return "\n".join(lines)
+    return "\n".join([*lines, "", "</details>"])
 
 
 def update_readme(text: str, data: dict, language: str) -> str:
