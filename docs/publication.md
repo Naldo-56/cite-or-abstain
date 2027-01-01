@@ -5,7 +5,7 @@
   something changed. It writes to `main` with the deploy key "Sheets workflow", whose private
   half is the Actions secret `SHEETS_DEPLOY_KEY`.
 - The Actions variable `PUBLISH` turns both on or off.
-- **`main` is protected** by the ruleset "Protect main": the checks `check` and `web` must have
+- **`main` is protected** by the ruleset "Protect main": the checks `check`, `web` and `image` must have
   passed on a commit, and it cannot be deleted or force-pushed. Only deploy keys are exempt. To
   update it, push to `dev`, wait for CI, then move `main` forward to the same commit.
 - **Dependabot** proposes updates every week. Minor and patch ones merge by themselves once the
