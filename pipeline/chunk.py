@@ -186,8 +186,7 @@ def _introductions(lines: list[_Line]) -> list[_Line]:
                 line.children.append(take())
             elif not line.is_item:
                 while position < len(lines) and lines[position].is_item:
-                    line.children.append(lines[position])
-                    position += 1
+                    line.children.append(take())
         return line
 
     while position < len(lines):

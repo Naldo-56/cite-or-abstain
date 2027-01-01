@@ -145,6 +145,15 @@ def test_a_cut_table_repeats_its_title_and_the_line_above_it():
     ]
 
 
+def test_an_item_keeps_the_line_it_introduces_and_its_list_goes_on():
+    lines = ("Il faut :", "- Utiliser ce service :", "Formulaire : Demande", "- Ou écrire")
+
+    assert texts(60, *lines) == [
+        "Il faut :\n- Utiliser ce service :\nFormulaire : Demande",
+        "Il faut :\n- Ou écrire",
+    ]
+
+
 def test_the_later_parts_of_a_long_item_repeat_the_introducing_line():
     lines = ("Il faut :", "- Écrire au greffe. Payer les frais. Attendre la réponse.")
 
