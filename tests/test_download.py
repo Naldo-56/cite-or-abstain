@@ -48,7 +48,8 @@ def site():
     server.last_modified = MODIFIED
     server.missing_bytes = 0
     server.url = f"http://127.0.0.1:{server.server_port}/start"
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    serve = {"poll_interval": 0.01}  # shutdown() waits for the next poll
+    thread = threading.Thread(target=server.serve_forever, kwargs=serve, daemon=True)
     thread.start()
     yield server
     server.shutdown()
