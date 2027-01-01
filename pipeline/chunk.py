@@ -1,12 +1,19 @@
 """Cut the sections of a sheet into passages that never lose their condition."""
 
+import argparse
+import hashlib
+import json
+import math
 import re
+import sys
+import zipfile
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
 
 from llama_index.core.node_parser import SentenceSplitter
 
-from pipeline.parse import Section, Sheet
+from pipeline.parse import Section, Sheet, parse_archive
 from pipeline.passages import Passage
 
 MAX_CHARS = 1200
@@ -209,3 +216,63 @@ def _atoms(line: _Line, introducers: tuple[_Line, ...], max_chars: int) -> list[
 
 def _flatten(line: _Line) -> list[_Line]:
     return [line, *(below for child in line.children for below in _flatten(child))]
+
+
+def fingerprint(passages: Iterable[Passage]) -> str:
+    """A SHA-256 over every field of every passage, in order."""
+    digest = hashlib.sha256()
+    for passage in passages:
+        line = json.dumps(asdict(passage), ensure_ascii=False, default=str)
+        digest.update(line.encode() + b"\n")
+    return digest.hexdigest()
+
+
+def over_limit_reason(text: str, max_chars: int) -> str:
+    """Why a passage could not be cut down to the limit."""
+    longest = max(text.split("\n"), key=len)
+    if len(longest) <= max_chars:
+        return "introducing lines kept with what they introduce"
+    if " | " in longest:
+        return "table row longer than the limit"
+    if len(split_sentences(longest)) == 1:
+        return "sentence longer than the limit"
+    return "introducing line longer than the limit"
+
+
+def report(sheets: int, passages: list[Passage], max_chars: int = MAX_CHARS) -> str:
+    lines = [f"Sheets: {sheets}", f"Passages: {len(passages)}"]
+    if passages:
+        lengths = sorted(len(passage.text) for passage in passages)
+
+        def percentile(share: float) -> int:
+            return lengths[max(math.ceil(share * len(lengths)) - 1, 0)]
+
+        lines.append(
+            f"Characters: min {lengths[0]}, median {percentile(0.5)}, "
+            f"95th percentile {percentile(0.95)}, max {lengths[-1]}"
+        )
+    over = [passage for passage in passages if len(passage.text) > max_chars]
+    lines.append(f"Over {max_chars} characters: {len(over)}")
+    lines.extend(
+        f"  {passage.id}: {len(passage.text)}, {over_limit_reason(passage.text, max_chars)}"
+        for passage in over
+    )
+    lines.append(f"SHA-256: {fingerprint(passages)}")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("zip", type=Path, help="path to the sheets ZIP")
+    args = parser.parse_args(argv)
+    try:
+        sheets = parse_archive(args.zip).sheets
+    except (OSError, zipfile.BadZipFile) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(report(len(sheets), chunk_sheets(sheets)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

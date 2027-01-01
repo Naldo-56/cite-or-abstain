@@ -1,10 +1,19 @@
+import zipfile
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
 import pytest
 
-from pipeline.chunk import chunk_sheet, chunk_sheets, split_line, split_sentences
+from pipeline.chunk import (
+    chunk_sheet,
+    chunk_sheets,
+    fingerprint,
+    main,
+    report,
+    split_line,
+    split_sentences,
+)
 from pipeline.parse import Section, Sheet, parse_sheet
 
 FIXTURES = sorted((Path(__file__).parent / "fixtures" / "sheets").glob("*.xml"))
@@ -240,3 +249,38 @@ def test_a_real_table_cut_in_parts_repeats_its_title():
 
     assert len(parts) > 1
     assert all(title in lines[:-1] for lines in parts)
+
+
+def test_the_report_gives_lengths_reasons_and_a_fingerprint():
+    one = sheet(section("Court.", conditions=("CDI",)), section("Une phrase bien plus longue."))
+    passages = chunk_sheet(one, 10)
+
+    assert report(1, passages, 10).splitlines() == [
+        "Sheets: 1",
+        "Passages: 2",
+        "Characters: min 6, median 6, 95th percentile 28, max 28",
+        "Over 10 characters: 1",
+        "  F1:0002: 28, sentence longer than the limit",
+        f"SHA-256: {fingerprint(passages)}",
+    ]
+
+
+def test_the_fingerprint_changes_with_any_field():
+    passages = chunk_sheet(sheet(section("Texte.")))
+
+    assert fingerprint(passages) != fingerprint([replace(passages[0], notice="Avis")])
+
+
+def test_command_prints_the_report_of_an_archive(tmp_path, capsys):
+    archive = tmp_path / "sheets.zip"
+    with zipfile.ZipFile(archive, "w") as opened:
+        for path in FIXTURES:
+            opened.write(path, path.name)
+
+    assert main([str(archive)]) == 0
+    assert f"Sheets: {len(FIXTURES)}\n" in capsys.readouterr().out
+
+
+def test_command_reports_a_missing_archive(tmp_path, capsys):
+    assert main([str(tmp_path / "absent.zip")]) == 1
+    assert "error:" in capsys.readouterr().err
