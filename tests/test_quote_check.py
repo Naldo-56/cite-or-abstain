@@ -1,8 +1,9 @@
 import random
+import unicodedata
 
 import pytest
 
-from assistant.quote_check import QuoteReason, check_quote
+from assistant.quote_check import QuoteReason, check_quote, find_quote
 
 PASSAGES = [
     "Le taux est de 5,5 % pour l\u2019entreprise. La prime est de 2\u202f100\u00a0€ par an.",
@@ -110,3 +111,30 @@ def test_any_slice_is_accepted_and_one_altered_word_is_rejected():
         at = draw.randrange(len(changed))
         changed[at] = draw.choice([changed[at] + "x", "jamais", "9" + changed[at]])
         assert not check_quote(" ".join(changed), 1, passages).ok, changed
+
+
+@pytest.mark.parametrize(
+    ("quote", "passage", "highlighted"),
+    [
+        ("le seuil est fixé", "Ici le  seuil\nest   fixé.", "le  seuil\nest   fixé"),
+        ("l'aide de l'État", "Voici l\u2019aide de l\u2019État !", "l\u2019aide de l\u2019État"),
+        (
+            'dit "oui" ici',
+            "Il dit \u00ab\u202foui\u202f\u00bb ici.",
+            "dit \u00ab\u202foui\u202f\u00bb ici",
+        ),
+        ("payé en été", unicodedata.normalize("NFD", "Soit payé en été."), "payé en été"),
+        ("100 € par an", "Soit 2100 € par an, puis 100 € par an.", "100 € par an"),
+    ],
+)
+def test_finds_the_quote_in_the_original_passage(quote, passage, highlighted):
+    start, end = find_quote(quote, passage)
+
+    assert unicodedata.normalize("NFC", passage[start:end]) == highlighted
+    if "2100" in passage:
+        assert start == passage.rindex("100 €")
+
+
+@pytest.mark.parametrize("quote", ["", "  ", "le montant est fixé"])
+def test_finds_nothing_for_an_empty_or_absent_quote(quote):
+    assert find_quote(quote, "Ici le seuil est fixé.") is None

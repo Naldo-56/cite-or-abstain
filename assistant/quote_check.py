@@ -6,7 +6,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from enum import Enum
 
-from assistant.normalise import normalise
+from assistant.normalise import normalise, normalise_with_spans
 
 MINIMUM_WORDS = 3
 
@@ -34,6 +34,18 @@ def check_quote(quote: str, passage_number: int, passages: Sequence[str]) -> Quo
     """Check a quote against one passage. Passages are numbered from 1."""
     reason = _reason(quote, passage_number, passages)
     return QuoteResult(reason is QuoteReason.OK, reason)
+
+
+def find_quote(quote: str, passage: str) -> tuple[int, int] | None:
+    """Return where the quote first stands in the original passage, to highlight it."""
+    wanted = normalise(quote)
+    if not wanted:
+        return None
+    text, spans = normalise_with_spans(passage)
+    start = next(_occurrences(wanted, text), None)
+    if start is None:
+        return None
+    return spans[start][0], spans[start + len(wanted) - 1][1]
 
 
 def _reason(quote: str, passage_number: int, passages: Sequence[str]) -> QuoteReason:
