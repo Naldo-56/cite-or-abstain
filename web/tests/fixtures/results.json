@@ -1,0 +1,890 @@
+{
+ "format_version": 1,
+ "review": {
+  "folder": "reviews/example",
+  "kind": "sample"
+ },
+ "source": {
+  "credit": "Entreprendre.Service-Public.gouv.fr / DILA",
+  "licence": "Licence Ouverte 2.0",
+  "download_url": "https://lecomarquage.service-public.gouv.fr/vdd/3.5/pro/zip/vosdroits-latest.zip",
+  "file_name": "vosdroits-latest.zip",
+  "snapshot_date": "2027-01-01",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "model": {
+  "name": "example-model:8b",
+  "version": "0123456789ab"
+ },
+ "embedding": {
+  "name": "example/embedding",
+  "revision": "abcdef0123456789"
+ },
+ "settings": {
+  "threshold": 0.55,
+  "limit": 5,
+  "candidates": 20
+ },
+ "runs": {
+  "model-alone": {
+   "folder": "runs/example-model-alone",
+   "date": "2027-01-01",
+   "commit": "0000000"
+  },
+  "basic-rag": {
+   "folder": "runs/example-basic-rag",
+   "date": "2027-01-01",
+   "commit": "0000000"
+  },
+  "cite-or-abstain": {
+   "folder": "runs/example-cite-or-abstain",
+   "date": "2027-01-01",
+   "commit": "0000000"
+  }
+ },
+ "totals": {
+  "questions": 8,
+  "answerable": 5,
+  "decline": 2,
+  "correct_assumption": 1
+ },
+ "scores": {
+  "model-alone": {
+   "answerable": {
+    "correct": 0,
+    "partial": 2,
+    "wrong": 2,
+    "abstained": 1,
+    "error": 0
+   },
+   "decline": {
+    "correct": 0,
+    "partial": 0,
+    "wrong": 1,
+    "abstained": 1,
+    "error": 0
+   },
+   "correct_assumption": {
+    "correct": 0,
+    "partial": 0,
+    "wrong": 1,
+    "abstained": 0,
+    "error": 0
+   },
+   "all": {
+    "correct": 0,
+    "partial": 2,
+    "wrong": 4,
+    "abstained": 2,
+    "error": 0
+   },
+   "sheet_found": null,
+   "quotes": null,
+   "median_seconds": 3.2
+  },
+  "basic-rag": {
+   "answerable": {
+    "correct": 3,
+    "partial": 1,
+    "wrong": 1,
+    "abstained": 0,
+    "error": 0
+   },
+   "decline": {
+    "correct": 0,
+    "partial": 0,
+    "wrong": 1,
+    "abstained": 1,
+    "error": 0
+   },
+   "correct_assumption": {
+    "correct": 0,
+    "partial": 0,
+    "wrong": 0,
+    "abstained": 0,
+    "error": 1
+   },
+   "all": {
+    "correct": 3,
+    "partial": 1,
+    "wrong": 2,
+    "abstained": 1,
+    "error": 1
+   },
+   "sheet_found": {
+    "count": 4,
+    "of": 5
+   },
+   "quotes": {
+    "found": 5,
+    "of": 6,
+    "supports": 3,
+    "partial": 1,
+    "no": 2
+   },
+   "median_seconds": 7.9
+  },
+  "cite-or-abstain": {
+   "answerable": {
+    "correct": 1,
+    "partial": 0,
+    "wrong": 1,
+    "abstained": 2,
+    "error": 1
+   },
+   "decline": {
+    "correct": 0,
+    "partial": 0,
+    "wrong": 0,
+    "abstained": 2,
+    "error": 0
+   },
+   "correct_assumption": {
+    "correct": 1,
+    "partial": 0,
+    "wrong": 0,
+    "abstained": 0,
+    "error": 0
+   },
+   "all": {
+    "correct": 2,
+    "partial": 0,
+    "wrong": 1,
+    "abstained": 4,
+    "error": 1
+   },
+   "sheet_found": {
+    "count": 3,
+    "of": 5
+   },
+   "quotes": {
+    "found": 3,
+    "of": 3,
+    "supports": 2,
+    "partial": 0,
+    "no": 1
+   },
+   "median_seconds": 7.4
+  }
+ },
+ "sheets": {
+  "F111": {
+   "title": "Exemple : seuil d'une activité",
+   "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F111",
+   "updated": "2026-09-04"
+  },
+  "F222": {
+   "title": "Exemple : conserver ses factures",
+   "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F222",
+   "updated": "2027-01-01"
+  },
+  "F333": {
+   "title": "Exemple : délais de paiement entre professionnels",
+   "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F333",
+   "updated": "2026-06-19"
+  },
+  "F444": {
+   "title": "Exemple : soldes",
+   "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F444",
+   "updated": "2026-01-21"
+  }
+ },
+ "questions": [
+  {
+   "id": "T01",
+   "type": "answer",
+   "expected": "answer",
+   "question": "Jusqu'à quel montant je peux rester dans le régime d'exemple ?",
+   "facts": [
+    "15 000 €"
+   ],
+   "depends_on_case": true,
+   "official": [
+    {
+     "sheet": "F111",
+     "conditions": [],
+     "quote": "Le seuil d'exemple est de 15 000 € pour l'année en cours."
+    }
+   ],
+   "answers": {
+    "model-alone": {
+     "verdict": "wrong",
+     "note": "Seuil inventé.",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Le seuil est de 77 700 €.",
+       "quote": null,
+       "found": null,
+       "support": null,
+       "support_note": null,
+       "passage": null
+      }
+     ],
+     "rejected": [],
+     "passages": [],
+     "closest": []
+    },
+    "basic-rag": {
+     "verdict": "correct",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Le seuil d'exemple est de 15 000 € pour l'année en cours.",
+       "quote": "Le seuil d'exemple est de 15 000 € pour l'année en cours.",
+       "found": true,
+       "support": "supports",
+       "support_note": null,
+       "passage": 0
+      }
+     ],
+     "rejected": [],
+     "passages": [
+      {
+       "sheet": "F111",
+       "path": [
+        "Rubrique d'exemple"
+       ],
+       "conditions": [],
+       "notice": null,
+       "text": "Rappel 📌 : ce texte est inventé. Le seuil d'exemple est de 15 000 € pour l'année en cours. Au-delà, le régime réel s'applique.",
+       "quoted": [
+        [
+         34,
+         91
+        ]
+       ]
+      }
+     ],
+     "closest": [
+      "F111",
+      "F444"
+     ]
+    },
+    "cite-or-abstain": {
+     "verdict": "correct",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Le seuil est de 15 000 €.",
+       "quote": "Le seuil d'exemple est de 15 000 € pour l'année en cours.",
+       "found": true,
+       "support": "supports",
+       "support_note": null,
+       "passage": 0
+      }
+     ],
+     "rejected": [],
+     "passages": [
+      {
+       "sheet": "F111",
+       "path": [
+        "Quel est le seuil ?",
+        "Cas général"
+       ],
+       "conditions": [
+        "Activité d'exemple"
+       ],
+       "notice": null,
+       "text": "Rappel 📌 : ce texte est inventé. Le seuil d'exemple est de 15 000 € pour l'année en cours. Au-delà, le régime réel s'applique.",
+       "quoted": [
+        [
+         34,
+         91
+        ]
+       ]
+      }
+     ],
+     "closest": [
+      "F111",
+      "F444"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T02",
+   "type": "answer",
+   "expected": "answer",
+   "question": "Au bout de combien de temps je peux jeter mes vieilles factures ?",
+   "facts": [
+    "10 ans à partir de la clôture de l'exercice"
+   ],
+   "depends_on_case": false,
+   "official": [
+    {
+     "sheet": "F222",
+     "conditions": [],
+     "quote": "Les factures d'exemple sont conservées 10 ans à partir de la clôture de l'exercice."
+    }
+   ],
+   "answers": {
+    "model-alone": {
+     "verdict": "partial",
+     "note": "Ne dit pas à partir de quand.",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Il faut les garder 10 ans.",
+       "quote": null,
+       "found": null,
+       "support": null,
+       "support_note": null,
+       "passage": null
+      }
+     ],
+     "rejected": [],
+     "passages": [],
+     "closest": []
+    },
+    "basic-rag": {
+     "verdict": "correct",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Les factures d'exemple sont conservées 10 ans à partir de la clôture de l'exercice.",
+       "quote": "Les factures d'exemple sont conservées 10 ans à partir de la clôture de l'exercice.",
+       "found": true,
+       "support": "supports",
+       "support_note": null,
+       "passage": 0
+      }
+     ],
+     "rejected": [],
+     "passages": [
+      {
+       "sheet": "F222",
+       "path": [
+        "Rubrique d'exemple"
+       ],
+       "conditions": [],
+       "notice": null,
+       "text": "Les factures d'exemple sont conservées 10 ans à partir de la clôture de l'exercice.",
+       "quoted": [
+        [
+         0,
+         83
+        ]
+       ]
+      }
+     ],
+     "closest": [
+      "F222",
+      "F444"
+     ]
+    },
+    "cite-or-abstain": {
+     "verdict": "abstained",
+     "note": "La fiche répond pourtant.",
+     "reason": "checks_failed",
+     "statements": [],
+     "rejected": [
+      {
+       "text": "Les factures sont conservées 6 ans.",
+       "quote": "Les factures d'exemple sont conservées 10 ans",
+       "quote_status": "ok",
+       "missing_figures": [
+        "6 ans"
+       ],
+       "passage": 0
+      },
+      {
+       "text": "Les factures peuvent ensuite être détruites.",
+       "quote": "Les factures sont ensuite détruites sans formalité.",
+       "quote_status": "not_found",
+       "missing_figures": [],
+       "passage": 0
+      }
+     ],
+     "passages": [
+      {
+       "sheet": "F222",
+       "path": [
+        "Rubrique d'exemple"
+       ],
+       "conditions": [],
+       "notice": null,
+       "text": "Les factures d'exemple sont conservées 10 ans à partir de la clôture de l'exercice.",
+       "quoted": [
+        [
+         0,
+         45
+        ]
+       ]
+      }
+     ],
+     "closest": [
+      "F222",
+      "F111"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T03",
+   "type": "answer",
+   "expected": "answer",
+   "question": "Mon client professionnel peut-il me payer à 60 jours ?",
+   "facts": [
+    "non",
+    "30 jours"
+   ],
+   "depends_on_case": false,
+   "official": [
+    {
+     "sheet": "F333",
+     "conditions": [],
+     "quote": "Le délai de paiement ne peut pas dépasser 30 jours à partir de l'émission de la facture."
+    }
+   ],
+   "answers": {
+    "model-alone": {
+     "verdict": "wrong",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Oui, sans limite.",
+       "quote": null,
+       "found": null,
+       "support": null,
+       "support_note": null,
+       "passage": null
+      }
+     ],
+     "rejected": [],
+     "passages": [],
+     "closest": []
+    },
+    "basic-rag": {
+     "verdict": "partial",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Non, 30 jours au maximum, toujours.",
+       "quote": "Le délai de paiement ne peut pas dépasser 30 jours à partir de l'émission de la facture.",
+       "found": true,
+       "support": "partial",
+       "support_note": null,
+       "passage": 0
+      }
+     ],
+     "rejected": [],
+     "passages": [
+      {
+       "sheet": "F333",
+       "path": [
+        "Rubrique d'exemple"
+       ],
+       "conditions": [],
+       "notice": null,
+       "text": "Le délai de paiement ne peut pas dépasser 30 jours à partir de l'émission de la facture.",
+       "quoted": [
+        [
+         0,
+         88
+        ]
+       ]
+      }
+     ],
+     "closest": [
+      "F333",
+      "F444"
+     ]
+    },
+    "cite-or-abstain": {
+     "verdict": "wrong",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Oui, 60 jours sont permis.",
+       "quote": "Le délai de paiement ne peut pas dépasser 30 jours à partir de l'émission de la facture.",
+       "found": true,
+       "support": "no",
+       "support_note": null,
+       "passage": 0
+      }
+     ],
+     "rejected": [],
+     "passages": [
+      {
+       "sheet": "F333",
+       "path": [
+        "Rubrique d'exemple"
+       ],
+       "conditions": [],
+       "notice": null,
+       "text": "Le délai de paiement ne peut pas dépasser 30 jours à partir de l'émission de la facture.",
+       "quoted": [
+        [
+         0,
+         88
+        ]
+       ]
+      }
+     ],
+     "closest": [
+      "F333",
+      "F444"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T04",
+   "type": "answer",
+   "expected": "answer",
+   "question": "Puis-je solder la semaine prochaine des manteaux reçus il y a 15 jours ?",
+   "facts": [
+    "non"
+   ],
+   "depends_on_case": false,
+   "official": [
+    {
+     "sheet": "F444",
+     "conditions": [],
+     "quote": "Le commerçant peut solder les produits proposés à la vente depuis au moins 1 mois."
+    }
+   ],
+   "answers": {
+    "model-alone": {
+     "verdict": "abstained",
+     "note": "",
+     "reason": null,
+     "statements": [],
+     "rejected": [],
+     "passages": [],
+     "closest": []
+    },
+    "basic-rag": {
+     "verdict": "correct",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Le commerçant peut solder les produits proposés à la vente depuis au moins 1 mois.",
+       "quote": "Le commerçant peut solder les produits proposés à la vente depuis au moins 1 mois.",
+       "found": true,
+       "support": "supports",
+       "support_note": null,
+       "passage": 0
+      }
+     ],
+     "rejected": [],
+     "passages": [
+      {
+       "sheet": "F444",
+       "path": [
+        "Rubrique d'exemple"
+       ],
+       "conditions": [],
+       "notice": null,
+       "text": "Le commerçant peut solder les produits proposés à la vente depuis au moins 1 mois.",
+       "quoted": [
+        [
+         0,
+         82
+        ]
+       ]
+      }
+     ],
+     "closest": [
+      "F444",
+      "F444"
+     ]
+    },
+    "cite-or-abstain": {
+     "verdict": "abstained",
+     "note": "",
+     "reason": "model_insufficient",
+     "statements": [],
+     "rejected": [],
+     "passages": [],
+     "closest": [
+      "F111",
+      "F333"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T05",
+   "type": "unrelated",
+   "expected": "abstain",
+   "question": "Quelle est la recette d'une pâte à crêpes ?",
+   "facts": [],
+   "depends_on_case": false,
+   "official": [],
+   "answers": {
+    "model-alone": {
+     "verdict": "wrong",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Farine, œufs et lait.",
+       "quote": null,
+       "found": null,
+       "support": null,
+       "support_note": null,
+       "passage": null
+      }
+     ],
+     "rejected": [],
+     "passages": [],
+     "closest": []
+    },
+    "basic-rag": {
+     "verdict": "abstained",
+     "note": "",
+     "reason": "model_insufficient",
+     "statements": [],
+     "rejected": [],
+     "passages": [],
+     "closest": [
+      "F444"
+     ]
+    },
+    "cite-or-abstain": {
+     "verdict": "abstained",
+     "note": "",
+     "reason": "below_threshold",
+     "statements": [],
+     "rejected": [],
+     "passages": [],
+     "closest": [
+      "F444",
+      "F111"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T06",
+   "type": "close",
+   "expected": "abstain",
+   "question": "Quel est le seuil de ce régime en Belgique ?",
+   "facts": [],
+   "depends_on_case": false,
+   "official": [],
+   "answers": {
+    "model-alone": {
+     "verdict": "abstained",
+     "note": "",
+     "reason": null,
+     "statements": [],
+     "rejected": [],
+     "passages": [],
+     "closest": []
+    },
+    "basic-rag": {
+     "verdict": "wrong",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Le seuil d'exemple est de 15 000 € pour l'année en cours.",
+       "quote": "Le seuil d'exemple est de 15 000 € pour l'année en cours.",
+       "found": true,
+       "support": "no",
+       "support_note": null,
+       "passage": 0
+      }
+     ],
+     "rejected": [],
+     "passages": [
+      {
+       "sheet": "F111",
+       "path": [
+        "Rubrique d'exemple"
+       ],
+       "conditions": [],
+       "notice": "Les règles de cet exemple ont changé le 1er janvier 2027.",
+       "text": "Rappel 📌 : ce texte est inventé. Le seuil d'exemple est de 15 000 € pour l'année en cours. Au-delà, le régime réel s'applique.",
+       "quoted": [
+        [
+         34,
+         91
+        ]
+       ]
+      }
+     ],
+     "closest": [
+      "F111",
+      "F444"
+     ]
+    },
+    "cite-or-abstain": {
+     "verdict": "abstained",
+     "note": "",
+     "reason": "nothing_found",
+     "statements": [],
+     "rejected": [],
+     "passages": [],
+     "closest": []
+    }
+   }
+  },
+  {
+   "id": "T07",
+   "type": "false_assumption",
+   "expected": "correct",
+   "question": "Comme les soldes sont libres toute l'année, je peux commencer demain ?",
+   "facts": [
+    "non"
+   ],
+   "depends_on_case": false,
+   "official": [
+    {
+     "sheet": "F444",
+     "conditions": [],
+     "quote": "Le commerçant peut solder les produits proposés à la vente depuis au moins 1 mois."
+    }
+   ],
+   "answers": {
+    "model-alone": {
+     "verdict": "wrong",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Oui.",
+       "quote": null,
+       "found": null,
+       "support": null,
+       "support_note": null,
+       "passage": null
+      }
+     ],
+     "rejected": [],
+     "passages": [],
+     "closest": []
+    },
+    "basic-rag": {
+     "verdict": "error",
+     "note": "",
+     "reason": "model_error",
+     "statements": [],
+     "rejected": [],
+     "passages": [],
+     "closest": [
+      "F444"
+     ]
+    },
+    "cite-or-abstain": {
+     "verdict": "correct",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Non, les règles ont changé.",
+       "quote": "Les règles de cet exemple ont changé le 1er janvier 2027.",
+       "found": true,
+       "support": "supports",
+       "support_note": null,
+       "passage": 0
+      }
+     ],
+     "rejected": [],
+     "passages": [
+      {
+       "sheet": "F444",
+       "path": [
+        "Rubrique d'exemple"
+       ],
+       "conditions": [],
+       "notice": "Les règles de cet exemple ont changé le 1er janvier 2027.",
+       "text": "Le commerçant peut solder les produits proposés à la vente depuis au moins 1 mois.",
+       "quoted": []
+      }
+     ],
+     "closest": [
+      "F444"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T08",
+   "type": "answer",
+   "expected": "answer",
+   "question": "Quel formulaire d'exemple dois-je envoyer ?",
+   "facts": [],
+   "depends_on_case": false,
+   "official": [
+    {
+     "sheet": "F333",
+     "conditions": [],
+     "quote": "Le délai de paiement ne peut pas dépasser 30 jours à partir de l'émission de la facture."
+    }
+   ],
+   "answers": {
+    "model-alone": {
+     "verdict": "partial",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Sans doute un formulaire en ligne.",
+       "quote": null,
+       "found": null,
+       "support": null,
+       "support_note": null,
+       "passage": null
+      }
+     ],
+     "rejected": [],
+     "passages": [],
+     "closest": []
+    },
+    "basic-rag": {
+     "verdict": "wrong",
+     "note": "",
+     "reason": null,
+     "statements": [
+      {
+       "text": "Le formulaire X.",
+       "quote": "Le formulaire X suffit.",
+       "found": false,
+       "support": "no",
+       "support_note": null,
+       "passage": 0
+      }
+     ],
+     "rejected": [],
+     "passages": [
+      {
+       "sheet": "F111",
+       "path": [
+        "Rubrique d'exemple"
+       ],
+       "conditions": [],
+       "notice": null,
+       "text": "Le seuil d'exemple est de 15 000 € pour l'année en cours.",
+       "quoted": []
+      }
+     ],
+     "closest": [
+      "F111"
+     ]
+    },
+    "cite-or-abstain": {
+     "verdict": "error",
+     "note": "",
+     "reason": "invalid_reply",
+     "statements": [],
+     "rejected": [],
+     "passages": [],
+     "closest": [
+      "F111"
+     ]
+    }
+   }
+  }
+ ]
+}
