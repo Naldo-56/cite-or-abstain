@@ -28,8 +28,16 @@ def test_ports_are_published_on_this_computer_only():
 def test_the_default_model_is_the_measured_one_and_images_are_pinned():
     model = json.loads(RUN.read_text(encoding="utf-8"))["model"]
     for name in ("model", "api"):
-        assert services()[name]["environment"]["LLM_MODEL"] == f"${{LLM_MODEL:-{model}}}"
+        assert services()[name]["environment"]["LLM_MODEL"] == f"${{APP_LLM_MODEL:-{model}}}"
     assert re.fullmatch(r"ollama/ollama:\d+\.\d+\.\d+", services()["ollama"]["image"])
+
+
+def test_a_setting_made_for_outside_docker_does_not_reach_the_containers():
+    text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    used = set(re.findall(r"(?<!\$)\$\{(\w+)", text))
+
+    assert used
+    assert all(name.startswith(("APP_", "POSTGRES_")) for name in used)
 
 
 def test_the_image_holds_no_secret_nor_downloaded_sheet():

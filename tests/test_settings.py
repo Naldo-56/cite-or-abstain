@@ -135,6 +135,14 @@ def test_env_example_lists_every_variable_without_values():
     lines = example.read_text(encoding="utf-8").splitlines()
     entries = [line.split("=", 1) for line in lines if line and not line.startswith("#")]
 
-    compose_variables = ("POSTGRES_PASSWORD", "POSTGRES_PORT", "APP_DATABASE_URL", "APP_PORT")
+    compose_variables = (
+        "POSTGRES_PASSWORD",
+        "POSTGRES_PORT",
+        "APP_LLM_BASE_URL",
+        "APP_LLM_MODEL",
+        "APP_LLM_API_KEY",
+        "APP_DATABASE_URL",
+        "APP_PORT",
+    )
     assert sorted(name for name, _ in entries) == sorted(VARIABLES + compose_variables)
     assert all(value == "" for _, value in entries)
