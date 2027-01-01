@@ -16,6 +16,24 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      db:
+        image: pgvector/pgvector:1.0.0-pg19-trixie
+        env:
+          POSTGRES_USER: cite
+          # Throwaway database of one CI run
+          POSTGRES_PASSWORD: cite
+          POSTGRES_DB: cite
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U cite -d cite"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Set here, so the database tests fail rather than skip if it is unreachable
+      TEST_DATABASE_URL: postgresql://cite:cite@127.0.0.1:5432/cite
     steps:
       - uses: actions/checkout@v7
       # setup-uv publishes no moving major tag, so the full version is needed

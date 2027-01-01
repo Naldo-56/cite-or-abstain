@@ -7,6 +7,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
     "llama-index-core>=0.14.26",
+    "psycopg[binary]>=3.3.11",
 ]
 
 [tool.pytest.ini_options]
@@ -21,4 +22,7 @@ target-version = "py312"
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.8",
+]
+local = [
+    "sentence-transformers>=6.3.0",
 ]
