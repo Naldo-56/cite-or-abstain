@@ -1,8 +1,15 @@
 """Every question here is invented: no real question belongs in the tests."""
 
 import json
+import zipfile
 
-from tools.questions import check_depends_on_case, load_questions, validate
+from tools.questions import (
+    check_depends_on_case,
+    check_passages,
+    file_hash,
+    load_questions,
+    validate,
+)
 
 SNAPSHOT = "0" * 64
 
@@ -133,3 +140,69 @@ def test_depends_on_case_is_counted_over_both_sets(tmp_path):
     ]
     test["questions"][5]["depends_on_case"] = True
     assert check_depends_on_case(first, load(tmp_path, test)) == []
+
+
+SHEET = """<?xml version="1.0" encoding="UTF-8"?>
+<Publication xmlns:dc="http://purl.org/dc/elements/1.1/" ID="F1" type="Fiche"
+    spUrl="https://example.org/F1">
+  <dc:title>Fiche inventée</dc:title>
+  <dc:date>modified 2026-01-01</dc:date>
+  <Texte>
+    <Paragraphe>La déclaration inventée est gratuite.</Paragraphe>
+    <BlocCas>
+      <Cas>
+        <Titre><Paragraphe>Boutique bleue</Paragraphe></Titre>
+        <Paragraphe>Le délai est de 8 jours.</Paragraphe>
+      </Cas>
+    </BlocCas>
+  </Texte>
+</Publication>
+"""
+
+
+def snapshot(tmp_path):
+    path = tmp_path / "sheets.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("F1.xml", SHEET)
+    return path
+
+
+def with_passages(tmp_path, snapshot_sha256, *passages):
+    data = question_set(snapshot_sha256=snapshot_sha256)
+    data["questions"] = [answer("D01", passages=list(passages))]
+    return load(tmp_path, data)
+
+
+def passage(quote, *conditions, sheet="F1"):
+    return {"sheet": sheet, "conditions": list(conditions), "quote": quote}
+
+
+def test_quotes_are_found_under_their_conditions(tmp_path):
+    archive = snapshot(tmp_path)
+    loaded = with_passages(
+        tmp_path,
+        file_hash(archive),
+        passage("déclaration inventée est gratuite"),
+        passage("Le délai est de 8 jours.", "Boutique bleue"),
+    )
+    assert check_passages(loaded, archive) == []
+
+
+def test_wrong_quotes_conditions_and_snapshot_are_reported(tmp_path):
+    loaded = with_passages(
+        tmp_path,
+        SNAPSHOT,
+        passage("La déclaration inventee est gratuite."),
+        passage("claration inventée"),
+        passage("Le délai est de 8 jours."),
+        passage("La déclaration inventée est gratuite.", "Boutique bleue"),
+        passage("La déclaration inventée est gratuite.", sheet="F2"),
+    )
+    assert check_passages(loaded, snapshot(tmp_path)) == [
+        "file: snapshot_sha256 is not the hash of the ZIP",
+        "D01 passage 1: quote not found word for word in F1",
+        "D01 passage 2: quote not found word for word in F1",
+        "D01 passage 3: quote found, but not under these conditions",
+        "D01 passage 4: quote found, but not under these conditions",
+        "D01 passage 5: sheet F2 is not read from the ZIP",
+    ]

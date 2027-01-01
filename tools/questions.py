@@ -1,11 +1,14 @@
 """Read and check the question sets the assistant is measured on."""
 
+import hashlib
 import json
 import re
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+
+from pipeline.parse import parse_archive
 
 PREFIXES = {"development": "D", "test": "T"}
 COUNTS = {
@@ -116,6 +119,38 @@ def check_depends_on_case(first: QuestionSet, second: QuestionSet) -> list[str]:
     if found >= MIN_DEPENDS_ON_CASE:
         return []
     return [f"both sets: {found} questions depend on the case, at least {MIN_DEPENDS_ON_CASE}"]
+
+
+def file_hash(path: str | Path) -> str:
+    """SHA-256 of the exact bytes of a file."""
+    with open(path, "rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def check_passages(question_set: QuestionSet, zip_path: str | Path) -> list[str]:
+    """Check the snapshot, and that every quote is where its passage says it is.
+
+    A quote must appear as it is, whole words, in one section of its sheet whose
+    conditions are the passage's, no more and no fewer, in any order.
+    """
+    problems = []
+    if file_hash(zip_path) != question_set.snapshot_sha256:
+        problems.append("file: snapshot_sha256 is not the hash of the ZIP")
+    sheets = {sheet.id: sheet for sheet in parse_archive(zip_path).sheets}
+    for question in question_set.questions:
+        for position, passage in enumerate(question.passages, start=1):
+            where = f"{question.id} passage {position}"
+            if passage.sheet not in sheets:
+                problems.append(f"{where}: sheet {passage.sheet} is not read from the ZIP")
+                continue
+            quote = re.compile(rf"(?<!\w){re.escape(passage.quote)}(?!\w)")
+            found = [s for s in sheets[passage.sheet].sections if quote.search(s.text)]
+            wanted = sorted(passage.conditions)
+            if not passage.quote or not found:
+                problems.append(f"{where}: quote not found word for word in {passage.sheet}")
+            elif all(sorted(section.conditions) != wanted for section in found):
+                problems.append(f"{where}: quote found, but not under these conditions")
+    return problems
 
 
 def _plain(text: str) -> str:
