@@ -12,7 +12,7 @@ from math import isfinite
 from pathlib import Path
 from typing import Protocol
 
-from assistant.answer import SCHEMA_WITHOUT_DOCUMENTS
+from assistant.answer import SCHEMA_WITH_DOCUMENTS, SCHEMA_WITHOUT_DOCUMENTS
 from assistant.model import HttpModel, Model, ModelError, ModelUnavailable
 from assistant.prompt import (
     SYSTEM_WITH_DOCUMENTS,
@@ -73,6 +73,7 @@ class Metadata:
     model_version: str | None
     generation: dict
     system_prompt: str
+    reply_schema: dict
     threshold: float | None
     search: dict | None
     commit: Commit
@@ -105,6 +106,7 @@ def run(
         system=metadata.system,
         question_set=metadata.question_set,
         questions_sha256=metadata.questions_sha256,
+        question_count=len(cleaned),
         started_at=started.isoformat(),
         ended_at=None,
         model=_public_name(model.name),
@@ -112,6 +114,7 @@ def run(
         model_version=metadata.model_version,
         generation=metadata.generation,
         system_prompt=metadata.system_prompt,
+        reply_schema=metadata.reply_schema,
         threshold=metadata.threshold,
         search=metadata.search,
         commit=metadata.commit,
@@ -268,12 +271,12 @@ def _start(args: argparse.Namespace) -> Path:
     settings = load_settings(env_file=ROOT / ".env")
     model = HttpModel(settings, TIMEOUT_SECONDS, MAX_TOKENS, SEED)
     search = None
-    prompt = SYSTEM_WITHOUT_DOCUMENTS
+    prompt, schema = SYSTEM_WITHOUT_DOCUMENTS, SCHEMA_WITHOUT_DOCUMENTS
     if args.system == "model-alone":
         system = ModelAlone(model)
     else:
         searcher, search = build_searcher(settings)
-        prompt = SYSTEM_WITH_DOCUMENTS
+        prompt, schema = SYSTEM_WITH_DOCUMENTS, SCHEMA_WITH_DOCUMENTS
         if args.system == "basic-rag":
             system = BasicRag(model, searcher)
         else:
@@ -291,6 +294,7 @@ def _start(args: argparse.Namespace) -> Path:
             "timeout_seconds": TIMEOUT_SECONDS,
         },
         system_prompt=prompt,
+        reply_schema=schema,
         threshold=args.threshold,
         search=search,
         commit=commit,

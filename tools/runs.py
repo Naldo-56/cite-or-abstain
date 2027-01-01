@@ -40,6 +40,7 @@ class RunInfo:
     system: str
     question_set: str
     questions_sha256: str
+    question_count: int
     started_at: str  # UTC, ISO 8601
     ended_at: str | None  # None while running, or when the process was killed
     model: str  # the name asked for
@@ -47,6 +48,7 @@ class RunInfo:
     model_version: str | None
     generation: dict
     system_prompt: str
+    reply_schema: dict  # the JSON schema sent to the model
     threshold: float | None
     search: dict | None
     commit: Commit
@@ -132,6 +134,11 @@ def read_run(folder: str | Path) -> Run:
             raise RunError(f"{where}: duplicate question id {result.id}")
         seen.add(result.id)
         results.append(result)
+    if info.complete and len(results) != info.question_count:
+        raise RunError(
+            f"{RESULTS_NAME}: {len(results)} results in a complete run of "
+            f"{info.question_count} questions"
+        )
     return Run(info, tuple(results))
 
 

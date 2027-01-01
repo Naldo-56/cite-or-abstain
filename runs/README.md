@@ -15,11 +15,13 @@ The systems are `model-alone`, `basic-rag` and `cite-or-abstain`.
 | `system` | one of the three systems |
 | `question_set` | `development` or `test` |
 | `questions_sha256` | SHA-256 of the question file |
+| `question_count` | number of questions asked for |
 | `started_at`, `ended_at` | UTC; `ended_at` is `null` if the process was killed |
 | `model`, `models_returned` | name asked for, and the distinct names the service answered with |
 | `model_version` | label given by who ran it, or `null` |
 | `generation` | generation settings |
 | `system_prompt` | the exact instructions given to the model |
+| `reply_schema` | the JSON schema sent to the model with them |
 | `threshold` | only for `cite-or-abstain`, otherwise `null` |
 | `search` | search settings and index information, `null` for `model-alone` |
 | `commit` | `hash` of the code, and `uncommitted`: whether the tree had changes (new files in `runs/` aside) |
@@ -53,4 +55,5 @@ keeps nothing of what was found or received before it.
 ## Reading a run
 
 `tools.runs.read_run(folder)` refuses an unknown format version, missing or extra keys, a cut
-line and a question id that appears twice.
+line, a question id that appears twice, and a complete run that does not have
+`question_count` results.

@@ -5,7 +5,7 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from assistant.answer import Statement
+from assistant.answer import SCHEMA_WITH_DOCUMENTS, SCHEMA_WITHOUT_DOCUMENTS, Statement
 from assistant.model import Completion, FakeModel, ModelError, ModelUnavailable
 from assistant.retrieval import SearchResult, SearchUnavailable
 from assistant.systems import BasicRag, CiteOrAbstain, Kind, ModelAlone
@@ -34,6 +34,7 @@ METADATA = Metadata(
     model_version="v1",
     generation={"temperature": 0},
     system_prompt="Réponds.",
+    reply_schema=SCHEMA_WITHOUT_DOCUMENTS,
     threshold=None,
     search=None,
     commit=Commit("b" * 40, False),
@@ -82,6 +83,8 @@ def test_questions_are_recorded_in_file_order(tmp_path):
     assert info.models_returned == ("fake",)
     assert info.started_at == info.ended_at == "2027-01-01T10:00:00+00:00"
     assert info.warm_up and info.complete
+    assert info.question_count == 3
+    assert info.reply_schema == SCHEMA_WITHOUT_DOCUMENTS
 
 
 def test_the_warm_up_call_is_not_a_result(tmp_path):
@@ -136,6 +139,7 @@ def test_an_interruption_keeps_the_finished_lines(tmp_path):
     saved = read_run(tmp_path / "2027-01-01-model-alone")
     assert [r.id for r in saved.results] == ["D01"]
     assert not saved.info.complete
+    assert saved.info.question_count == 3
     assert saved.info.ended_at
     assert saved.info.models_returned == ("fake",)
 
@@ -316,6 +320,8 @@ def test_the_command_runs_the_model_alone(setup, capsys):
     assert (info.model, info.model_version, info.commit) == ("small", "2026-12", CLEAN)
     assert (info.threshold, info.search) == (None, None)
     assert info.system_prompt.startswith("Tu réponds")
+    assert info.reply_schema == SCHEMA_WITHOUT_DOCUMENTS
+    assert info.question_count == 1
     assert info.generation == {
         "temperature": 0,
         "max_tokens": 1500,
@@ -361,6 +367,7 @@ def test_the_command_runs_a_system_that_searches(setup, monkeypatch, system):
     assert (saved.info.system, saved.info.threshold) == (system, threshold)
     assert saved.info.search == {"passages": 1}
     assert "passages" in saved.info.system_prompt
+    assert saved.info.reply_schema == SCHEMA_WITH_DOCUMENTS
     assert saved.results[0].kind is Kind.ANSWER
 
 

@@ -26,6 +26,7 @@ INFO = RunInfo(
     system="cite-or-abstain",
     question_set="development",
     questions_sha256="a" * 64,
+    question_count=1,
     started_at="2027-01-01T10:00:00+00:00",
     ended_at="2027-01-01T10:05:00+00:00",
     model="modèle",
@@ -33,6 +34,7 @@ INFO = RunInfo(
     model_version="v1",
     generation={"temperature": 0, "seed": 42},
     system_prompt="Réponds en français.\nCite.",
+    reply_schema={"type": "object", "required": ["result"]},
     threshold=0.5,
     search={"keywords": True, "index": {"passages": 12}},
     commit=Commit("b" * 40, False),
@@ -115,9 +117,11 @@ def test_writing_then_reading_gives_equal_values(tmp_path):
         results.append(replace(EMPTY, id=f"D{number:02}", kind=kind, reason=reason.value))
     results.append(replace(EMPTY, id="D10", kind=Kind.ERROR, reason="crash", detail="KeyError"))
 
-    run = read_run(save(tmp_path, results=results))
+    info = replace(INFO, question_count=len(results))
 
-    assert run.info == INFO
+    run = read_run(save(tmp_path, info, results))
+
+    assert run.info == info
     assert run.results == tuple(results)
 
 
@@ -126,6 +130,7 @@ def test_a_run_without_documents_or_end_is_read_back(tmp_path):
         INFO,
         system="model-alone",
         ended_at=None,
+        question_count=3,
         models_returned=(),
         model_version=None,
         threshold=None,
@@ -201,6 +206,8 @@ def test_an_unknown_format_version_is_refused(tmp_path, version):
     "change",
     [
         lambda data: data.pop("warm_up"),
+        lambda data: data.pop("question_count"),
+        lambda data: data.pop("reply_schema"),
         lambda data: data.update(extra=1),
         lambda data: data["commit"].pop("hash"),
         lambda data: data.update(complete="yes"),
@@ -234,8 +241,22 @@ def test_a_wrong_result_is_refused(tmp_path, change):
         read_run(tmp_path)
 
 
+@pytest.mark.parametrize("count", [0, 2])
+def test_a_complete_run_with_another_number_of_results_is_refused(tmp_path, count):
+    save(tmp_path, replace(INFO, question_count=count))
+
+    with pytest.raises(RunError, match="1 results in a complete run"):
+        read_run(tmp_path)
+
+
+def test_an_incomplete_run_may_have_fewer_results(tmp_path):
+    save(tmp_path, replace(INFO, question_count=3, complete=False))
+
+    assert len(read_run(tmp_path).results) == 1
+
+
 def test_a_duplicate_question_id_is_refused(tmp_path):
-    save(tmp_path, results=(ANSWER, ANSWER))
+    save(tmp_path, replace(INFO, question_count=2), (ANSWER, ANSWER))
 
     with pytest.raises(RunError, match="duplicate question id D01"):
         read_run(tmp_path)
