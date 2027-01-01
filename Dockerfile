@@ -1,7 +1,7 @@
 # The local assistant: the setup step and the web service. See api/README.md.
-FROM ghcr.io/astral-sh/uv:0.11.17 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
-FROM python:3.12.16-slim-trixie
+FROM python:3.15.3-slim-trixie
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy \
