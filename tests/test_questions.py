@@ -324,3 +324,44 @@ def test_check_command_reports_problems(tmp_path, hash_path, capsys):
     assert "sheet F1 is expected in both sets" in output
     assert main(["check", str(development), "--zip", str(snapshot(tmp_path))]) == 1
     assert "dev.json: file: snapshot_sha256" in capsys.readouterr().out
+
+
+def check_directory(directory):
+    """Every problem of the question files of a directory. Any of them may be missing."""
+    development, test = directory / "dev.json", directory / "test.json"
+    problems = [
+        f"{path.name}: only dev.json and test.json are checked"
+        for path in sorted(directory.glob("*.json"))
+        if path not in (development, test)
+    ]
+    published = test if test.exists() else None
+    if development.exists():
+        return problems + tool.check(development, published, None)[0]
+    frozen = check_frozen(test, directory / "test.sha256")
+    if not frozen.ok:
+        problems.append(frozen.message)
+    if published:
+        problems += validate(load_questions(published))
+    return problems
+
+
+def test_real_question_files():
+    assert check_directory(tool.HASH_PATH.parent) == []
+
+
+def test_directory_check_covers_every_state(tmp_path, hash_path):
+    directory = hash_path.parent
+    assert check_directory(directory) == []
+    development, test = two_sets(tmp_path)
+    directory.mkdir()
+    test = test.rename(directory / "test.json")
+    assert check_directory(directory) == []
+    assert main(["freeze", str(test)]) == 0
+    development.rename(directory / "dev.json")
+    assert check_directory(directory) == []
+    test.write_bytes(test.read_bytes() + b"\n")
+    assert "differs from the frozen" in check_directory(directory)[0]
+    test.unlink()
+    assert check_directory(directory) == []
+    (directory / "other.json").write_text("{}", encoding="utf-8")
+    assert check_directory(directory) == ["other.json: only dev.json and test.json are checked"]
