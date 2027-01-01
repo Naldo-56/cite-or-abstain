@@ -8,14 +8,15 @@ from enum import Enum
 
 from assistant.answer import (
     INSUFFICIENT,
+    SCHEMA_WITH_DOCUMENTS,
     SCHEMA_WITHOUT_DOCUMENTS,
     InvalidReply,
     Statement,
     parse_reply,
 )
 from assistant.model import Completion, Messages, Model, ModelError, ModelUnavailable
-from assistant.prompt import without_documents
-from assistant.retrieval import SearchResult
+from assistant.prompt import clean_question, with_documents, without_documents
+from assistant.retrieval import Searcher, SearchResult, SearchUnavailable
 
 
 class Kind(Enum):
@@ -28,8 +29,10 @@ class Reason(Enum):
     """Why there is no answer."""
 
     # Abstentions
+    NOTHING_FOUND = "nothing_found"
     MODEL_INSUFFICIENT = "model_insufficient"
     # Errors
+    SEARCH_UNAVAILABLE = "search_unavailable"
     MODEL_UNAVAILABLE = "model_unavailable"
     MODEL_ERROR = "model_error"
     INVALID_REPLY = "invalid_reply"
@@ -55,6 +58,38 @@ class ModelAlone:
 
     def answer(self, question: str) -> Outcome:
         return _ask(self.model, without_documents(question), SCHEMA_WITHOUT_DOCUMENTS)
+
+
+@dataclass(frozen=True)
+class BasicRag:
+    """System B: search, then answer, with no checks."""
+
+    model: Model
+    searcher: Searcher
+
+    def answer(self, question: str) -> Outcome:
+        question = clean_question(question)
+        search = _search(self.searcher, question)
+        if isinstance(search, Outcome):
+            return search
+        return _ask_with_passages(self.model, question, search)
+
+
+# B and C both go through the two functions below, so that they see the same search and prompt.
+def _search(searcher: Searcher, question: str) -> SearchResult | Outcome:
+    """Return what was found, or the outcome when there is nothing to show the model."""
+    try:
+        search = searcher.search(question)
+    except SearchUnavailable as error:
+        return _error(Reason.SEARCH_UNAVAILABLE, error)
+    if not search.passages:
+        return Outcome(Kind.ABSTENTION, Reason.NOTHING_FOUND, search=search)
+    return search
+
+
+def _ask_with_passages(model: Model, question: str, search: SearchResult) -> Outcome:
+    messages = with_documents(question, search.passages)
+    return _ask(model, messages, SCHEMA_WITH_DOCUMENTS, search)
 
 
 def _ask(
