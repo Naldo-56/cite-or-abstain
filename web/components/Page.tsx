@@ -6,7 +6,9 @@ import { Comparison } from "./Comparison.tsx";
 import { Explorer } from "./Explorer.tsx";
 import { Failures } from "./Failures.tsx";
 import { Footer } from "./Footer.tsx";
+import { HowItWorks } from "./HowItWorks.tsx";
 import { LanguageSwitch } from "./LanguageSwitch.tsx";
+import { Limits } from "./Limits.tsx";
 import { Review } from "./Review.tsx";
 
 export function Page({ lang }: { lang: Lang }) {
@@ -39,6 +41,8 @@ export function Page({ lang }: { lang: Lang }) {
           lang={lang}
         />
         <Failures results={results} lang={lang} />
+        <HowItWorks results={results} lang={lang} />
+        <Limits results={results} lang={lang} />
       </main>
       <Footer results={results} lang={lang} />
     </>
