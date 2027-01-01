@@ -164,8 +164,7 @@ Ouvrez ensuite <http://127.0.0.1:8080>.
 
 **Non testé :** Docker Desktop sous Windows, l'option NVIDIA de Docker Compose, un premier
 démarrage complet dans Docker (l'index a été construit hors de Docker, et les conteneurs essayés
-sur une partie des fiches avec un modèle plus petit), Firefox et Safari, un lecteur d'écran, et
-les automatismes qui publient la page et vérifient les fiches chaque semaine.
+sur une partie des fiches avec un modèle plus petit), Firefox et Safari, et un lecteur d'écran.
 
 ## Source et licence
 
