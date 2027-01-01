@@ -294,13 +294,14 @@ class _Walker:
         condition = element.find("Condition")
         if condition is not None:
             words = self.in_words(condition)
+            variables = sorted({e.get("var") for e in condition.iter() if e.get("var")})
+            where = f"{', '.join(variables)} on {tag} {title or self.title(element)!r}"
+            if words is None and self.stated_by_title(tag, title, condition):
+                self.warnings.append(f"condition stated by its title only: {where}")
+                words = [self.vocabulary[v] for v in variables if v in self.vocabulary]
             if words is None:
                 # Text shown without its condition would be a wrong answer.
-                variables = sorted({e.get("var") for e in condition.iter() if e.get("var")})
-                self.warnings.append(
-                    f"condition not put into words, content left out: "
-                    f"{', '.join(variables)} on {tag} {title or self.title(element)!r}"
-                )
+                self.warnings.append(f"condition not put into words, content left out: {where}")
                 return
             conditions = (*conditions, *(word for word in words if word not in conditions))
         if tag == "Paragraphe":
@@ -363,6 +364,15 @@ class _Walker:
         """Keep the text of a tag we do not know, and say so."""
         self.warnings.append(f"unknown tag: {element.tag}")
         self.emit(_clean("".join(element.itertext())), path, conditions)
+
+    def stated_by_title(self, tag: str, title: str, condition: ElementTree.Element) -> bool:
+        """Whether the title of a case says enough to stand for its condition.
+
+        Only for variables that no questionnaire of the sheet defines, all of them required:
+        a negation or an alternative is not something a title can be trusted to say.
+        """
+        plain = all(test.tag in ("estVrai", "et") for test in condition.iter() if test != condition)
+        return tag in CASES and bool(title) and plain
 
     def in_words(self, group: ElementTree.Element) -> list[str] | None:
         """The conditions of a group, all required, or None if one cannot be said."""

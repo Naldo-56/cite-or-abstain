@@ -511,17 +511,6 @@ def test_real_table_repeats_a_cell_spanning_two_rows():
     assert "Taxis lyonnais | Réservation à l'avance | 4,00 €" in fees.text
 
 
-def test_real_content_with_unknown_variables_is_left_out():
-    sheet, warnings = real_sheet("F36405")
-
-    assert [section.path for section in sheet.sections] == [("Introduction",)]
-    assert "68 304,60" not in sheet.sections[0].text
-    assert [warning.split(": ")[1] for warning in warnings] == [
-        "T14108 on Situation 'Vous résidez en France'",
-        "T14110 on Situation 'Vous ne résidez pas en France'",
-    ]
-
-
 def test_sheet_without_warning_has_no_notice():
     assert parse_sheet(make_sheet(text(p("A.")))).notice is None
 
@@ -561,3 +550,75 @@ def test_real_notice_says_the_rules_of_the_body_are_gone():
     # The body still states the abolished rule.
     body = section_with(sheet, "soumise à une procédure de déclaration préalable")
     assert body.path == ("Déclaration préalable à la mairie",)
+
+
+def test_case_title_stands_for_a_variable_no_questionnaire_defines():
+    situation = (
+        f"<Situation><Titre>{p('Motif disciplinaire')}</Titre>{when('T9')}"
+        + text(p("A.") + cases(case("SARL", when("T8") + p("B."))))
+        + "</Situation>"
+    )
+
+    sheet, warnings = _parse(make_sheet(f"<ListeSituations>{situation}</ListeSituations>"))
+
+    assert sheet.sections == (
+        Section((), ("Motif disciplinaire",), "A."),
+        Section((), ("Motif disciplinaire", "SARL"), "B."),
+    )
+    assert warnings == [
+        "condition stated by its title only: T9 on Situation 'Motif disciplinaire'",
+        "condition stated by its title only: T8 on Cas 'SARL'",
+    ]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        titled("SousChapitre", "Dépôt", when("T9") + p("Caché.")),
+        f"<FragmentConditionne>{when('T9')}{p('Caché.')}</FragmentConditionne>",
+        cases(f"<Cas>{when('T9')}{p('Caché.')}</Cas>"),
+        cases(case("Titre", '<Condition><non><estVrai var="T9"/></non></Condition>' + p("Caché."))),
+    ],
+)
+def test_other_content_with_an_unknown_variable_stays_out(body):
+    sheet, warnings = _parse(make_sheet(text(body)))
+
+    assert sheet.sections == ()
+    assert [w.split(": ")[0] for w in warnings] == [
+        "condition not put into words, content left out"
+    ]
+
+
+def test_real_untitled_parts_stay_out_but_titled_situations_are_kept():
+    sheet, warnings = real_sheet("F36405")
+
+    assert {warning.split(": ")[0] for warning in warnings} == {
+        "condition stated by its title only"
+    }
+    amount = "ressources correspondant à 68 304,60 €"
+    money = [section for section in sheet.sections if amount in section.text]
+    assert [(section.path, section.conditions) for section in money] == [
+        (("Quelles sont les conditions à remplir ?",), ("Vous résidez en France",)),
+        (("Quelles sont les conditions à remplir ?",), ("Vous ne résidez pas en France",)),
+    ]
+
+
+def test_real_executive_trial_period():
+    sheet, warnings = real_sheet("F1643")
+
+    executive = section_with(sheet, "d'un CDI est de 4 mois.")
+    assert executive.path == (
+        "Quelle est la durée de la période d'essai pour un salarié en CDI ?",
+        "Durée initiale de la période d'essai",
+    )
+    assert executive.conditions == ("CDI", "Cadre")
+    assert executive.text.startswith(
+        "La durée maximale légale de la période d'essai initiale d'un CDI est de 4 mois.\n"
+        "Une convention collective ou le contrat de travail peut prévoir une durée plus courte."
+    )
+    # The interim situation has a case whose variable no questionnaire defines.
+    assert warnings == [
+        "condition stated by its title only: T12552 on Cas 'Contrat de 1 mois maximum'"
+    ]
+    short = [s for s in sheet.sections if s.conditions[-1:] == ("Contrat de 1 mois maximum",)]
+    assert short and short[0].conditions[0] == "Intérim"
