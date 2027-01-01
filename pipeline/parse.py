@@ -47,6 +47,14 @@ CONTAINERS = {
 NOTES = {"ANoter", "ASavoir", "Attention", "Complement", "Evolution", "Exemple", "Rappel"}
 # Elements whose title says who the content applies to.
 CASES = {"Cas", "Situation"}
+# A chapter title is usually a subject, not a condition, so a chapter whose variable cannot
+# be put into words is left out. These were read one by one: the title says who it applies to.
+TITLE_STATES_CONDITION = {
+    ("F31479", "T12283"),  # move within the jurisdiction of the same court
+    ("F31479", "T12284"),  # move to the jurisdiction of another court
+    ("F36040", "T16837"),  # testing an activity while employed
+    ("F36040", "T16838"),  # testing an activity as a self-employed worker
+}
 HEADED = {"Avertissement", "Chapitre", "SousChapitre"}
 INLINE = {
     "Date",
@@ -182,7 +190,7 @@ def _parse(data: bytes) -> tuple[Sheet, list[str]]:
     kind = _required(root.get("type"), "type")
     if kind in SKIPPED_TYPES:
         raise SheetSkipped(f"sheet type: {kind}")
-    walker = _Walker(_vocabulary(root))
+    walker = _Walker(root.get("ID"), _vocabulary(root))
     notice = walker.notice(root.findall("Avertissement"))
     for child in root:
         if child.tag in MAIN_TEXT:
@@ -244,7 +252,8 @@ class _Block:
 class _Walker:
     """Collect the blocks of text of a sheet, each with its headings and conditions."""
 
-    def __init__(self, vocabulary: dict[str, str]):
+    def __init__(self, sheet_id: str | None, vocabulary: dict[str, str]):
+        self.sheet_id = sheet_id
         self.vocabulary = vocabulary
         self.blocks: list[_Block] = []
         self.warnings: list[str] = []
@@ -299,6 +308,9 @@ class _Walker:
             if words is None and self.stated_by_title(tag, title, condition):
                 self.warnings.append(f"condition stated by its title only: {where}")
                 words = [self.vocabulary[v] for v in variables if v in self.vocabulary]
+                if tag not in CASES:
+                    # Already in the path; a condition has to be carried as one too.
+                    words = [title, *words]
             if words is None:
                 # Text shown without its condition would be a wrong answer.
                 self.warnings.append(f"condition not put into words, content left out: {where}")
@@ -366,13 +378,19 @@ class _Walker:
         self.emit(_clean("".join(element.itertext())), path, conditions)
 
     def stated_by_title(self, tag: str, title: str, condition: ElementTree.Element) -> bool:
-        """Whether the title of a case says enough to stand for its condition.
+        """Whether the title of an element says enough to stand for its condition.
+
+        True of cases and of the reviewed chapters.
 
         Only for variables that no questionnaire of the sheet defines, all of them required:
         a negation or an alternative is not something a title can be trusted to say.
         """
         plain = all(test.tag in ("estVrai", "et") for test in condition.iter() if test != condition)
-        return tag in CASES and bool(title) and plain
+        unknown = {e.get("var") for e in condition.iter() if e.get("var")} - set(self.vocabulary)
+        reviewed = tag == "Chapitre" and all(
+            (self.sheet_id, variable) in TITLE_STATES_CONDITION for variable in unknown
+        )
+        return bool(title) and plain and (tag in CASES or reviewed)
 
     def in_words(self, group: ElementTree.Element) -> list[str] | None:
         """The conditions of a group, all required, or None if one cannot be said."""

@@ -622,3 +622,27 @@ def test_real_executive_trial_period():
     ]
     short = [s for s in sheet.sections if s.conditions[-1:] == ("Contrat de 1 mois maximum",)]
     assert short and short[0].conditions[0] == "Intérim"
+
+
+def test_only_reviewed_chapters_stand_by_their_title():
+    body = text(
+        titled("Chapitre", "Même tribunal", when("T12283") + p("A."))
+        + titled("Chapitre", "Démarche", when("T9") + p("Caché."))
+    )
+    data = make_sheet(body).replace(b'ID="F1"', b'ID="F31479"')
+
+    sheet, warnings = _parse(data)
+
+    assert sheet.sections == (Section(("Même tribunal",), ("Même tribunal",), "A."),)
+    assert warnings == [
+        "condition stated by its title only: T12283 on Chapitre 'Même tribunal'",
+        "condition not put into words, content left out: T9 on Chapitre 'Démarche'",
+    ]
+
+
+def test_reviewed_variable_does_not_count_for_another_sheet():
+    sheet = parse_sheet(
+        make_sheet(text(titled("Chapitre", "Même tribunal", when("T12283") + p("A."))))
+    )
+
+    assert sheet.sections == ()
