@@ -520,3 +520,44 @@ def test_real_content_with_unknown_variables_is_left_out():
         "T14108 on Situation 'Vous résidez en France'",
         "T14110 on Situation 'Vous ne résidez pas en France'",
     ]
+
+
+def test_sheet_without_warning_has_no_notice():
+    assert parse_sheet(make_sheet(text(p("A.")))).notice is None
+
+
+def test_every_warning_is_in_the_notice_and_comes_first():
+    def warning(title, body):
+        return f"<Avertissement><Titre>{title}</Titre>{text(p(body))}</Avertissement>"
+
+    sheet = parse_sheet(make_sheet(text(p("Règle.")) + warning("Un", "A.") + warning("Deux", "B.")))
+
+    assert sheet.notice == "Un\nA.\nDeux\nB."
+    assert sheet.sections == (
+        Section(("Avertissement", "Un"), (), "A."),
+        Section(("Avertissement", "Deux"), (), "B."),
+        Section((), (), "Règle."),
+    )
+
+
+def test_real_notice_says_the_rules_of_the_body_are_gone():
+    sheet, warnings = real_sheet("F37880")
+
+    title = "Suppression des règles encadrant la vente en liquidation (liquidation de stocks)"
+    assert warnings == []
+    assert sheet.status == "enCoursDeMiseAJour"
+    assert sheet.sections[0] == Section(
+        ("Avertissement", title),
+        (),
+        "La loi n° 2026-423 du 26 mai 2026 de simplification de la vie économique et le décret "
+        "n° 2026-1079 du 24 novembre 2026 suppriment la règlementation des ventes en liquidation "
+        "(liquidation de stocks).\n"
+        "Ainsi, l’obligation de déclaration préalable auprès de la mairie et l’obligation de "
+        "dresser un inventaire des marchandises à liquider sont supprimées.\n"
+        "La durée de la vente en liquidation n’est plus limitée à 2 mois maximum.\n"
+        "Cette fiche est en cours de mise à jour.",
+    )
+    assert sheet.notice == f"{title}\n{sheet.sections[0].text}"
+    # The body still states the abolished rule.
+    body = section_with(sheet, "soumise à une procédure de déclaration préalable")
+    assert body.path == ("Déclaration préalable à la mairie",)

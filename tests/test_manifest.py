@@ -24,7 +24,10 @@ def snapshot(tmp_path):
     folder.mkdir()
     path = folder / "vosdroits-latest.zip"
     with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("F2.xml", sheet("F2"))
+        noted = sheet("F2").replace(b' type="Fiche"', b' type="Fiche" statut="enCoursDeMiseAJour"')
+        notice = "<Avertissement><Titre>Avis</Titre><Texte><Paragraphe>Neuf.</Paragraphe></Texte>"
+        noted = noted.replace(b"<Texte>", f"{notice}</Avertissement><Texte>".encode(), 1)
+        archive.writestr("F2.xml", noted)
         archive.writestr("F1.xml", sheet("F1"))
         archive.writestr("F3.xml", sheet("F3", "Recherche guidée"))
     record = {
@@ -61,7 +64,10 @@ def test_manifest_credits_the_source_and_fingerprints_each_sheet(snapshot, tmp_p
         "url": "https://example.org/F1",
         "updated": "2026-08-12",
         "sha256": hashlib.sha256(sheet("F1")).hexdigest(),
+        "status": None,
+        "has_notice": False,
     }
+    assert (sheets[1]["status"], sheets[1]["has_notice"]) == ("enCoursDeMiseAJour", True)
     assert "Société" in written
     assert str(tmp_path) not in written
 

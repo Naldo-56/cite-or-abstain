@@ -45,6 +45,8 @@ def build_manifest(path: Path) -> dict:
                 "url": sheet.url,
                 "updated": sheet.updated.isoformat(),
                 "sha256": hashlib.sha256(archive.read(f"{sheet.id}.xml")).hexdigest(),
+                "status": sheet.status,
+                "has_notice": sheet.notice is not None,
             }
             for sheet in result.sheets
         ]

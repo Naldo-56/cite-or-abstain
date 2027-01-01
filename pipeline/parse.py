@@ -47,7 +47,7 @@ CONTAINERS = {
 NOTES = {"ANoter", "ASavoir", "Attention", "Complement", "Evolution", "Exemple", "Rappel"}
 # Elements whose title says who the content applies to.
 CASES = {"Cas", "Situation"}
-HEADED = {"Chapitre", "SousChapitre"}
+HEADED = {"Avertissement", "Chapitre", "SousChapitre"}
 INLINE = {
     "Date",
     "Exposant",
@@ -98,6 +98,8 @@ class Sheet:
     kind: str
     status: str | None
     sections: tuple[Section, ...]
+    # What the site warns about the whole sheet, for instance that its rules have changed.
+    notice: str | None = None
 
 
 @dataclass(frozen=True)
@@ -181,6 +183,7 @@ def _parse(data: bytes) -> tuple[Sheet, list[str]]:
     if kind in SKIPPED_TYPES:
         raise SheetSkipped(f"sheet type: {kind}")
     walker = _Walker(_vocabulary(root))
+    notice = walker.notice(root.findall("Avertissement"))
     for child in root:
         if child.tag in MAIN_TEXT:
             walker.element(child, ("Introduction",) if child.tag == "Introduction" else ())
@@ -193,6 +196,7 @@ def _parse(data: bytes) -> tuple[Sheet, list[str]]:
         kind=kind,
         status=root.get("statut"),
         sections=walker.sections(),
+        notice=notice,
     )
     return sheet, walker.warnings
 
@@ -252,6 +256,21 @@ class _Walker:
             Section(path, conditions, "\n".join(block.text for block in blocks))
             for (path, conditions), blocks in runs
         )
+
+    def notice(self, warnings: list[ElementTree.Element]) -> str | None:
+        """Collect the sheet's warnings as sections, and return them as one text."""
+        lines: list[str] = []
+        for warning in warnings:
+            start = len(self.blocks)
+            self.element(warning, ("Avertissement",))
+            blocks = self.blocks[start:]
+            if not blocks and warning.find("Condition") is not None:
+                continue
+            lines.append(self.title(warning))
+            for block in blocks:
+                labels = (*block.path[2:], *block.conditions)
+                lines.append("".join(f"{label} : " for label in labels) + block.text)
+        return "\n".join(filter(None, lines)) or None
 
     def emit(
         self,
