@@ -69,6 +69,7 @@ type Texts = {
     section: string;
     conditions: string;
     sheetNotice: string;
+    fromNotice: string;
     sheet: string;
     updated: (date: string) => string;
     rejected: string;
@@ -235,6 +236,7 @@ const fr: Texts = {
     section: "Rubrique",
     conditions: "Conditions",
     sheetNotice: "Avis sur la fiche",
+    fromNotice: "La citation vient de l’avis sur la fiche, pas du texte du passage.",
     sheet: "Fiche",
     updated: (date) => `mise à jour le ${date}`,
     rejected: "Affirmations retirées par les contrôles",
@@ -470,6 +472,7 @@ const en: Texts = {
     section: "Section",
     conditions: "Conditions",
     sheetNotice: "Notice on the sheet",
+    fromNotice: "The quote comes from the notice on the sheet, not from the text of the passage.",
     sheet: "Sheet",
     updated: (date) => `updated on ${date}`,
     rejected: "Statements removed by the checks",

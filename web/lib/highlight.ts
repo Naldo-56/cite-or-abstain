@@ -38,16 +38,22 @@ function loose(text: string): string {
 
 /**
  * What to highlight for one quote. The data lists the quoted ranges of a passage without saying
- * which quote each one is: keep those that match this quote, or all of them when none does.
- * A quote may also come from the notice of the sheet, which has no offsets.
+ * which quote each one is, and joins those that overlap: keep the ranges that hold this quote.
+ * A quote found only in the notice of the sheet has no range: nothing is marked in the text.
  */
-export function highlight(passage: Passage, quote: string): { text: Range[]; notice: Range[] } {
+export function highlight(
+  passage: Passage,
+  quote: string,
+): { text: Range[]; notice: Range[]; fromNotice: boolean } {
   const wanted = loose(quote);
-  const matching = passage.quoted.filter(
-    ([start, end]) => loose(passage.text.slice(start, end)) === wanted,
+  const holding = passage.quoted.filter(([start, end]) =>
+    loose(passage.text.slice(start, end)).includes(wanted),
   );
-  if (matching.length > 0) return { text: matching, notice: [] };
-  const inNotice = passage.notice?.indexOf(quote) ?? -1;
-  if (quote && inNotice >= 0) return { text: [], notice: [[inNotice, inNotice + quote.length]] };
-  return { text: passage.quoted, notice: [] };
+  if (holding.length > 0) return { text: holding, notice: [], fromNotice: false };
+  const { notice } = passage;
+  if (wanted && notice && loose(notice).includes(wanted) && !loose(passage.text).includes(wanted)) {
+    const at = notice.indexOf(quote);
+    return { text: [], notice: at < 0 ? [] : [[at, at + quote.length]], fromNotice: true };
+  }
+  return { text: passage.quoted, notice: [], fromNotice: false };
 }

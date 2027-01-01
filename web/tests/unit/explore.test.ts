@@ -39,7 +39,18 @@ test("a quote gets its own range, and all of them when none matches", () => {
   };
   assert.deepEqual(highlight(passage, "un  second point").text, [[18, 34]]);
   assert.deepEqual(highlight(passage, "autre chose").text, passage.quoted);
-  assert.deepEqual(highlight(passage, "tout a changé."), { text: [], notice: [[7, 21]] });
+  assert.deepEqual(highlight(passage, "second").text, [[18, 34]]); // joined with another one
+  assert.deepEqual(highlight(passage, "tout a changé."), {
+    text: [],
+    notice: [[7, 21]],
+    fromNotice: true,
+  });
+  // Written otherwise in the notice: still said to come from it, with nothing marked.
+  assert.deepEqual(highlight(passage, "Tout  a changé"), {
+    text: [],
+    notice: [],
+    fromNotice: true,
+  });
 });
 
 test("filters", () => {

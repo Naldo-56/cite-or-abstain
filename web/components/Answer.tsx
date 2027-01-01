@@ -20,7 +20,8 @@ function Source({
   lang,
 }: Shared & { passage: Passage; quote: string | null; open: boolean }) {
   const t = TEXTS[lang].explore;
-  const ranges = quote === null ? { text: [], notice: [] } : highlight(passage, quote);
+  const ranges =
+    quote === null ? { text: [], notice: [], fromNotice: false } : highlight(passage, quote);
   return (
     <div className="source">
       {passage.path.length > 0 && (
@@ -42,6 +43,7 @@ function Source({
           </span>
         </p>
       )}
+      {ranges.fromNotice && <p>{t.fromNotice}</p>}
       <details open={open}>
         <summary>{t.seePassage}</summary>
         <p className="passage" lang="fr">

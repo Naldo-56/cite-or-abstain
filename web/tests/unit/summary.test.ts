@@ -39,6 +39,18 @@ for (const { name, ours, theirs, words } of cases) {
   });
 }
 
+test("no wrong answer on either side is said plainly", () => {
+  const none = scores([18, 0, 6], [24, 0, 1]);
+  assert.match(
+    summary(none, totals, "fr"),
+    /moins de réponses justes \(18 contre 24, sur 30\), aucune réponse fausse, tout comme basic-rag \(sur 40\) et plus de refus inutiles/,
+  );
+  assert.match(
+    summary(none, totals, "en"),
+    /fewer correct answers \(18 against 24, out of 30\), no wrong answer, just like basic-rag \(out of 40\) and more needless refusals/,
+  );
+});
+
 test("percentages are rounded and written as the language does", () => {
   assert.equal(percent(2, 3, "en"), "67%");
   assert.equal(percent(18, 30, "fr"), "60\u00a0%");
