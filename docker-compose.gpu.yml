@@ -1,0 +1,11 @@
+# The answering model on an NVIDIA card:
+# docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile app up
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

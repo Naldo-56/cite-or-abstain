@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questions sur la gestion d'une entreprise</title>
+  <link rel="stylesheet" href="/page.css">
+  <script src="/page.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Questions sur la gestion d'une entreprise en France</h1>
+    <p>Les réponses citent mot pour mot les fiches officielles, ou l'outil s'abstient.</p>
+    <form id="form">
+      <label for="question">Votre question (500 caractères au plus)</label>
+      <textarea id="question" name="question" rows="3" maxlength="500" required></textarea>
+      <button id="send" type="submit">Demander</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="result" aria-live="polite"></section>
+  </main>
+  <footer>
+    <p id="disclaimer">Cet outil informe. Il ne remplace pas un conseil juridique ni le site
+      officiel.</p>
+    <p id="credit">Source : Entreprendre.Service-Public.gouv.fr / DILA, Licence Ouverte 2.0.</p>
+  </footer>
+</body>
+</html>

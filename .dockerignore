@@ -1,0 +1,9 @@
+# Only what the image needs: never .env nor the downloaded sheets
+*
+!api
+!assistant
+!pipeline
+!pyproject.toml
+!uv.lock
+!data/manifest.json
+**/__pycache__
