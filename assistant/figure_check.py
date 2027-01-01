@@ -122,6 +122,24 @@ _PLURAL_NEXT = re.compile(r" [^\W\d_]+[sx]\b")
 _RANGE = re.compile(r" (?:à|a|ou|au) | ?[-\u2013] ?", re.IGNORECASE)
 _BEFORE_AND_RANGE = re.compile(r"\b(?:entre|de|les) $", re.IGNORECASE)
 
+_ORDINAL = re.compile(r"(?:er|re|ère|e|ème|eme|nd|nde)s?(?![^\W\d_])")
+# A reference is a name made of digits: an article, a form, a telephone number.
+_ITEM = (
+    r"(?:[LRDA]\*?\.? ?)?[0-9]+(?:er\b)?(?:[.\-\u2011][0-9]+)*(?:[-\u2011][A-Z][A-Z0-9]*\b)*"
+    r"(?:\*[0-9]+)?(?: (?:bis|ter|quater)\b)?(?![^\W_]| ?[%€]|[.,][0-9])"
+)
+_KEYWORD = re.compile(
+    r"(?<!\w)(?i:(?P<form>cerfa|formulaires?|numéro|n[°º])(?: ?n[°º])?|(?P<article>articles?|art\.)) ?"
+    rf"(?={_ITEM})"
+)
+_FIRST_ITEM = re.compile(_ITEM)
+_NEXT_ITEM = re.compile(rf"(?:, | et | ou | à )(?P<item>{_ITEM})")
+_BARE_REFERENCES = re.compile(
+    r"(?<![\w.])(?:[LRD]\*?\. ?[0-9]+(?:[-\u2011][0-9]+)*|[LRD]\*?[0-9]+(?:[-\u2011][0-9]+)+"
+    r"|[0-9]+(?:-[0-9]+)*(?:-[A-Z][A-Z0-9]*)+"
+    r"|0[1-9](?: [0-9]{2}){4}|0 [89][0-9]{2}(?: [0-9]{3}){2})(?![\w])"
+)
+
 _MONTH_NAMES = (
     ("janvier",),
     ("février", "fevrier"),
@@ -205,7 +223,7 @@ def _read(text: str) -> list[_Mention]:
     """Return the figures of a normalised text, in reading order."""
     mentions: list[_Mention] = []
     # What is read as a date or a time is hidden from the later readings.
-    for reader in (_read_dates, _read_times):
+    for reader in (_read_references, _read_dates, _read_times):
         found = reader(text)
         mentions.extend(found)
         for mention in found:
@@ -227,6 +245,31 @@ def _other_numerals(text: str) -> list[_Mention]:
         # The exponent of "m²" or "km³" is part of the unit.
         and not (char in "²³" and text[:at].endswith("m"))
     ]
+
+
+def _read_references(text: str) -> list[_Mention]:
+    mentions: list[_Mention] = []
+    for keyword in _KEYWORD.finditer(text):
+        family = "article" if keyword["article"] else "form"
+        item = _FIRST_ITEM.match(text, keyword.end())
+        mentions.append(_reference(item[0], item.span(), family))
+        # Only a plural announces a list: "les articles 50 et 51".
+        plural = keyword[0].rstrip().lower().endswith("s")
+        while plural and (item := _NEXT_ITEM.match(text, mentions[-1].end)):
+            mentions.append(_reference(item["item"], item.span("item"), family))
+    for match in _BARE_REFERENCES.finditer(text):
+        if not any(match.start() < other.end and other.start < match.end() for other in mentions):
+            mentions.append(_reference(match[0], match.span(), ""))
+    return mentions
+
+
+def _reference(written: str, span: tuple[int, int], family: str) -> _Mention:
+    name = re.sub(r"^([LRDA]\*?)\.? ?", r"\1", written).replace("\u2011", "-")
+    name = re.sub(r"(?<=[0-9])er\b", "", name)
+    # "L123-4" names itself; "50" may be an article or a form.
+    if re.search(r"[A-Z]", name):
+        family = ""
+    return _Mention(*span, Figure("reference", name, family))
 
 
 def _read_dates(text: str) -> list[_Mention]:
@@ -451,7 +494,9 @@ def _read_half(text: str, quantity: _Quantity) -> None:
 
 def _read_unit(text: str, quantity: _Quantity) -> None:
     end = quantity.end
-    if found := _CURRENCY.match(text, end):
+    if found := _ORDINAL.match(text, end):
+        quantity.kind, quantity.end = "ordinal", found.end()
+    elif found := _CURRENCY.match(text, end):
         currency, quantity.multiplier = _currency_of(found, quantity.multiplier)
         quantity.kind, quantity.unit, quantity.end = "money", currency, found.end()
     elif found := _CURRENCY_BEFORE.search(text, max(0, quantity.start - 3), quantity.start):

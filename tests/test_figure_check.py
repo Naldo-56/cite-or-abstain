@@ -64,6 +64,15 @@ EQUAL = [
     ("20 m²", "20 mètres carrés"),
     ("5 km", "5 kilomètres"),
     ("6 mois", "les six derniers mois"),
+    ("la 2e année", "la 2ème année"),
+    ("le 1er salarié", "la 1re embauche"),
+    ("le formulaire n° 2031", "formulaire 2031"),
+    ("le formulaire 2042-C-PRO", "la déclaration 2042-C-PRO"),
+    ("le cerfa n°11580*05", "cerfa 11580*05"),
+    ("l'article L123-4", "à l'article L. 123-4"),
+    ("l'article 51", "aux articles 50 et 51"),
+    ("l'article 1", "à l'article 1er"),
+    ("au 01 40 20 30 40", "appeler le 01 40 20 30 40"),
 ]
 
 DIFFERENT = [
@@ -117,6 +126,18 @@ DIFFERENT = [
     ("500 000 000 €", "de 500 à 1 million d'euros"),
     ("500 000 €", "2 millions 500 000 euros"),
     ("2 %", "2 établissements et 5 %"),
+    ("la 2e année", "2 années"),
+    ("la 2e année", "la 3e année"),
+    ("le formulaire n° 2031", "le formulaire n° 2035"),
+    ("le formulaire n° 2031", "en 2031"),
+    ("en 2031", "le formulaire n° 2031"),
+    ("50 salariés", "à l'article 50"),
+    ("l'article 50", "50 salariés"),
+    ("l'article 50", "le formulaire n° 50"),
+    ("l'article L123-4", "l'article L123-5"),
+    ("l'article L123-4", "l'article R123-4"),
+    ("l'article 1.2", "l'article 12"),
+    ("au 01 40 20 30 40", "au 01 40 20 30 41"),
 ]
 
 
@@ -155,3 +176,51 @@ def test_lists_each_unproved_figure_once_as_written():
     result = check_figures(statement, "La prime couvre 3 parts.")
 
     assert result.missing == ["1\u202f500 €", "7 %"]
+
+
+_BELOW_TWENTY = [
+    "zéro",
+    "un",
+    "deux",
+    "trois",
+    "quatre",
+    "cinq",
+    "six",
+    "sept",
+    "huit",
+    "neuf",
+    "dix",
+    "onze",
+    "douze",
+    "treize",
+    "quatorze",
+    "quinze",
+    "seize",
+    "dix-sept",
+    "dix-huit",
+    "dix-neuf",
+]
+
+
+def _in_words(number):
+    if number < 20:
+        return _BELOW_TWENTY[number]
+    if number == 100:
+        return "cent"
+    if number >= 80:
+        return "quatre-vingts" if number == 80 else f"quatre-vingt-{_BELOW_TWENTY[number - 80]}"
+    tens = {2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante"}.get(number // 10, "soixante")
+    rest = number - (60 if number >= 60 else number // 10 * 10)
+    if not rest:
+        return tens
+    return (
+        f"{tens} et {_BELOW_TWENTY[rest]}" if rest in (1, 11) else f"{tens}-{_BELOW_TWENTY[rest]}"
+    )
+
+
+def test_reads_every_number_word_from_zero_to_a_hundred():
+    for number in range(101):
+        words = f"{_in_words(number)} jours"
+
+        assert check_figures(f"{number} jours", words).ok, words
+        assert not check_figures(f"{number + 1} jours", words).ok, words
