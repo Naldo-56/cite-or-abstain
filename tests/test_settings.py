@@ -4,7 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from assistant.settings import VARIABLES, Settings, SettingsError, load_settings
+from assistant.settings import (
+    VARIABLES,
+    Settings,
+    SettingsError,
+    load_database_url,
+    load_settings,
+)
 
 ENV = {
     "DATABASE_URL": "postgresql://localhost/assistant",
@@ -101,6 +107,17 @@ def test_does_not_modify_os_environ(tmp_path):
     load_settings(env_file=env_file)
 
     assert dict(os.environ) == before
+
+
+def test_database_url_does_not_require_the_model_settings():
+    url = "postgresql://localhost/assistant"
+
+    assert load_database_url({"DATABASE_URL": url}) == url
+
+
+def test_a_blank_database_url_is_missing():
+    with pytest.raises(SettingsError, match="DATABASE_URL"):
+        load_database_url({"DATABASE_URL": " "})
 
 
 def test_env_example_lists_every_variable_without_values():

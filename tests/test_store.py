@@ -50,7 +50,13 @@ def test_context_leaves_out_empty_path_and_conditions():
     assert passage().context == "Fiche : Micro-entreprise\nLe texte."
 
 
-INFO = IndexInfo(snapshot_sha256="abc", model_name="fake", model_revision=None, dimension=16)
+INFO = IndexInfo(
+    snapshot_sha256="abc",
+    model_name="fake",
+    model_revision=None,
+    dimension=16,
+    passages_sha256="123",
+)
 
 
 def build(conn, passages, info=INFO):
