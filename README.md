@@ -158,8 +158,7 @@ PostgreSQL with pgvector.
 
 **Not tested:** Docker Desktop on Windows, the NVIDIA option of Docker Compose, a complete first
 start in Docker (the index was built outside Docker, and the containers were tried on part of
-the sheets with a smaller model), Firefox and Safari, a screen reader, and the workflows that
-publish the page and check the sheets every week.
+the sheets with a smaller model), Firefox and Safari, and a screen reader.
 
 ## Source and licence
 
