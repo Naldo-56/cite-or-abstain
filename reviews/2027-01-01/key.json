@@ -1,0 +1,1380 @@
+{
+  "format_version": 1,
+  "review_id": "1b3603afbc6efb6d50df2721fb073c46",
+  "questions_sha256": "6b4e6dfe83ca094bc94a3ca0882e275a51b97ca8438c82f224e3b5154fe21a92",
+  "runs": {
+    "model-alone": "2027-01-01-model-alone-2",
+    "basic-rag": "2027-01-01-basic-rag-2",
+    "cite-or-abstain": "2027-01-01-cite-or-abstain-2"
+  },
+  "questions": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26",
+    "T27",
+    "T28",
+    "T29",
+    "T30",
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T37",
+    "T38",
+    "T39",
+    "T40"
+  ],
+  "answers": {
+    "140df42a07d9c8c9": {
+      "question": "T01",
+      "systems": [
+        "basic-rag"
+      ]
+    },
+    "29a39e625bb299c4": {
+      "question": "T01",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "b871e69f4b40492c": {
+      "question": "T02",
+      "systems": [
+        "basic-rag"
+      ]
+    },
+    "c8fd8ccaba90c6c4": {
+      "question": "T02",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "3d11a58b185ffe57": {
+      "question": "T03",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "a99baaaa6b03b945": {
+      "question": "T03",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "912a1f14946906f4": {
+      "question": "T04",
+      "systems": [
+        "basic-rag"
+      ]
+    },
+    "f484c45d31d50f29": {
+      "question": "T04",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "5ed3c22ee35f365e": {
+      "question": "T05",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "de4ffcbcdbc7ef39": {
+      "question": "T05",
+      "systems": [
+        "basic-rag"
+      ]
+    },
+    "effba6671ca94016": {
+      "question": "T06",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "52f84705e30c953a": {
+      "question": "T06",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "e2a6ad8a51635ab2": {
+      "question": "T07",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "e0807bdc3bb17242": {
+      "question": "T07",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "3b4f2ea179e3d567": {
+      "question": "T08",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "b473a2fda106d87c": {
+      "question": "T08",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "b7b2a2e3ce755211": {
+      "question": "T09",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "38b32def5f39206e": {
+      "question": "T09",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "ab511ea76723fb92": {
+      "question": "T10",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "f4b3bf4fbacd51e5": {
+      "question": "T11",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "d3604dfa7214a673": {
+      "question": "T11",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "9191527e586b8dde": {
+      "question": "T12",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "fb7026272fba786b": {
+      "question": "T12",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "a33dbfdb2e8d1932": {
+      "question": "T13",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "fdfe1694e9b9aab6": {
+      "question": "T13",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "4167182fe855e2c9": {
+      "question": "T14",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "96808a95dc1c9005": {
+      "question": "T14",
+      "systems": [
+        "basic-rag"
+      ]
+    },
+    "b5710e33c1be68f5": {
+      "question": "T15",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "bc59a3c2eefa9685": {
+      "question": "T15",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "243451eb93940904": {
+      "question": "T16",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "e87c9cafbd822eaf": {
+      "question": "T16",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "76281c2c7be44a3b": {
+      "question": "T17",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "f67c1472aa4b4162": {
+      "question": "T17",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "d2b668ad8767c147": {
+      "question": "T18",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "575ca4a073c10fb7": {
+      "question": "T18",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "67884605e72c8f66": {
+      "question": "T19",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "ab2f486a3f97a2bc": {
+      "question": "T19",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "89b947d6c9e98403": {
+      "question": "T20",
+      "systems": [
+        "basic-rag"
+      ]
+    },
+    "afe1813d4837ed9c": {
+      "question": "T20",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "8660eb870f7dcfe7": {
+      "question": "T21",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "8c87b9470c7ed916": {
+      "question": "T21",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "aa7965912b1cf67b": {
+      "question": "T22",
+      "systems": [
+        "basic-rag"
+      ]
+    },
+    "a7c1eaa876d8aeac": {
+      "question": "T22",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "2db6d32f554fbf29": {
+      "question": "T22",
+      "systems": [
+        "cite-or-abstain"
+      ]
+    },
+    "bfe3a32b10f4c6a4": {
+      "question": "T23",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "144522dfb306c817": {
+      "question": "T23",
+      "systems": [
+        "basic-rag"
+      ]
+    },
+    "dd4459c4d9e89820": {
+      "question": "T24",
+      "systems": [
+        "basic-rag"
+      ]
+    },
+    "84796f9696a3a921": {
+      "question": "T24",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "c6692ffd2ab6aa3c": {
+      "question": "T25",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "7fd18f7ac443a69d": {
+      "question": "T25",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "5a789d12af3cca0b": {
+      "question": "T26",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "d68c0c970aa3e016": {
+      "question": "T26",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "4240dbcf88547e27": {
+      "question": "T27",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "303ce96acbce86ab": {
+      "question": "T27",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "c000921703bbfbb3": {
+      "question": "T28",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "71a50e74e764e068": {
+      "question": "T28",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "cb60cd2d466b5d31": {
+      "question": "T29",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "6b1538d2c2f943b0": {
+      "question": "T29",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "a4a02136caaada5e": {
+      "question": "T30",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "d3d028bb1d62aaa7": {
+      "question": "T30",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "a799691ad80c92ed": {
+      "question": "T36",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "2c360f681506d061": {
+      "question": "T37",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "9b1e658c1e0cc1bd": {
+      "question": "T38",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "78b21ddf4178d6e4": {
+      "question": "T38",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "891998cc6427ff91": {
+      "question": "T39",
+      "systems": [
+        "basic-rag",
+        "cite-or-abstain"
+      ]
+    },
+    "8156c1df4987c3d5": {
+      "question": "T39",
+      "systems": [
+        "model-alone"
+      ]
+    },
+    "b05408f3591eddec": {
+      "question": "T40",
+      "systems": [
+        "model-alone"
+      ]
+    }
+  },
+  "no_answer": [
+    {
+      "question": "T01",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T02",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T04",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T05",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T10",
+      "system": "basic-rag",
+      "kind": "error"
+    },
+    {
+      "question": "T10",
+      "system": "cite-or-abstain",
+      "kind": "error"
+    },
+    {
+      "question": "T14",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T20",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T23",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T24",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T31",
+      "system": "model-alone",
+      "kind": "abstention"
+    },
+    {
+      "question": "T31",
+      "system": "basic-rag",
+      "kind": "abstention"
+    },
+    {
+      "question": "T31",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T32",
+      "system": "model-alone",
+      "kind": "abstention"
+    },
+    {
+      "question": "T32",
+      "system": "basic-rag",
+      "kind": "abstention"
+    },
+    {
+      "question": "T32",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T33",
+      "system": "model-alone",
+      "kind": "abstention"
+    },
+    {
+      "question": "T33",
+      "system": "basic-rag",
+      "kind": "abstention"
+    },
+    {
+      "question": "T33",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T34",
+      "system": "model-alone",
+      "kind": "abstention"
+    },
+    {
+      "question": "T34",
+      "system": "basic-rag",
+      "kind": "abstention"
+    },
+    {
+      "question": "T34",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T35",
+      "system": "model-alone",
+      "kind": "abstention"
+    },
+    {
+      "question": "T35",
+      "system": "basic-rag",
+      "kind": "abstention"
+    },
+    {
+      "question": "T35",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T36",
+      "system": "basic-rag",
+      "kind": "abstention"
+    },
+    {
+      "question": "T36",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T37",
+      "system": "basic-rag",
+      "kind": "abstention"
+    },
+    {
+      "question": "T37",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    },
+    {
+      "question": "T40",
+      "system": "basic-rag",
+      "kind": "abstention"
+    },
+    {
+      "question": "T40",
+      "system": "cite-or-abstain",
+      "kind": "abstention"
+    }
+  ],
+  "quotes": {
+    "18a954b5453b1525": {
+      "question": "T01",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        }
+      ]
+    },
+    "ad415cc106694175": {
+      "question": "T01",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        }
+      ]
+    },
+    "dfab58c618f5f3f7": {
+      "question": "T01",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 2
+        }
+      ]
+    },
+    "2dfbca9c5fed56d8": {
+      "question": "T02",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        }
+      ]
+    },
+    "4b27e7fe39ab6458": {
+      "question": "T02",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        }
+      ]
+    },
+    "f94239db2adefdf1": {
+      "question": "T03",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "1eb045db96d1f82b": {
+      "question": "T03",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "9f79f5705291f90b": {
+      "question": "T04",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        }
+      ]
+    },
+    "75828d39ef555e08": {
+      "question": "T04",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        }
+      ]
+    },
+    "6dc5d6edde3053fe": {
+      "question": "T05",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        }
+      ]
+    },
+    "a465358ef6a0d285": {
+      "question": "T05",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        }
+      ]
+    },
+    "b45839ab9620c739": {
+      "question": "T06",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "d7af57475b3fb4a9": {
+      "question": "T06",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "60133006ab64b87f": {
+      "question": "T07",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "053f0fa1593737b7": {
+      "question": "T07",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "3972d90285104295": {
+      "question": "T08",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "00c8aec8b5c472c2": {
+      "question": "T08",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "b7d50ba01923731d": {
+      "question": "T09",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "7aab728980e5ca68": {
+      "question": "T09",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "efa6747097297017": {
+      "question": "T11",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "1951a37348855daa": {
+      "question": "T11",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "d9bf5aecd5140720": {
+      "question": "T12",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "61fb61b73403bad7": {
+      "question": "T13",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "d6f75e80020a65dd": {
+      "question": "T13",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "38c4aa760bdedf76": {
+      "question": "T14",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        }
+      ]
+    },
+    "0288e354ccdd7f44": {
+      "question": "T14",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        }
+      ]
+    },
+    "79e1526efff6bc39": {
+      "question": "T15",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "cd1b4ee900ce622e": {
+      "question": "T15",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "4e9e4f765f7620ff": {
+      "question": "T16",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "fe195e510285acf6": {
+      "question": "T16",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "707d276c6fc10716": {
+      "question": "T17",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "6c3897f17b1e3126": {
+      "question": "T17",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "3d1c56254d9faf91": {
+      "question": "T18",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "64e95b2d8e480aae": {
+      "question": "T18",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "09a7eb802cbc0885": {
+      "question": "T19",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "101b3a56fc517ba9": {
+      "question": "T19",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "dc3f3bb9a6d7e3f0": {
+      "question": "T20",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        }
+      ]
+    },
+    "9e8f326589b0e5f9": {
+      "question": "T20",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        }
+      ]
+    },
+    "7bb9ab216bb36b27": {
+      "question": "T21",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "89d7187906f15a8f": {
+      "question": "T21",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "c3748cddb806d227": {
+      "question": "T22",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "0cabdb9565f47b89": {
+      "question": "T22",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        }
+      ]
+    },
+    "61d2b421b8974b41": {
+      "question": "T23",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        }
+      ]
+    },
+    "276577d8961deebd": {
+      "question": "T23",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        }
+      ]
+    },
+    "622d2cadcd1bffae": {
+      "question": "T24",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 2
+        }
+      ]
+    },
+    "b4419b6cabee2555": {
+      "question": "T24",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        }
+      ]
+    },
+    "e63fe97512dc5253": {
+      "question": "T24",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        }
+      ]
+    },
+    "5b2a56bc921eb029": {
+      "question": "T25",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "6134b47543a3611a": {
+      "question": "T25",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "f93151fc314223f0": {
+      "question": "T26",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "5093260f51709412": {
+      "question": "T26",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "197e0e497092626f": {
+      "question": "T27",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "993434d08870444b": {
+      "question": "T27",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "b6d1a90f2b0b90eb": {
+      "question": "T28",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "d69d34aded6266b3": {
+      "question": "T28",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "f5a09c7252365059": {
+      "question": "T29",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "e56ac6e0e6234925": {
+      "question": "T29",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "99ac01526641487f": {
+      "question": "T30",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "3ca79e18c8d4f850": {
+      "question": "T30",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "a239cc56d47eab3e": {
+      "question": "T38",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    },
+    "75567b5ec7311c11": {
+      "question": "T38",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "fd55c7865b3595aa": {
+      "question": "T39",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 1
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 1
+        }
+      ]
+    },
+    "70f5852650651f87": {
+      "question": "T39",
+      "shown_by": [
+        {
+          "system": "basic-rag",
+          "statement": 0
+        },
+        {
+          "system": "cite-or-abstain",
+          "statement": 0
+        }
+      ]
+    }
+  }
+}
