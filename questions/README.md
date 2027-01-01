@@ -35,8 +35,11 @@ share no question, or nearly the same one, and no expected sheet.
 
 ```sh
 python -m tools.questions check questions/dev.json --test questions/test.json --zip <zip>
-python -m tools.questions freeze questions/test.json
+python -m tools.questions freeze questions/test.json --dev questions/dev.json --zip <zip>
 ```
+
+Freezing cannot be undone: `freeze` first runs every check on both sets, quotes included, and
+writes nothing if there is any problem.
 
 ## Why the test set is frozen
 

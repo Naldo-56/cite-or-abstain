@@ -278,21 +278,21 @@ def check(development: Path, test: Path | None, zip_path: Path | None) -> tuple[
     return problems, frozen.message
 
 
-def freeze(test: Path) -> int:
-    """Write the hash of a valid test set, never over a different one."""
-    loaded = load_questions(test)
-    problems = validate(loaded)
-    if loaded.set != "test":
-        problems.append("file: only a test set can be frozen")
+def freeze(test: Path, development: Path, zip_path: Path) -> int:
+    """Write the hash of the test set, never over a different one.
+
+    Freezing cannot be undone, so every check of both sets has to pass first.
+    """
+    digest = file_hash(test)
+    if HASH_PATH.exists() and _read_hash(HASH_PATH) != digest:
+        print(f"error: {HASH_PATH} holds another hash and is not replaced", file=sys.stderr)
+        return 1
+    problems, _ = check(development, test, zip_path)
     if problems:
         print("\n".join(problems))
         print("not frozen")
         return 1
-    digest = file_hash(test)
     if HASH_PATH.exists():
-        if _read_hash(HASH_PATH) != digest:
-            print(f"error: {HASH_PATH} holds another hash and is not replaced", file=sys.stderr)
-            return 1
         print(f"already frozen: {digest}")
         return 0
     HASH_PATH.parent.mkdir(exist_ok=True)
@@ -310,10 +310,12 @@ def main(argv: list[str] | None = None) -> int:
     checking.add_argument("--zip", type=Path, help="sheets ZIP, to check the quotes")
     freezing = commands.add_parser("freeze", help="record the hash of the test set")
     freezing.add_argument("test", type=Path, help="test set")
+    freezing.add_argument("--dev", type=Path, required=True, help="development set")
+    freezing.add_argument("--zip", type=Path, required=True, help="sheets ZIP")
     args = parser.parse_args(argv)
     try:
         if args.command == "freeze":
-            return freeze(args.test)
+            return freeze(args.test, args.dev, args.zip)
         problems, state = check(args.development, args.test, args.zip)
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         print(f"error: {error}", file=sys.stderr)

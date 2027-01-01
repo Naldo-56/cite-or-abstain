@@ -172,6 +172,7 @@ SHEET = """<?xml version="1.0" encoding="UTF-8"?>
   <dc:date>modified 2026-01-01</dc:date>
   <Texte>
     <Paragraphe>La déclaration inventée est gratuite.</Paragraphe>
+    <Paragraphe>Une phrase inventée.</Paragraphe>
     <BlocCas>
       <Cas>
         <Titre><Paragraphe>Boutique bleue</Paragraphe></Titre>
@@ -183,10 +184,11 @@ SHEET = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
-def snapshot(tmp_path):
+def snapshot(tmp_path, sheets=("F1",)):
     path = tmp_path / "sheets.zip"
     with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("F1.xml", SHEET)
+        for identifier in sheets:
+            archive.writestr(f"{identifier}.xml", SHEET.replace('ID="F1"', f'ID="{identifier}"'))
     return path
 
 
@@ -279,10 +281,12 @@ def hash_path(tmp_path, monkeypatch):
 
 
 def two_sets(tmp_path):
-    development = question_set()
+    """Two sets with no problem at all, and their snapshot in sheets.zip."""
+    digest = file_hash(snapshot(tmp_path, ("F1", "F2")))
+    development = question_set(snapshot_sha256=digest)
     for question in development["questions"][:10]:
         question["depends_on_case"] = True
-    test = question_set("test")
+    test = question_set("test", snapshot_sha256=digest)
     for question in test["questions"]:
         question["question"] = f"Sujet {question['id']}"
         if question["type"] == "answer":
@@ -291,24 +295,74 @@ def two_sets(tmp_path):
     return write(tmp_path / "dev.json", development), write(tmp_path / "test.json", test)
 
 
+def freeze(development, test):
+    archive = development.parent / "sheets.zip"
+    return main(["freeze", str(test), "--dev", str(development), "--zip", str(archive)])
+
+
 def test_freeze_writes_a_sha256sum_line_once(tmp_path, hash_path, capsys):
-    _, test = two_sets(tmp_path)
-    assert main(["freeze", str(test)]) == 0
+    development, test = two_sets(tmp_path)
+    assert freeze(development, test) == 0
     line = f"{file_hash(test)}  test.json\n"
     assert hash_path.read_text(encoding="utf-8") == line
-    assert main(["freeze", str(test)]) == 0
+    assert freeze(development, test) == 0
     test.write_bytes(test.read_bytes() + b"\n")
-    assert main(["freeze", str(test)]) == 1
+    assert freeze(development, test) == 1
     assert hash_path.read_text(encoding="utf-8") == line
     assert "is not replaced" in capsys.readouterr().err
 
 
-def test_freeze_refuses_what_is_not_a_valid_test_set(tmp_path, hash_path):
+def break_test_set(development, test):
+    del test["questions"][0]
+
+
+def break_development_set(development, test):
+    del development["questions"][0]["facts"]
+
+
+def break_quote(development, test):
+    test["questions"][0]["passages"][0]["quote"] = "Une phrase absente."
+
+
+def break_overlap(development, test):
+    test["questions"][0]["question"] = development["questions"][0]["question"]
+
+
+def break_case_count(development, test):
+    development["questions"][0]["depends_on_case"] = False
+
+
+def break_set_name(development, test):
+    test["set"] = "development"
+
+
+@pytest.mark.parametrize(
+    "breaking",
+    [
+        break_test_set,
+        break_development_set,
+        break_quote,
+        break_overlap,
+        break_case_count,
+        break_set_name,
+    ],
+)
+def test_freeze_refuses_any_problem(tmp_path, hash_path, capsys, breaking):
     development, test = two_sets(tmp_path)
-    assert main(["freeze", str(development)]) == 1
-    data = question_set("test")
-    del data["questions"][0]
-    assert main(["freeze", str(write(test, data))]) == 1
+    sets = [json.loads(path.read_text(encoding="utf-8")) for path in (development, test)]
+    breaking(*sets)
+    write(development, sets[0])
+    write(test, sets[1])
+    assert freeze(development, test) == 1
+    assert "not frozen" in capsys.readouterr().out
+    assert not hash_path.exists()
+
+
+def test_freeze_requires_the_development_set_and_the_zip(tmp_path, hash_path):
+    development, test = two_sets(tmp_path)
+    for options in (["--dev", str(development)], ["--zip", str(tmp_path / "sheets.zip")]):
+        with pytest.raises(SystemExit):
+            main(["freeze", str(test), *options])
     assert not hash_path.exists()
 
 
@@ -332,7 +386,7 @@ def test_check_command(tmp_path, hash_path, capsys):
     development, test = two_sets(tmp_path)
     arguments = ["check", str(development), "--test", str(test)]
     assert main(arguments) == 0
-    assert main(["freeze", str(test)]) == 0
+    assert freeze(development, test) == 0
     assert main(arguments) == 0
     test.unlink()
     capsys.readouterr()
@@ -345,7 +399,7 @@ def test_check_command(tmp_path, hash_path, capsys):
 
 def test_check_command_reports_problems(tmp_path, hash_path, capsys):
     development, test = two_sets(tmp_path)
-    assert main(["freeze", str(test)]) == 0
+    assert freeze(development, test) == 0
     write(test, question_set("test"))
     assert main(["check", str(development), "--test", str(test)]) == 1
     output = capsys.readouterr().out
@@ -385,7 +439,7 @@ def test_directory_check_covers_every_state(tmp_path, hash_path):
     directory.mkdir()
     test = test.rename(directory / "test.json")
     assert check_directory(directory) == []
-    assert main(["freeze", str(test)]) == 0
+    assert freeze(development, test) == 0
     development.rename(directory / "dev.json")
     assert check_directory(directory) == []
     test.write_bytes(test.read_bytes() + b"\n")
