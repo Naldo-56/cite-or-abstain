@@ -167,6 +167,15 @@ def test_a_failed_warm_up_writes_nothing(tmp_path, failure):
     assert not (tmp_path / "runs").exists()
 
 
+def test_the_warm_up_can_have_its_own_model(tmp_path):
+    warm_up, model = FakeModel([WARM]), FakeModel([alone()])
+
+    run(ModelAlone(model), questions(1), tmp_path, METADATA, model=model, warm_up_model=warm_up)
+
+    assert len(warm_up.received) == len(model.received) == 1
+    assert "Question 1" in model.received[0][1]["content"]
+
+
 def test_two_questions_with_one_id_are_refused_before_any_call(tmp_path):
     model = FakeModel([])
 
@@ -267,7 +276,8 @@ def setup(tmp_path, monkeypatch):
             self.runs = tmp_path / "runs"
             self.hash_path = tmp_path / "test.sha256"
             self.commit = CLEAN
-            self.replies = [WARM, alone()]
+            self.warm_up_replies = [WARM]
+            self.replies = [alone()]
             self.models = []
 
         def question_file(self, name="development"):
@@ -291,7 +301,8 @@ def setup(tmp_path, monkeypatch):
     setup = Setup()
 
     def fake_model(settings, timeout, max_tokens, seed):
-        model = FakeModel(setup.replies)
+        warming = timeout == command.WARM_UP_TIMEOUT_SECONDS
+        model = FakeModel(setup.warm_up_replies if warming else setup.replies)
         model.name = settings.llm_model
         setup.models.append((timeout, max_tokens, seed))
         return model
@@ -328,13 +339,13 @@ def test_the_command_runs_the_model_alone(setup, capsys):
         "seed": 42,
         "timeout_seconds": 120,
     }
-    assert setup.models == [(120, 1500, 42)]
+    assert setup.models == [(120, 1500, 42), (300, 1500, 42)]
     assert len(saved.results) == 1
     assert "saved:" in capsys.readouterr().out
 
 
 def test_no_setting_or_local_path_reaches_the_files(setup):
-    setup.replies = [WARM, RuntimeError(" ".join(PLANTED.values()))]
+    setup.replies = [RuntimeError(" ".join(PLANTED.values()))]
 
     assert setup.run() == 0
 
@@ -357,7 +368,7 @@ def test_search_is_not_available_yet(setup, capsys, system):
 def test_the_command_runs_a_system_that_searches(setup, monkeypatch, system):
     built = FakeSearcher(found()), {"passages": 1}
     monkeypatch.setattr(command, "build_searcher", lambda settings: built)
-    setup.replies = [WARM, reply()]
+    setup.replies = [reply()]
     threshold = 0.5 if system == "cite-or-abstain" else None
     options = ["--threshold", "0.5"] if threshold else []
 
@@ -433,6 +444,15 @@ def test_the_test_file_cannot_be_run_as_development(setup, capsys):
     path = setup.question_file("test")
 
     refused(setup, capsys, "holds the test set", path=path)
+
+
+def test_a_warm_up_that_fails_stops_the_command(setup, capsys):
+    setup.warm_up_replies = [ModelUnavailable("the model service timed out")]
+
+    assert setup.run() == 1
+
+    assert "warm-up" in capsys.readouterr().err
+    assert not setup.runs.exists()
 
 
 def test_a_missing_question_file_is_an_error(setup, capsys, tmp_path):

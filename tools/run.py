@@ -41,6 +41,7 @@ from tools.runs import (
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "runs"
 TIMEOUT_SECONDS = 120
+WARM_UP_TIMEOUT_SECONDS = 300  # the first call also loads the model
 MAX_TOKENS = 1500
 SEED = 42
 CRASH = "crash"
@@ -86,19 +87,20 @@ def run(
     metadata: Metadata,
     *,
     model: Model,
+    warm_up_model: Model | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> Path:
     """Record one run in a new folder inside `folder`, and return it.
 
-    `model` must be the one the system uses. An interruption propagates and leaves the run
-    marked incomplete.
+    `model` must be the one the system uses. `warm_up_model` is the same one with more time to
+    answer, when given. An interruption propagates and leaves the run marked incomplete.
     """
     # Checked before anything is written: these are mistakes in the file, not results.
     cleaned = [(question.id, clean_question(question.question)) for question in questions]
     if len({identifier for identifier, _ in cleaned}) != len(cleaned):
         raise ValueError("two questions have the same id")
 
-    _warm_up(model)
+    _warm_up(warm_up_model or model)
 
     started = now()
     info = RunInfo(
@@ -299,7 +301,8 @@ def _start(args: argparse.Namespace) -> Path:
         search=search,
         commit=commit,
     )
-    return run(system, questions, RUNS, metadata, model=model)
+    warm_up_model = HttpModel(settings, WARM_UP_TIMEOUT_SECONDS, MAX_TOKENS, SEED)
+    return run(system, questions, RUNS, metadata, model=model, warm_up_model=warm_up_model)
 
 
 def _read_questions(path: Path, name: str) -> tuple[Question, ...]:
