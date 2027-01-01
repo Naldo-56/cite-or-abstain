@@ -1,0 +1,80 @@
+name: Sheets
+
+on:
+  schedule:
+    # Mondays, early in the morning
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sheets
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # A scheduled run has no repository in its event, so a variable is the switch
+    if: vars.PUBLISH == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.commit.outputs.sha }}
+    services:
+      db:
+        image: pgvector/pgvector:1.0.0-pg19-trixie
+        env:
+          POSTGRES_USER: cite
+          # Throwaway database of one CI run
+          POSTGRES_PASSWORD: cite
+          POSTGRES_DB: cite
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U cite -d cite"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://cite:cite@127.0.0.1:5432/cite
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Empty unless main is protected: see docs/publication.md
+          ssh-key: ${{ secrets.SHEETS_DEPLOY_KEY }}
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run python -m pipeline.download --out "$RUNNER_TEMP/raw"
+      - run: uv run python -m tools.changes "$RUNNER_TEMP/raw"
+      - run: uv run pytest
+      - run: uv run python -m tools.publish --check
+      - name: Commit what changed
+        id: commit
+        run: |
+          files="web/data/changes.json data/latest.json"
+          if [ -z "$(git status --porcelain -- $files)" ]; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- $files
+          git commit -m "Record the sheets that changed since the measured snapshot"
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    # A push made with the token of a run starts no other workflow
+    needs: check
+    if: needs.check.outputs.commit != ''
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.check.outputs.commit }}
