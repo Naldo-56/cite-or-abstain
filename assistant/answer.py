@@ -80,10 +80,13 @@ def parse_reply(raw: str, with_documents: bool) -> Reply:
         raise InvalidReply("unknown result")
     if not isinstance(data["statements"], list):
         raise InvalidReply("statements is not a list")
+    if result == INSUFFICIENT:
+        # Nothing of it is shown, so a badly formed explanation is no reason to refuse it.
+        return Reply(result, ())
 
     item_schema = schema["properties"]["statements"]["items"]
     statements = tuple(_statement(item, item_schema) for item in data["statements"])
-    if result == ANSWER and not statements:
+    if not statements:
         raise InvalidReply("answer with no statement")
     return Reply(result, statements)
 
