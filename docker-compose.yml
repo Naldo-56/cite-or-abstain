@@ -1,0 +1,24 @@
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg19-trixie
+    environment:
+      POSTGRES_DB: cite
+      POSTGRES_USER: cite
+      # Local development only
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cite}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18 and later keep data in a versioned directory under this path
+      - db-data:/var/lib/postgresql
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP, so the temporary server used during initialisation does not count
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cite", "-d", "cite"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  db-data:
