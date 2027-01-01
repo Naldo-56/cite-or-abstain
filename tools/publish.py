@@ -13,7 +13,6 @@ from tools.scores import (
     QUESTIONS,
     REVIEW,
     ROOT,
-    SAMPLE_WARNING,
     Review,
     clean,
     named_passage,
@@ -82,7 +81,7 @@ def results(review: Review, review_folder: str, manifest: dict) -> dict:
     source = ("source", "licence", "download_url", "file_name", "snapshot_date", "sha256")
     data = {
         "format_version": FORMAT_VERSION,
-        "review": {"folder": review_folder, "kind": review.kind},
+        "review": {"folder": review_folder},
         "source": {"credit" if k == "source" else k: manifest[k] for k in source},
         "model": {"name": model, "version": version},
         "embedding": {"name": embedding, "revision": revision},
@@ -259,12 +258,9 @@ def _result(totals: dict, scores: dict, language: str) -> list[str]:
 
 
 def markdown(data: dict, language: str) -> str:
-    """The result of a README, with its warning when the marks are a sample."""
+    """The result of a README."""
     totals = data["totals"]
-    lines = []
-    if data["review"]["kind"] == "sample":
-        lines += [f"**{SAMPLE_WARNING[language]}**", ""]
-    lines += [*_result(totals, data["scores"], language), ""]
+    lines = [*_result(totals, data["scores"], language), ""]
     points = f"{100 / totals['questions']:g}"
     if language == "fr":
         points = points.replace(".", ",")

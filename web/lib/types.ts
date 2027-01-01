@@ -71,7 +71,7 @@ export type Sheet = { title: string; url: string; updated: string | null };
 
 export type Results = {
   format_version: 1;
-  review: { folder: string; kind: "sample" | "human" };
+  review: { folder: string };
   source: {
     credit: string;
     licence: string;

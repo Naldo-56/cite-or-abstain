@@ -23,7 +23,7 @@ from tools.runs import SYSTEMS, Result, Run
 ROOT = Path(__file__).resolve().parents[1]
 REVIEW = "reviews/2027-01-01"
 QUESTIONS = "questions/test.json"
-MARKS = {"human": "marks.json", "sample": "marks.sample.json"}
+MARKS = "marks.json"
 
 # The order of the counts of each group.
 GROUPS = {
@@ -38,7 +38,6 @@ GROUPS = {
 class Review:
     """A review and everything it is about, checked to belong together."""
 
-    kind: str  # "human" or "sample"
     questions: tuple[Question, ...]
     snapshot_sha256: str
     runs: dict[str, tuple[str, Run]]  # system to folder name and run
@@ -70,9 +69,8 @@ def quote_found(quote: str, passage: Passage | None) -> bool:
 
 def read_review(folder: Path, runs: Path, questions: Path) -> Review:
     """Read a review with its runs. Refuse anything that does not match."""
-    kind = "human" if (folder / MARKS["human"]).exists() else "sample"
     key = read_json(folder / KEY_NAME)
-    resolved = resolve(read_json(folder / MARKS[kind]), key)
+    resolved = resolve(read_json(folder / MARKS), key)
 
     digest = file_hash(questions)
     question_set = load_questions(questions)
@@ -94,7 +92,6 @@ def read_review(folder: Path, runs: Path, questions: Path) -> Review:
         raise ReviewError("a run named by the key is of another system")
 
     review = Review(
-        kind,
         question_set.questions,
         question_set.snapshot_sha256,
         found,
@@ -305,21 +302,11 @@ def table(totals: dict, scores: dict, language: str = "en") -> list[tuple[str, l
     return rows
 
 
-SAMPLE_WARNING = {
-    "en": "Provisional scores: the marks are a sample made by a language model, "
-    "and no person has reviewed the answers yet.",
-    "fr": "Scores provisoires : les notes sont un échantillon produit par un modèle de langage, "
-    "et personne n'a encore relu les réponses.",
-}
-
-
 def text_report(review: Review) -> str:
     counted = score(review)
     rows = table(counted["totals"], counted["scores"])
     width = max(len(label) for label, _ in rows) + 2
-    lines = [SAMPLE_WARNING["en"] if review.kind == "sample" else "Marks of the human review."]
-    lines.append("")
-    lines.append(" " * width + "".join(f"{system:>18}" for system in SYSTEMS))
+    lines = [" " * width + "".join(f"{system:>18}" for system in SYSTEMS)]
     for label, cells in rows:
         if cells is None:
             lines += ["", label]

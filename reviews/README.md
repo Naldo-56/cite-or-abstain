@@ -1,6 +1,6 @@
 # Blind reviews
 
-One person marks every answer without knowing which system wrote it. Their marks are the
+Every answer is marked without the name of the system that wrote it. The marks are the
 published result. A review is a folder here holding the three files below.
 
 ```sh
@@ -51,6 +51,5 @@ python -m tools.publish          # write web/data/results.json and the tables of
 python -m tools.publish --check  # fail if a committed file differs from the saved files
 ```
 
-Both need only the saved files. `marks.json` is counted when it is there, and otherwise
-`marks.sample.json`, with a warning that the scores are provisional. Neither is to be run by the
-person marking before their marks are saved.
+Both need only the saved files. Do not run them before the marks are complete: they say which
+system wrote what.

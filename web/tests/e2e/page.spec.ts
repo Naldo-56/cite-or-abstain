@@ -26,8 +26,6 @@ const LANGUAGES = [
     lang: "fr",
     path: "./",
     sentence: "moins de réponses justes (1 contre 3, sur 5), moins de réponses fausses (1 contre 2, sur 8)",
-    provisional: "Scores provisoires",
-    human: "Notes données par une seule personne",
     notice: "Cet outil informe. Il ne remplace pas un conseil juridique ni le site officiel.",
     changed: "La fiche derrière cette réponse a changé depuis le test",
     none: "Aucune des 8 questions",
@@ -36,8 +34,6 @@ const LANGUAGES = [
     lang: "en",
     path: "en/",
     sentence: "fewer correct answers (1 against 3, out of 5), fewer wrong answers (1 against 2, out of 8)",
-    provisional: "Provisional scores",
-    human: "made by one person",
     notice: "This tool informs. It does not replace legal advice or the official site.",
     changed: "The sheet behind this answer has changed since the test",
     none: "None of the 8 questions",
@@ -47,24 +43,20 @@ const LANGUAGES = [
 const detail = (page: Page) => page.locator("article.question");
 
 for (const t of LANGUAGES) {
-  test(`${t.lang}: sentence, warnings, scores and notices`, async ({ page }) => {
+  test(`${t.lang}: sentence, scores and notices`, async ({ page }) => {
     await page.goto(t.path);
     await expect(page.locator("html")).toHaveAttribute("lang", t.lang);
     await expect(page.locator(".summary")).toContainText(t.sentence);
-    // At the top, then by the scores, the verdicts and the failures.
-    await expect(page.getByText(t.provisional)).toHaveCount(4);
     await expect(page.getByText(t.notice)).toHaveCount(2);
     await expect(page.getByRole("table").getByRole("row")).toHaveCount(11);
     await expect(detail(page).locator("h3")).toHaveAttribute("lang", "fr");
     await expect(detail(page).locator("blockquote").first()).toHaveAttribute("lang", "fr");
   });
 
-  test(`${t.lang}: human marks remove the warning, and no failure is said plainly`, async ({
+  test(`${t.lang}: no failure is said plainly`, async ({
     page,
   }) => {
-    await page.goto(url("human") + (t.lang === "en" ? "en/" : ""));
-    await expect(page.getByText(t.provisional)).toHaveCount(0);
-    await expect(page.getByText(t.human)).toHaveCount(4);
+    await page.goto(url("perfect") + (t.lang === "en" ? "en/" : ""));
     await expect(page.getByText(t.none)).toBeVisible();
   });
 

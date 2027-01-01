@@ -148,18 +148,6 @@ main:focus {
   padding: 0.25rem 0 0.25rem 0.75rem;
 }
 
-.review {
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-}
-
-.review-sample {
-  background: var(--warn-bg);
-  border: 2px solid var(--warn-line);
-  font-weight: 600;
-}
-
 .summary {
   font-size: clamp(1.15rem, 3vw, 1.4rem);
   line-height: 1.5;

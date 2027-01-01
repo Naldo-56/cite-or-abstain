@@ -1,7 +1,6 @@
 import { date, number, percent, type Lang } from "../lib/format.ts";
 import { TEXTS } from "../lib/i18n.ts";
 import { SYSTEMS, VERDICTS, type Results, type SystemScores } from "../lib/types.ts";
-import { Review } from "./Review.tsx";
 
 function Count({ count, of, lang }: { count: number; of: number; lang: Lang }) {
   return (
@@ -55,7 +54,6 @@ export function Comparison({ results, lang }: { results: Results; lang: Lang }) 
   return (
     <section aria-labelledby="compare">
       <h2 id="compare">{t.compare.title}</h2>
-      <Review kind={results.review.kind} lang={lang} />
       <h3>{t.compare.chart}</h3>
       <p>{t.compare.intro(totals.answerable)}</p>
       <div className="charts">

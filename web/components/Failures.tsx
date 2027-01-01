@@ -3,7 +3,6 @@ import type { Lang } from "../lib/format.ts";
 import { TEXTS } from "../lib/i18n.ts";
 import type { Results } from "../lib/types.ts";
 import { reasonText, rejectedText } from "./Answer.tsx";
-import { Review } from "./Review.tsx";
 
 function causeText(cause: Cause, lang: Lang): React.ReactNode {
   const t = TEXTS[lang].failures;
@@ -30,7 +29,6 @@ export function Failures({ results, lang }: { results: Results; lang: Lang }) {
   return (
     <section aria-labelledby="failures">
       <h2 id="failures">{t.title}</h2>
-      <Review kind={results.review.kind} lang={lang} />
       {list.length === 0 ? (
         <p>{t.none(results.questions.length)}</p>
       ) : (

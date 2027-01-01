@@ -12,7 +12,6 @@ type Texts = {
   skip: string;
   switchTo: string;
   notice: string;
-  review: { sample: string; human: string };
   result: string;
   systems: Record<System, string>;
   compare: {
@@ -106,7 +105,6 @@ type Texts = {
       questions: number;
       model: string;
       date: string;
-      sample: boolean;
     }) => string[];
   };
   footer: {
@@ -135,11 +133,6 @@ const fr: Texts = {
   skip: "Aller au contenu",
   switchTo: "English version",
   notice: "Cet outil informe. Il ne remplace pas un conseil juridique ni le site officiel.",
-  review: {
-    sample:
-      "Scores provisoires : les notes ont été données par un modèle de langue. Aucune personne n’a encore relu les réponses.",
-    human: "Notes données par une seule personne, sans voir le nom des systèmes.",
-  },
   result: "Le résultat",
   systems: {
     "model-alone": "Le modèle de langue répond de mémoire, sans aucun document.",
@@ -223,7 +216,7 @@ const fr: Texts = {
     expected: "Attendu",
     facts: "Faits attendus",
     official: "Citation officielle de référence",
-    note: "Note de relecture",
+    note: "Remarque",
     reason: "Pourquoi il n’y a pas de réponse",
     statements: "Affirmations",
     noQuote: "Sans citation.",
@@ -288,7 +281,7 @@ const fr: Texts = {
       partial: "Une citation ne prouve qu’en partie son affirmation.",
       no: "Une citation ne prouve pas son affirmation.",
     },
-    note: "Note de relecture",
+    note: "Remarque",
   },
   how: {
     title: "Comment ça marche",
@@ -328,18 +321,13 @@ const fr: Texts = {
   },
   limits: {
     title: "Les limites",
-    items: ({ questions, model, date, sample }) => [
+    items: ({ questions, model, date }) => [
       `${questions} questions : c’est peu. Un petit écart ne prouve rien.`,
       `Un seul modèle de réponse a été mesuré (${model}).`,
       "Chaque système n’a été exécuté qu’une fois sur ces questions.",
       `Les fiches sont celles du ${date}. Les règles changent après cette date.`,
-      sample
-        ? "Les notes sont provisoires : aucune personne n’a encore relu les réponses."
-        : "Les notes viennent d’une seule personne.",
-      sample
-        ? "Les questions, les réglages et les notes provisoires ont été préparés par un même modèle de langue."
-        : "Les questions et les réglages ont été préparés par un modèle de langue.",
-      "Le modèle seul a un style reconnaissable : la relecture n’est pas parfaitement à l’aveugle.",
+      "Les questions, les réglages et les notes ont été préparés par un même modèle de langue.",
+      "Le modèle seul a un style reconnaissable : la notation n’est pas parfaitement à l’aveugle.",
       "Le contrôle des citations ne prouve pas que la citation justifie l’affirmation.",
       "Le contrôle des chiffres ignore le contexte : par mois ou par an, moins ou plus de, avant ou après impôt.",
       "Une citation peut être coupée avant un « ne » ou un « sauf ».",
@@ -373,11 +361,6 @@ const en: Texts = {
   skip: "Skip to content",
   switchTo: "Version française",
   notice: "This tool informs. It does not replace legal advice or the official site.",
-  review: {
-    sample:
-      "Provisional scores: the marks were made by a language model. No person has reviewed the answers yet.",
-    human: "The marks were made by one person without seeing the system names.",
-  },
   result: "The result",
   systems: {
     "model-alone": "The language model answers from memory, with no documents.",
@@ -461,7 +444,7 @@ const en: Texts = {
     expected: "Expected",
     facts: "Expected facts",
     official: "Official quote used as reference",
-    note: "Reviewer’s note",
+    note: "Remark",
     reason: "Why there is no answer",
     statements: "Statements",
     noQuote: "No quote.",
@@ -525,7 +508,7 @@ const en: Texts = {
       partial: "A quote supports only part of its statement.",
       no: "A quote does not support its statement.",
     },
-    note: "Reviewer’s note",
+    note: "Remark",
   },
   how: {
     title: "How it works",
@@ -565,18 +548,13 @@ const en: Texts = {
   },
   limits: {
     title: "Limits",
-    items: ({ questions, model, date, sample }) => [
+    items: ({ questions, model, date }) => [
       `${questions} questions is few. A small gap proves nothing.`,
       `Only one answering model was measured (${model}).`,
       "Each system was run only once on these questions.",
       `The sheets are those of ${date}. Rules change after that date.`,
-      sample
-        ? "The marks are provisional: no person has reviewed the answers yet."
-        : "The marks come from one person.",
-      sample
-        ? "The questions, the settings and the provisional marks were prepared by the same language model."
-        : "The questions and the settings were prepared by a language model.",
-      "The model alone has a recognisable style, so the review is not perfectly blind.",
+      "The questions, the settings and the marks were prepared by the same language model.",
+      "The model alone has a recognisable style, so the marking is not perfectly blind.",
       "The quote check does not prove that the quote supports the statement.",
       "The figure check ignores context: per month or per year, less or more than, before or after tax.",
       "A quote may be cut before a “ne” (not) or a “sauf” (except).",
