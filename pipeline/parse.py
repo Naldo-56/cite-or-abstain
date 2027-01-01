@@ -426,15 +426,21 @@ class _Walker:
         return [line for line in lines if line]
 
     def cell(self, cell: ElementTree.Element) -> str:
-        parts = []
+        value = ""
+        after_item = False
         for child in cell:
             if child.tag == "Liste":
-                parts.append("; ".join(line.strip() for line in self.list_lines(child)))
+                items = [line.strip().removeprefix("- ") for line in self.list_lines(child)]
             else:
                 if child.tag != "Paragraphe":
                     self.warnings.append(f"unknown tag: {child.tag}")
-                parts.append(self.inline(child))
-        return " ".join(filter(None, parts))
+                items = [self.inline(child)]
+            for item in filter(None, items):
+                if value:
+                    value += "; " if after_item and child.tag == "Liste" else " "
+                value += item
+                after_item = child.tag == "Liste"
+        return value
 
     def title(self, element: ElementTree.Element) -> str:
         title = element.find("Titre")

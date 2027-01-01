@@ -1,5 +1,6 @@
 import zipfile
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -318,6 +319,12 @@ def test_table_repeats_headers_and_merged_cells():
     )
 
 
+def test_lists_in_a_cell_stay_apart():
+    cell_body = f"<Cellule><Liste>{item(p('a'))}{item(p('b'))}</Liste><Liste>{item(p('c'))}</Liste></Cellule>"
+
+    assert sections(text(table(1, row("normal", cell_body))))[0].text == "Tarifs\na; b; c"
+
+
 def test_table_joins_stacked_headers_and_takes_new_ones():
     body = text(
         table(
@@ -400,3 +407,116 @@ def test_report_counts_read_skipped_failed_and_warnings(tmp_path, capsys):
 def test_missing_archive_is_an_error(tmp_path, capsys):
     assert main([str(tmp_path / "absent.zip")]) == 1
     assert "error" in capsys.readouterr().err
+
+
+# Real sheets of the 2027-01-01 snapshot; expected values were read from their XML.
+FIXTURES = Path(__file__).parent / "fixtures" / "sheets"
+
+
+def real_sheet(name):
+    return _parse((FIXTURES / f"{name}.xml").read_bytes())
+
+
+def section_with(sheet, fragment):
+    found = [section for section in sheet.sections if fragment in section.text]
+    assert len(found) == 1, f"{fragment!r} found in {len(found)} sections"
+    return found[0]
+
+
+def test_real_cases_carry_the_questionnaire_sentence():
+    sheet, warnings = real_sheet("F36173")
+
+    assert warnings == []
+    assert sheet.title == "Changer le dirigeant de la société"
+    assert sheet.updated == date(2025, 9, 5)
+    decision = "Décision collective des associés ou actionnaires"
+    sarl = section_with(
+        sheet, "La décision de changer de gérant doit être votée et approuvée par un"
+    )
+    assert sarl.path == (decision,)
+    assert sarl.conditions == ("SARL", "La société est une SARL")
+    unanimous = section_with(sheet, "à l'unanimité des associés (100 %)")
+    assert unanimous.conditions == ("SNC", "La société est une SNC", "Le gérant est statutaire")
+    after = section_with(sheet, "doit être retranscrite dans un procès-verbal")
+    assert (after.path, after.conditions) == ((decision,), ())
+    assert after.text.startswith("À noter : La modification du dirigeant")
+
+
+def test_real_situations_and_table():
+    sheet, warnings = real_sheet("F22365")
+
+    assert warnings == []
+    established = ("Entrepreneur établi en France", "Vous êtes établi en France")
+    question = "Qui doit détenir un récépissé d'entrepreneur de spectacles ?"
+    main = section_with(sheet, "Catégories du récépissé suivant le type de métiers")
+    assert main.path == (question,)
+    assert main.conditions == (*established, "Activité principale")
+    assert (
+        "Catégorie: 1re | Type d'activité: Exploitant de lieux de spectacles aménagés pour les "
+        "représentations publiques\n"
+        "Catégorie: 2e | Type d'activité: Producteur de spectacles; Entrepreneur de tournées ayant "
+        "la responsabilité du plateau artistique, notamment celle d'employeur\n"
+    ) in main.text
+    secondary = section_with(sheet, "ne constitue pas l'activité principale de l'entrepreneur")
+    assert secondary.conditions == (*established, "Activité secondaire")
+    silence = section_with(sheet, "vaut reconnaissance de l'équivalence")
+    assert silence.conditions == (
+        "Dans un pays de l'EEE",
+        "Vous êtes établi dans un pays de l'Espace économique européen (EEE)",
+        "L'entrepreneur est établi dans un pays de l'EEE et souhaite s'établir en France",
+        "L'entrepreneur a déjà une licence dans son pays d'établissement",
+    )
+
+
+def test_real_nested_cases_without_conditions():
+    sheet, _ = real_sheet("F31707")
+
+    retired = section_with(sheet, "Commerçant (entrepreneur individuel)")
+    assert retired.conditions == (
+        "Locataire",
+        "En dehors des périodes triennales (3 ans)",
+        (
+            "Résiliation par le locataire admis à la retraite ou bénéficiant d'une pension "
+            "d'invalidité"
+        ),
+    )
+    assert "- Gérant majoritaire depuis au moins 2 ans de la SARL titulaire du bail" in retired.text
+    periodic = section_with(sheet, "L'échéance triennale d'un bail commercial intervient")
+    assert periodic.conditions == ("Locataire", "À chaque période triennale (3 ans)")
+
+
+def test_real_table_belongs_to_its_case():
+    sheet, _ = real_sheet("F33814")
+
+    # The same scales are given to two kinds of income, each under its own case.
+    tables = [section for section in sheet.sections if "(véhicules de tourisme)" in section.text]
+    assert [section.conditions for section in tables] == [
+        ("Bénéfices industriels et commerciaux (BIC)",),
+        ("Bénéfices non commerciaux (BNC)",),
+    ]
+    rates = tables[0]
+    assert rates.path == ("Comment déduire les frais de véhicule ?",)
+    assert (
+        "Puissance fiscale des véhicules de tourisme: 5 à 7 CV | Gazole: 0,110 € | "
+        "Super sans plomb: 0,139 € | GPL: 0,089 €"
+    ) in rates.text
+
+
+def test_real_table_repeats_a_cell_spanning_two_rows():
+    sheet, _ = real_sheet("F22127")
+
+    fees = section_with(sheet, "Suppléments : tarifs 2027")
+    assert fees.path == ("Tarifs des courses de taxis", "Majorations et suppléments")
+    assert "Taxis non parisiens | Bagages (par encombrant) | 2,00 €" in fees.text
+    assert "Taxis lyonnais | Réservation à l'avance | 4,00 €" in fees.text
+
+
+def test_real_content_with_unknown_variables_is_left_out():
+    sheet, warnings = real_sheet("F36405")
+
+    assert [section.path for section in sheet.sections] == [("Introduction",)]
+    assert "68 304,60" not in sheet.sections[0].text
+    assert [warning.split(": ")[1] for warning in warnings] == [
+        "T14108 on Situation 'Vous résidez en France'",
+        "T14110 on Situation 'Vous ne résidez pas en France'",
+    ]
