@@ -17,11 +17,15 @@ class Passage:
     path: tuple[str, ...]  # section headings
     conditions: tuple[str, ...]  # cases, outermost first
     text: str  # the exact text that can be quoted
+    notice: str | None = None  # the sheet's warning, for instance that its rules were abolished
 
     @property
     def context(self) -> str:
         """The text with its surroundings, for embeddings and keyword search."""
         lines = [f"Fiche : {self.sheet_title}"]
+        # The parser files the notice's own text under this heading: no need to announce it there.
+        if self.notice and self.path[:1] != ("Avertissement",):
+            lines.append(f"Avertissement de la fiche : {self.notice.splitlines()[0]}")
         if self.path:
             lines.append(f"Section : {' > '.join(self.path)}")
         if self.conditions:
