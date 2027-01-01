@@ -1,2 +1,87 @@
-:root { color-scheme: light dark; }
-body { font-family: system-ui, sans-serif; line-height: 1.5; }
+:root {
+  color-scheme: light dark;
+  --back: #ffffff;
+  --text: #111111;
+  --muted: #555555;
+  --panel: #f3f3f3;
+  --line: #767676;
+  --accent: #0b4f9c;
+  --warn: #8a1c00;
+  --found: #ffe58a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --back: #141414;
+    --text: #f0f0f0;
+    --muted: #b8b8b8;
+    --panel: #222222;
+    --line: #8a8a8a;
+    --accent: #8cc2ff;
+    --warn: #ffb4a0;
+    --found: #665200;
+  }
+}
+body {
+  margin: 0;
+  background: var(--back);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+}
+h1 { font-size: 1.25rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+.muted { color: var(--muted); }
+.text, .passage { white-space: pre-wrap; }
+.expected { font-weight: 600; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 0.75rem 0.75rem;
+  margin: 1rem 0;
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 600; }
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: 1rem;
+  min-height: 2.5rem;
+}
+.note { display: block; }
+textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  background: var(--back);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+button {
+  font: inherit;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.9rem;
+  background: var(--back);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+button:disabled { color: var(--muted); border-style: dashed; cursor: default; }
+button.main, button[aria-current] { border: 2px solid var(--accent); font-weight: 600; }
+.bar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.jump { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; }
+.warning, .message { border-left: 4px solid var(--warn); padding-left: 0.75rem; }
+.warning { color: var(--warn); }
+[hidden] { display: none; }
+mark { background: var(--found); color: var(--text); }

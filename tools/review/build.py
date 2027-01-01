@@ -16,7 +16,7 @@ FORMAT_VERSION = 1
 PAGE_NAME = "review.html"
 KEY_NAME = "key.json"
 TEMPLATES = Path(__file__).with_name("page")
-SCRIPTS: tuple[str, ...] = ()
+SCRIPTS = ("logic.js", "page.js")
 
 _RANDOM = secrets.SystemRandom()
 

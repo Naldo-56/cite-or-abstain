@@ -2,6 +2,8 @@ import base64
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 from dataclasses import replace
 from datetime import date
 
@@ -13,6 +15,8 @@ from assistant.quote_check import QuoteReason
 from assistant.systems import Kind, Reason
 from pipeline.passages import Passage
 from tools.review.__main__ import main
+from tools.review.build import SCRIPTS
+from tools.review.build import TEMPLATES as PAGE
 from tools.runs import Commit, Result, RunInfo, append_result, open_results, write_info
 
 SYSTEMS = ("model-alone", "basic-rag", "cite-or-abstain")
@@ -322,3 +326,104 @@ def test_the_policy_allows_only_the_inline_style_and_script(tmp_path):
         content = re.search(rf"<{tag}>(.*?)</{tag}>", page, re.DOTALL)[1]
         digest = base64.b64encode(hashlib.sha256(content.encode()).digest()).decode()
         assert f"{directive} 'sha256-{digest}'" in policy
+
+
+def run_node(tmp_path, script):
+    """Run a script with the page's logic in scope and return what it prints."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    path = tmp_path / "test.js"
+    path.write_text(
+        f"const logic = require({json.dumps(str(PAGE / 'logic.js'))});\n{script}",
+        encoding="utf-8",
+    )
+    done = subprocess.run(
+        [node, str(path)], capture_output=True, text=True, timeout=30, check=False
+    )
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def marks_file(**changes):
+    entry = {"mark": "correct", "note": ""}
+    return {
+        "format_version": 1,
+        "review_id": "r",
+        "step": 1,
+        "answers": {"a": entry},
+        "quotes": {},
+        "saved_at": "2027-01-01T00:00:00Z",
+    } | changes
+
+
+def test_the_page_validates_loaded_marks(tmp_path):
+    good = [marks_file(), marks_file(step=2, quotes={"q": {"mark": "no", "note": "n"}})]
+    bad = [
+        marks_file(review_id="autre"),
+        marks_file(answers={"x": {"mark": "correct", "note": ""}}),
+        marks_file(answers={"__proto__": {"mark": "correct", "note": ""}}),
+        marks_file(answers={"a": {"mark": "supports", "note": ""}}),
+        marks_file(answers={"a": {"mark": "correct"}}),
+        marks_file(answers={"a": {"mark": "correct", "note": 1}}),
+        marks_file(answers=[]),
+        marks_file(step=3),
+        marks_file(step=2, answers={}),
+        marks_file(quotes={"q": {"mark": "no", "note": ""}}),
+        marks_file(extra=1),
+        marks_file(format_version=2),
+        [],
+    ]
+    texts = [json.dumps(value) for value in good + bad] + ["{"]
+
+    errors = run_node(
+        tmp_path,
+        f"""const ids = {{review: "r", answers: ["a"], quotes: ["q"]}};
+        const read = {json.dumps(texts)}.map((text) => logic.readMarks(text, ids));
+        console.log(JSON.stringify(read.map((one) => one.error || null)));""",
+    )
+
+    assert errors[: len(good)] == [None, None]
+    assert all(errors[len(good) :])
+
+
+def test_the_page_locks_the_answers(tmp_path):
+    seen = run_node(
+        tmp_path,
+        """const ids = {review: "r", answers: ["a", "b"], quotes: ["q"]};
+        const state = logic.emptyState();
+        const set = (kind, id, changes) => logic.setEntry(state, ids, kind, id, changes);
+        const seen = [
+          set("quotes", "q", {mark: "no"}),
+          set("answers", "a", {mark: "supports"}),
+          set("answers", "x", {mark: "correct"}),
+          set("answers", "a", {note: "kept"}),
+          set("answers", "a", {mark: "correct"}),
+          logic.lock(state, ids),
+          set("answers", "b", {mark: "wrong"}),
+          logic.lock(state, ids),
+          set("answers", "a", {mark: "wrong"}),
+          set("quotes", "q", {mark: "no"}),
+          logic.lock(state, ids),
+        ];
+        const loaded = JSON.parse(JSON.stringify(state));
+        const same = logic.replaceError(state, loaded);
+        loaded.answers.a.mark = "wrong";
+        console.log(JSON.stringify({seen, state, same,
+          changed: logic.replaceError(state, loaded),
+          unlocked: logic.replaceError(state, logic.emptyState())}));""",
+    )
+
+    assert seen["seen"] == [False, False, False, True, True, False, True, True, False, True, False]
+    assert seen["state"]["answers"]["a"] == {"mark": "correct", "note": "kept"}
+    assert seen["same"] is None
+    assert seen["changed"] and seen["unlocked"]
+
+
+def test_the_page_never_writes_html(tmp_path):
+    scripts = "".join((PAGE / name).read_text(encoding="utf-8") for name in SCRIPTS)
+
+    for forbidden in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+        assert forbidden not in scripts
+    assert "</script" not in scripts
+    assert scripts.isascii()
