@@ -29,11 +29,9 @@ def test_reply_without_documents():
     assert parsed == Reply("answer", (Statement("Oui."),))
 
 
-def test_insufficient_may_be_empty_or_keep_its_statements():
-    assert parse_reply(reply("insufficient", []), True) == Reply("insufficient", ())
-    kept = parse_reply(reply("insufficient"), True)
-    assert kept.result == "insufficient"
-    assert len(kept.statements) == 1
+@pytest.mark.parametrize("statements", [[], [FULL], [{**FULL, "quote": ""}], ["Rien."]])
+def test_insufficient_drops_its_statements_whatever_they_are(statements):
+    assert parse_reply(reply("insufficient", statements), True) == Reply("insufficient", ())
 
 
 @pytest.mark.parametrize(
@@ -75,7 +73,6 @@ def test_broken_json_is_not_repaired(raw):
         (reply(statements=[{**FULL, "needed": 1}]), "needed has the wrong type"),
         (reply(statements=[{**FULL, "text": " \n"}]), "blank text"),
         (reply(statements=[{**FULL, "quote": ""}]), "blank quote"),
-        (reply("insufficient", [{**FULL, "text": ""}]), "blank text"),
     ],
 )
 def test_invalid_replies(raw, reason):

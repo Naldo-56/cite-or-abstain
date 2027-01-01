@@ -72,7 +72,7 @@ def test_indexing_stores_every_passage_and_what_built_them(
     assert info.snapshot_sha256 == hashlib.sha256(archive.read_bytes()).hexdigest()
     assert info.passages_sha256 == fingerprint(passages)
     assert (info.model_name, info.model_revision, info.dimension) == (
-        "intfloat/multilingual-e5-small",
+        "BAAI/bge-m3",
         "latest-commit",
         16,
     )

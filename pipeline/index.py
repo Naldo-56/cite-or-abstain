@@ -16,7 +16,7 @@ from pipeline.parse import parse_archive
 from pipeline.passages import Passage
 from pipeline.store import IndexInfo, create_schema, read_info, replace_all
 
-DEFAULT_MODEL = "intfloat/multilingual-e5-small"
+DEFAULT_MODEL = "BAAI/bge-m3"
 CONNECT_TIMEOUT_SECONDS = 10
 PROGRESS_STEP = 2000
 

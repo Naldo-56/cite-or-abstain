@@ -475,8 +475,8 @@ def test_the_command_runs_a_system_that_searches(index, embedders, database_url,
     assert {p.id for p in result.passages} == {PASSAGE.id, OTHER_PASSAGE.id}
     assert embedders.loaded == [("some/model", "abc123", "cpu")]
     assert saved.info.search == {
-        "candidates": 50,
-        "rrf_constant": 60,
+        "candidates": 20,
+        "rrf_constant": 0,
         "limit": 5,
         "snapshot_sha256": "0" * 64,
         "model_name": "some/model",
