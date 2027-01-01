@@ -1,0 +1,62 @@
+{
+  "id": "F23266",
+  "title": "Obligations comptables du micro-entrepreneur",
+  "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F23266",
+  "updated": "2026-09-07",
+  "notice": null,
+  "sections": [
+    {
+      "path": [
+        "Introduction"
+      ],
+      "conditions": [],
+      "text": "En tant que micro-entrepreneur (« auto-entrepreneur »), vous bénéficiez du régime micro-social. Vous avez ainsi la possibilité de tenir une comptabilité allégée."
+    },
+    {
+      "path": [
+        "Déclarer son chiffre d'affaires"
+      ],
+      "conditions": [],
+      "text": "Vous devez déclarer votre chiffre d'affaires tous les mois ou tous les 3 mois, selon ce que vous avez choisi au moment où vous avez débuté votre activité.\nSi vous oubliez de déclarer votre chiffre d'affaires ou vos recettes avant l'échéance, une pénalité de 61,2 € s'applique sur chaque déclaration manquante.\nVous avez la possibilité de régulariser votre situation en fin d'année. Si vous ne le faites pas, vous pouvez être taxé d'office sur une base majorée. Cette taxation peut entraîner la perte du régime de la micro-entreprise."
+    },
+    {
+      "path": [
+        "Tenir certains registres obligatoires"
+      ],
+      "conditions": [],
+      "text": "Quelle que soit la nature de son activité, le micro-entrepreneur a l’obligation de tenir certains registres."
+    },
+    {
+      "path": [
+        "Tenir certains registres obligatoires"
+      ],
+      "conditions": [
+        "Commerçant, fournisseur de prestations d'hébergement"
+      ],
+      "text": "Vous devez tenir à jour un livre des recettes encaissées. Vous devez enregistrer chronologiquement les recettes et indiquer les informations suivantes :\n- Montant et origine des recettes (identité du client ou de la société mandataire)\n- Mode de règlement (chèque, espèces ou autres)\n- Références des pièces justificatives (numérotation des factures, notes)\nVous devez faire le total de vos recettes tous les 3 mois.\nPour les ventes aux détails et les services rendus à des particuliers, vous pouvez inscrire dans votre livre de recettes les informations correspondantes de manière globale en fin de journée dès lors que leur montant unitaire est inférieur à 76 €.\nVous devez aussi tenir un registre des achats. Il doit contenir le récapitulatif chronologique par année du détail des achats que vous avez effectués dans l'exercice de votre activité. Vous devez indiquer les informations suivantes :\n- Mode de paiement (chèque, espèces...)\n- Références des pièces justificatives (factures, notes...)\nAttention : Une fois enregistrées, vos écritures ne peuvent pas être modifiées.\nVous avez la possibilité de tenir vos registres de l'une des manières suivantes :\n- Acheter des livres comptables papiers dans le commerce et les remplir\n- Télécharger des modèles officiels et les remplir\n- Utiliser un logiciel comptable spécifique\nÀ savoir : Le registre des achats et le livre des recettes peuvent être tenus sous format électronique.\nVous devez conserver les informations du livre de recettes et du registre des achats durant 10 ans à partir de la clôture de l'exercice comptable concerné. Le même délai s'applique aux pièces justificatives.\nIl n'y a pas de sanction en cas de non-tenue du registre des achats ou du livre de recettes.\nEn revanche, en cas de faux (exemple : inscription de fausses informations sur un registre) ou d'usage de faux (exemple : utilisation de registres falsifiés pour obtenir un prêt auprès d'une banque), vous vous exposez à une sanction pénale pouvant aller jusqu'à 3 ans d'emprisonnement et 45 000 € d'amende."
+    },
+    {
+      "path": [
+        "Tenir certains registres obligatoires"
+      ],
+      "conditions": [
+        "Libéral"
+      ],
+      "text": "Vous devez tenir à jour un livre des recettes encaissées. Vous devez enregistrer chronologiquement les recettes et indiquer les informations suivantes :\n- Montant et origine des recettes (identité du client ou de la société mandataire)\n- Mode de règlement (chèque, espèces ou autres)\nVous devez faire le total de vos recettes tous les 3 mois.\nPour les ventes aux détails et les services rendus à des particuliers, vous pouvez inscrire dans votre livre de recettes les informations correspondantes de manière globale en fin de journée dès lors que leur montant unitaire est inférieur à 76 €.\nÀ savoir : Si vous bénéficiez du régime de la franchise en base de TVA, vous devez tenir un registre par année, indiquant le détail de vos achats de biens et de services et un livre journal (jour par jour) présentant le détail de vos recettes professionnelles. Vous devez également conserver les factures et de toutes autres pièces justificatives associées.\nVous avez la possibilité de tenir votre registre de l'une des manières suivantes :\n- Acheter des livres comptables papiers dans le commerce et les remplir\n- Télécharger des modèles officiels et les remplir\n- Utiliser un logiciel comptable spécifique\nÀ savoir : Le livre de recettes peut être tenu sous format électronique.\nVous devez conserver les informations du livre de recettes durant 10 ans à partir de la clôture de l'exercice comptable auquel les informations appartiennent.\nIl n'y a pas de sanction en cas de non-tenue du livre de recettes.\nEn revanche, en cas de faux (exemple : inscription de fausse informations sur un registre) ou d'usage de faux (Exemple : utilisation de registres falsifiés pour obtenir un prêt auprès d'une banque), vous vous exposez à une sanction pénale pouvant aller jusqu'à 3 ans d'emprisonnement et 45 000 € d'amende."
+    },
+    {
+      "path": [
+        "Facturer"
+      ],
+      "conditions": [],
+      "text": "En tant que professionnel, il convient de respecter les règles de facturation, notamment en faisant figurer sur les factures les mentions obligatoires. Les factures doivent également respecter des règles concernant leur format et leur transmission.\nDepuis le 1er septembre 2026, les micro-entrepreneurs établis en France et assujetties à la TVA doivent être en mesure de recevoir des factures électroniques.\nA compter du 1er septembre 2027 :\n- les micro-entreprises auront l’obligation d’émettre des factures électroniques\n- certaines données devront également être transmises à l’administration sous forme électronique (e-reporting).\nÀ noter : Pour connaître les obligations applicables et les démarches à effectuer, consulter la fiche « Comment se mettre en conformité avec l’obligation de facturation électronique ? »."
+    },
+    {
+      "path": [
+        "Ouvrir un compte bancaire dédié"
+      ],
+      "conditions": [],
+      "text": "Vous n'êtes pas obligé d'ouvrir un compte bancaire professionnel.\nEn revanche, il est obligatoire d'avoir un compte bancaire. Votre compte personnel suffit.\nSi, au cours de votre activité, votre chiffre d'affaires annuel dépasse 10 000 € durant 2 années consécutives, vous aurez l'obligation de créer un compte dédié à votre activité professionnelle.\nÀ savoir : Il est recommandé d'ouvrir un compte bancaire dédié à votre activité même si vous ne dépassez pas le seuil de 10 000 €."
+    }
+  ]
+}

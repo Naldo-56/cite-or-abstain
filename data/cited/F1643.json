@@ -1,0 +1,382 @@
+{
+  "id": "F1643",
+  "title": "Période d'essai pour un salarié",
+  "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F1643",
+  "updated": "2026-08-12",
+  "notice": null,
+  "sections": [
+    {
+      "path": [
+        "Introduction"
+      ],
+      "conditions": [],
+      "text": "La période d'essai permet à l'employeur d'évaluer les compétences du salarié avant son embauche définitive ou temporaire. La période d'essai permet également au futur salarié d'apprécier les fonctions qu'il va occuper dans l'entreprise. Nous vous expliquons la réglementation selon que le contrat est un CDI, un CDD ou un contrat de travail temporaire (intérim)."
+    },
+    {
+      "path": [
+        "La période d'essai est-elle obligatoire pour un salarié en CDI ?"
+      ],
+      "conditions": [
+        "CDI"
+      ],
+      "text": "Non, la période d'essai n'est pas obligatoire.\nCependant, le salarié doit effectuer une période d'essai si elle est prévue dans son contrat de travail ou sa lettre d'engagement.\nAttention : Il faut distinguer la période d'essai de l'essai professionnel et de la période probatoire.\nSi le salarié a effectué une période d'essai à l'occasion d'un CDD et que celui-ci se transforme en CDI dans la même entreprise, l'employeur peut demander au salarié d'effectuer une nouvelle période d'essai. La durée du CDD est alors déduite de la période d'essai éventuellement prévue dans le CDI."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai pour un salarié en CDI ?"
+      ],
+      "conditions": [
+        "CDI"
+      ],
+      "text": "La durée de la période d'essai varie en fonction de la qualification du salarié :"
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai pour un salarié en CDI ?",
+        "Durée initiale de la période d'essai"
+      ],
+      "conditions": [
+        "CDI",
+        "Employé ou ouvrier"
+      ],
+      "text": "La durée maximale légale de la période d'essai initiale d'un CDI est de 2 mois.\nUne convention collective ou le contrat de travail peut prévoir une durée plus courte.\nLa période d'essai, qu'elle soit exprimée en jours, en semaines ou en mois, se décompte de manière calendaire (sauf dispositions conventionnelles ou contractuelles contraires).\nLa période d'essai débute le 1er jour de travail. Elle ne peut pas être décalée.\nLe décompte est effectué de la même manière si le salarié travaille à temps plein ou à temps partiel.\nExemple : Une période d'essai de 2 mois qui débute un 13 mars doit prendre fin le 12 mai suivant à minuit (même si ce dernier jour tombe un dimanche ou un jour férié)."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai pour un salarié en CDI ?",
+        "Renouvellement de la période d'essai"
+      ],
+      "conditions": [
+        "CDI",
+        "Employé ou ouvrier"
+      ],
+      "text": "La période d'essai est renouvelable 1 fois.\nElle est donc de 4 mois maximum si les 3 conditions suivantes sont réunies :\n- Le renouvellement de la période d'essai est prévu par accord de branche étendu\n- Le fait qu'elle peut être renouvelée est clairement indiqué dans le contrat de travail ou la lettre d'engagement\n- Le salarié a donné son accord pour renouveler la période d'essai, durant la période d'essai initiale, par écrit ou par mail.\nUn simulateur permet d'obtenir une réponse en fonction de la convention collective à laquelle l'entreprise est rattachée :\nSimulateur : Savoir si la période d’essai peut être renouvelée\nL'employeur ne peut pas imposer au salarié une période d'essai initiale de 4 mois d'emblée. La période d'essai initiale doit d'abord être de 2 mois, puis être renouvelée par la suite afin d'atteindre 4 mois au maximum."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai pour un salarié en CDI ?",
+        "Durée initiale de la période d'essai"
+      ],
+      "conditions": [
+        "CDI",
+        "Agent de maîtrise ou technicien"
+      ],
+      "text": "La durée maximale légale de la période d'essai initiale d'un CDI est de 3 mois.\nUne convention collective ou le contrat de travail peut prévoir une durée plus courte.\nLa période d'essai, qu'elle soit exprimée en jours, en semaines ou en mois, se décompte de manière calendaire (sauf dispositions conventionnelles ou contractuelles contraires).\nLa période d'essai débute le 1er jour de travail. Elle ne peut pas être décalée.\nLe décompte est effectué de la même manière si le salarié travaille à temps plein ou à temps partiel.\nExemple : Une période d'essai de 3 mois qui débute un 15 mars doit prendre fin le 14 juin suivant à minuit (même si ce dernier jour tombe un dimanche ou un jour férié)."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai pour un salarié en CDI ?",
+        "Renouvellement de la période d'essai"
+      ],
+      "conditions": [
+        "CDI",
+        "Agent de maîtrise ou technicien"
+      ],
+      "text": "La période d'essai est renouvelable une fois.\nElle est donc de 6 mois maximum, si les 3 conditions suivantes sont réunies :\n- Le renouvellement de la période d'essai est prévu par accord de branche étendu\n- Le fait qu'elle peut être renouvelée est clairement indiqué dans le contrat de travail ou la lettre d'engagement)\n- Le salarié a donné son accord pour renouveler la période d'essai, durant la période d'essai initiale, par écrit ou par mail.\nUn simulateur permet d'obtenir une réponse en fonction de la convention collective à laquelle l'entreprise est rattachée :\nSimulateur : Savoir si la période d’essai peut être renouvelée\nL'employeur ne peut pas imposer au salarié une période d'essai initiale de 6 mois d'emblée. La période d'essai initiale doit d'abord être de 3 mois, puis être renouvelée par la suite afin d'atteindre 6 mois au maximum."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai pour un salarié en CDI ?",
+        "Durée initiale de la période d'essai"
+      ],
+      "conditions": [
+        "CDI",
+        "Cadre"
+      ],
+      "text": "La durée maximale légale de la période d'essai initiale d'un CDI est de 4 mois.\nUne convention collective ou le contrat de travail peut prévoir une durée plus courte.\nLa période d'essai, qu'elle soit exprimée en jours, en semaines ou en mois, se décompte de manière calendaire (sauf dispositions conventionnelles ou contractuelles contraires).\nLa période d'essai débute le 1er jour de travail. Elle ne peut pas être décalée.\nLe décompte est effectué de la même manière si le salarié travaille à temps plein ou à temps partiel.\nExemple : Une période d'essai de 4 mois qui débute un 15 mars doit prendre fin le 14 juillet suivant à minuit (même si ce dernier jour tombe un dimanche ou un jour férié)."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai pour un salarié en CDI ?",
+        "Renouvellement de la période d'essai"
+      ],
+      "conditions": [
+        "CDI",
+        "Cadre"
+      ],
+      "text": "La période d'essai est renouvelable une fois.\nElle est donc de 8 mois maximum, si les 3 conditions suivantes sont réunies :\n- Le renouvellement de la période d'essai est prévu par accord de branche étendu\n- Le fait qu'elle peut être renouvelée est clairement indiqué dans le contrat de travail ou la lettre d'engagement)\n- Le salarié a donné son accord pour renouveler la période d'essai, durant la période d'essai initiale, par écrit ou par mail.\nUn simulateur permet d'obtenir une réponse en fonction de la convention collective à laquelle l'entreprise est rattachée :\nSimulateur : Savoir si la période d’essai peut être renouvelée\nL'employeur ne peut pas vous imposer au salarié une période d'essai initiale de 8 mois d'emblée. La période d'essai initiale doit d'abord être de 4 mois, puis renouvelée par la suite afin d'atteindre 8 mois au maximum."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai pour un salarié en CDI ?"
+      ],
+      "conditions": [
+        "CDI"
+      ],
+      "text": "Un simulateur permet de connaitre ce que la convention collective en vigueur dans l’entreprise prévoit concernant la durée maximale d’une période d’essai :\nSimulateur : Savoir ce que la convention collective prévoit concernant la durée maximale d’une période d’essai"
+    },
+    {
+      "path": [
+        "Quelle est la rémunération du salarié en CDI pendant la période d'essai ?"
+      ],
+      "conditions": [
+        "CDI"
+      ],
+      "text": "La rémunération versée durant la période d'essai est celle fixée dans le contrat de travail."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre le CDI pendant la période d'essai ?"
+      ],
+      "conditions": [
+        "CDI"
+      ],
+      "text": "L'employeur ou le salarié peuvent rompre le contrat de travail pendant la période d'essai."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre le CDI pendant la période d'essai ?"
+      ],
+      "conditions": [
+        "CDI",
+        "L'employeur met fin au contrat de travail"
+      ],
+      "text": "L'employeur qui souhaite rompre la période d'essai doit prévenir le salarié, avant son départ de l'entreprise, dans un délai dit de prévenance.\nCe délai de prévenance est applicable si le contrat de travail du salarié comporte une période d'essai d'au moins 1 semaine.\nLe délai minimum de prévenance varie selon la durée de présence du salarié dans l'entreprise :\nDélai de prévenance en fonction de la durée de présence du salarié dans l'entreprise\nDurée de présence du salarié dans l'entreprise: Inférieure à 8 jours | Délai de prévenance: 24 heures\nDurée de présence du salarié dans l'entreprise: Entre 8 jours et 1 mois de présence | Délai de prévenance: 48 heures\nDurée de présence du salarié dans l'entreprise: Entre 1 mois et 3 mois de présence | Délai de prévenance: 2 semaines\nDurée de présence du salarié dans l'entreprise: Après 3 mois de présence | Délai de prévenance: 1 mois\nEn raison de la durée du délai de prévenance, la période d'essai ne peut pas être prolongée.\nSi le délai légal de prévenance n'est pas respecté, l'employeur doit verser au salarié une indemnité compensatrice. Son montant (indemnité compensatrice de congés payés comprise) est égal au montant des salaires et avantages que le salarié aurait perçus s'il avait travaillé jusqu'à la fin du délai de prévenance.\nÀ savoir : La rupture de la période d'essai par l'employeur peut être considérée comme abusive par le conseil de prud'hommes (CPH) si le motif de la rupture n'est pas liée aux compétences du salarié.\nL'employeur remet au salarié les documents de fin de contrat à la fin du délai de prévenance."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre le CDI pendant la période d'essai ?",
+        "Procédure"
+      ],
+      "conditions": [
+        "CDI",
+        "Le salarié met fin au contrat de travail"
+      ],
+      "text": "Pendant la période d'essai, le salarié peut rompre librement son contrat de travail.\nAucune procédure particulière n'est imposée au salarié qui souhaite rompre le contrat de travail pendant la période d'essai.\nIl n'existe pas de formalisme.\nPour éviter tout litige, le salarié peut prévenir l'employeur de sa décision par lettre avec RAR ou par mail avec demande d'accusé de réception."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre le CDI pendant la période d'essai ?",
+        "Délai de prévenance"
+      ],
+      "conditions": [
+        "CDI",
+        "Le salarié met fin au contrat de travail"
+      ],
+      "text": "Le salarié qui souhaite rompre son contrat de travail pendant la période d'essai doit avertir l'employeur, avant son départ de l'entreprise, dans un délai dit de prévenance.\nLe délai minimum de prévenance varie selon en fonction de la durée de la présence du salarié dans l'entreprise :\nDélai de prévenance en fonction de la durée de présence du salarié dans l'entreprise\nDurée de présence du salarié dans l'entreprise: Inférieure à 8 jours | Délai de prévenance: 24 heures\nDurée de présence du salarié dans l'entreprise: Au moins 8 jours | Délai de prévenance: 48 heures\nLa rupture du contrat de travail pendant la période d'essai par le salarié ne lui donne pas droit à l'allocation chômage, mais il existe des exceptions."
+    },
+    {
+      "path": [
+        "Que se passe t-il à la fin de la période d'essai du salarié en CDI ?"
+      ],
+      "conditions": [
+        "CDI"
+      ],
+      "text": "À la fin de la période d'essai, et en l'absence de rupture anticipée, la relation de travail se poursuit automatiquement entre le salarié et l'employeur."
+    },
+    {
+      "path": [
+        "La période d'essai est-elle obligatoire pour un salarié en CDD ?"
+      ],
+      "conditions": [
+        "CDD"
+      ],
+      "text": "Non, la période d'essai n'est pas obligatoire.\nCependant, le salarié doit effectuer une période d'essai si elle est prévue dans son contrat de travail ou sa lettre d'engagement.\nAttention : Il faut distinguer la période d'essai de l'essai professionnel et de la période probatoire."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai d'un salarié en CDD ?"
+      ],
+      "conditions": [
+        "CDD"
+      ],
+      "text": "La durée de la période d'essai varie en fonction de la durée du contrat de travail du salarié :"
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai d'un salarié en CDD ?"
+      ],
+      "conditions": [
+        "CDD",
+        "CDD de 6 mois maximum"
+      ],
+      "text": "La durée de la période d'essai d'un CDD de 6 mois maximum est calculée à raison d'un jour par semaine et dans la limite d'une durée maximale légale de 2 semaines.\nLa convention collective ou un usage peuvent prévoir une durée inférieure.\nLa période d'essai, qu'elle soit exprimée en jours, en semaines ou en mois, se décompte de manière calendaire (sauf dispositions conventionnelles ou contractuelles contraires).\nLa période d'essai débute le 1er jour de travail. Elle ne peut pas être décalée.\nLe décompte est effectué de la même manière si le salarié travaille à temps plein ou à temps partiel.\nExemple : Une période d'essai de 2 semaines qui débute un 3 mai doit prendre fin le 16 mai suivant à minuit (même si ce dernier jour tombe un dimanche ou un jour férié).\nAttention : Contrairement à la période d'essai d'un CDI, il n'est pas possible de renouveler la période d'essai d'un CDD, même en cas d'accord entre le salarié et l'employeur."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai d'un salarié en CDD ?"
+      ],
+      "conditions": [
+        "CDD",
+        "CDD supérieur à 6 mois"
+      ],
+      "text": "La durée de la période d'essai d'un CDD supérieur à 6 mois est calculée à raison d'un jour par semaine et dans la limite d'une durée maximale légale de 1 mois.\nLa convention collective ou un usage peuvent prévoir une durée inférieure.\nLa période d'essai, qu'elle soit exprimée en jours, en semaines ou en mois, se décompte de manière calendaire (sauf dispositions conventionnelles ou contractuelles contraires).\nLa période d'essai débute le 1er jour de travail. Elle ne peut pas être décalée.\nLe décompte est effectué de la même manière si le salarié travaille salarié à temps plein ou à temps partiel.\nExemple : Une période d'essai de 1 mois qui débute un 3 mai doit prendre fin le 2 juin suivant à minuit (même si ce dernier jour tombe un dimanche ou un jour férié).\nAttention : Contrairement à la période d'essai d'un CDI, il n'est pas possible de renouveler la période d'essai d'un CDD, même en cas d'accord entre le salarié et l'employeur."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai d'un salarié en CDD ?"
+      ],
+      "conditions": [
+        "CDD",
+        "CDD sans terme précis"
+      ],
+      "text": "Si le CDD du salarié ne comporte pas de terme précis, une durée minimale de la période d'essai doit être prévue par le contrat de travail.\nLa durée de la période d'essai est alors calculée en fonction de cette durée minimale.\nLa période d'essai, qu'elle soit exprimée en jours, en semaines ou en mois, se décompte de manière calendaire (sauf dispositions conventionnelles ou contractuelles contraires).\nLa période d'essai débute le 1er jour de travail. Elle ne peut pas être décalée.\nLe décompte est effectué de la même manière si le salarié travaille à temps plein ou à temps partiel.\nAttention : Contrairement à la période d'essai d'un CDI, il n'est pas possible de renouveler la période d'essai d'un CDD, même en cas d'accord entre le salarié et l'employeur."
+    },
+    {
+      "path": [
+        "Quelle est la rémunération du salarié en CDD pendant la période d'essai ?"
+      ],
+      "conditions": [
+        "CDD"
+      ],
+      "text": "La rémunération versée durant la période d'essai est celle fixée dans le contrat de travail."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre le CDD pendant la période d'essai ?"
+      ],
+      "conditions": [
+        "CDD"
+      ],
+      "text": "L'employeur ou le salarié peuvent rompre le contrat de travail pendant la période d'essai."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre le CDD pendant la période d'essai ?"
+      ],
+      "conditions": [
+        "CDD",
+        "L'employeur met fin au contrat de travail"
+      ],
+      "text": "L'employeur qui souhaite rompre la période d'essai doit prévenir le salarié, avant son départ de l'entreprise, dans un délai dit de prévenance.\nCe délai de prévenance est applicable si le contrat de travail du salarié comporte une période d'essai d'au moins 1 semaine.\nLe délai minimum de prévenance varie selon la durée de présence du salarié dans l'entreprise :\nDélai de prévenance en fonction de la durée de présence du salarié dans l'entreprise\nDurée de présence du salarié dans l'entreprise: Inférieure à 8 jours | Délai de prévenance: 24 heures\nDurée de présence du salarié dans l'entreprise: Entre 8 jours et 1 mois de présence | Délai de prévenance: 48 heures\nDurée de présence du salarié dans l'entreprise: Entre 1 mois et 3 mois de présence | Délai de prévenance: 2 semaines\nDurée de présence du salarié dans l'entreprise: Après 3 mois de présence | Délai de prévenance: 1 mois\nEn raison de la durée du délai de prévenance, la période d'essai ne peut pas être prolongée.\nSi le délai légal de prévenance n'est pas respecté, l'employeur doit verser au salarié une indemnité compensatrice. Son montant (indemnité compensatrice de congés payés comprise) est égal au montant des salaires et avantages que le salarié aurait perçus s'il avait travaillé jusqu'à la fin du délai de prévenance.\nÀ savoir : La rupture de la période d'essai par l'employeur peut être considérée comme abusive par le conseil de prud'hommes (CPH) si le motif de la rupture n'est pas liée aux compétences du salarié.\nL'employeur remet au salarié les documents de fin de contrat à la fin du délai de prévenance."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre le CDD pendant la période d'essai ?",
+        "Procédure"
+      ],
+      "conditions": [
+        "CDD",
+        "Le salarié met fin au contrat de travail"
+      ],
+      "text": "Pendant la période d'essai, le salarié peut rompre librement son contrat de travail.\nAucune procédure particulière n'est imposée au salarié qui souhaite rompre le contrat de travail pendant la période d'essai.\nIl n'existe pas de formalisme.\nPour éviter tout litige, le salarié peut prévenir l'employeur de sa décision par lettre avec RAR ou par mail avec demande d'accusé de réception."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre le CDD pendant la période d'essai ?",
+        "Délai de prévenance"
+      ],
+      "conditions": [
+        "CDD",
+        "Le salarié met fin au contrat de travail"
+      ],
+      "text": "Le salarié qui souhaite rompre son contrat de travail pendant la période d'essai doit avertir l'employeur, avant son départ de l'entreprise, dans un délai dit de prévenance.\nLe délai minimum de prévenance varie selon en fonction de la durée de la présence du salarié dans l'entreprise :\nDélai de prévenance en fonction de la durée de présence du salarié dans l'entreprise\nDurée de présence du salarié dans l'entreprise: Inférieure à 8 jours | Délai de prévenance: 24 heures\nDurée de présence du salarié dans l'entreprise: Au moins 8 jours | Délai de prévenance: 48 heures\nLa rupture du contrat de travail pendant la période d'essai par le salarié ne lui donne pas droit à l'allocation chômage, mais il existe des exceptions."
+    },
+    {
+      "path": [
+        "Que se passe t-il à la fin de la période d'essai du salarié en CDD ?"
+      ],
+      "conditions": [
+        "CDD"
+      ],
+      "text": "À la fin de la période d'essai, et en l'absence de rupture anticipée, la relation de travail se poursuit automatiquement entre le salarié et l'employeur."
+    },
+    {
+      "path": [
+        "La période d'essai est-elle obligatoire pour un salarié en contrat de travail temporaire ?"
+      ],
+      "conditions": [
+        "Intérim"
+      ],
+      "text": "Non, la période d'essai n'est pas obligatoire.\nCependant, le salarié doit effectuer une période d'essai si elle est prévue dans son contrat de travail ou sa lettre d'engagement.\nAttention : Il faut distinguer la période d'essai de l'essai professionnel et de la période probatoire."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai d'un salarié en contrat de travail temporaire ?"
+      ],
+      "conditions": [
+        "Intérim"
+      ],
+      "text": "La durée de la période d'essai varie en fonction de la durée du contrat de travail du salarié :"
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai d'un salarié en contrat de travail temporaire ?"
+      ],
+      "conditions": [
+        "Intérim",
+        "Contrat de 1 mois maximum"
+      ],
+      "text": "La durée de la période d'essai est fixée par dispositions conventionnelles.\nEn l'absence de dispositions, la période d'essai est de 2 jours maximum.\nLa période d'essai, qu'elle soit exprimée en jours, en semaines ou en mois, se décompte de manière calendaire (sauf dispositions conventionnelles ou contractuelles contraires).\nLa période d'essai débute le 1er jour de travail. Elle ne peut pas être décalée.\nLe décompte est effectué de la même manière si le salarié travaille à temps plein ou à temps partiel."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai d'un salarié en contrat de travail temporaire ?"
+      ],
+      "conditions": [
+        "Intérim",
+        "Contrat entre 1 mois et 2 mois"
+      ],
+      "text": "La durée de la période d'essai est fixée par dispositions conventionnelles.\nEn l'absence de dispositions, la période d'essai est de 3 jours maximum.\nLa période d'essai, qu'elle soit exprimée en jours, en semaines ou en mois, se décompte de manière calendaire (sauf dispositions conventionnelles ou contractuelles contraires).\nLa période d'essai débute le 1er jour de travail. Elle ne peut pas être décalée.\nLe décompte est effectué de la même manière si le salarié travaille à temps plein ou à temps partiel."
+    },
+    {
+      "path": [
+        "Quelle est la durée de la période d'essai d'un salarié en contrat de travail temporaire ?"
+      ],
+      "conditions": [
+        "Intérim",
+        "Contrat supérieur à 2 mois"
+      ],
+      "text": "La durée de la période d'essai est fixée par dispositions conventionnelles.\nEn l'absence de dispositions, la période d'essai est de 5 jours maximum.\nLa période d'essai, qu'elle soit exprimée en jours, en semaines ou en mois, se décompte de manière calendaire (sauf dispositions conventionnelles ou contractuelles contraires).\nLa période d'essai débute le 1er jour de travail. Elle ne peut pas être décalée.\nLe décompte est effectué de la même manière si le salarié travaille à temps plein ou à temps partiel."
+    },
+    {
+      "path": [
+        "Quelle est la rémunération du salarié en contrat de travail temporaire pendant la période d'essai ?"
+      ],
+      "conditions": [
+        "Intérim"
+      ],
+      "text": "La rémunération versée durant la période d'essai est celle fixée dans le contrat de travail."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre un contrat de travail temporaire pendant la période d'essai ?"
+      ],
+      "conditions": [
+        "Intérim"
+      ],
+      "text": "L'employeur ou le salarié peuvent rompre le contrat de travail pendant la période d'essai."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre un contrat de travail temporaire pendant la période d'essai ?"
+      ],
+      "conditions": [
+        "Intérim",
+        "L'employeur met fin au contrat de travail"
+      ],
+      "text": "L'employeur qui souhaite rompre la période d'essai doit prévenir le salarié, avant son départ de l'entreprise, dans un délai dit de prévenance.\nCe délai de prévenance est applicable si le contrat de travail du salarié comporte une période d'essai d'au moins 1 semaine.\nLe délai minimum de prévenance varie selon la durée de présence du salarié dans l'entreprise :\nDélai de prévenance en fonction de la durée de présence du salarié dans l'entreprise\nDurée de présence du salarié dans l'entreprise: Inférieure à 8 jours | Délai de prévenance: 24 heures\nDurée de présence du salarié dans l'entreprise: Entre 8 jours et 1 mois de présence | Délai de prévenance: 48 heures\nDurée de présence du salarié dans l'entreprise: Entre 1 mois et 3 mois de présence | Délai de prévenance: 2 semaines\nDurée de présence du salarié dans l'entreprise: Après 3 mois de présence | Délai de prévenance: 1 mois\nEn raison de la durée du délai de prévenance, la période d'essai ne peut pas être prolongée.\nSi le délai légal de prévenance n'est pas respecté, l'employeur doit verser au salarié une indemnité compensatrice. Son montant (indemnité compensatrice de congés payés comprise) est égal au montant des salaires et avantages que le salarié aurait perçus s'il avait travaillé jusqu'à la fin du délai de prévenance.\nÀ savoir : La rupture de la période d'essai par l'employeur peut être considérée comme abusive par le conseil de prud'hommes (CPH) si le motif de la rupture n'est pas liée aux compétences du salarié.\nL'employeur remet au salarié les documents de fin de contrat à la fin du délai de prévenance."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre un contrat de travail temporaire pendant la période d'essai ?",
+        "Procédure"
+      ],
+      "conditions": [
+        "Intérim",
+        "Le salarié met fin au contrat de travail"
+      ],
+      "text": "Pendant la période d'essai, le salarié peut rompre librement son contrat de travail.\nAucune procédure particulière n'est imposée au salarié qui souhaite rompre le contrat de travail pendant la période d'essai.\nIl n'existe pas de formalisme.\nPour éviter tout litige, le salarié peut prévenir l'employeur de sa décision par lettre avec RAR ou par mail avec demande d'accusé de réception."
+    },
+    {
+      "path": [
+        "Est-il possible de rompre un contrat de travail temporaire pendant la période d'essai ?",
+        "Délai de prévenance"
+      ],
+      "conditions": [
+        "Intérim",
+        "Le salarié met fin au contrat de travail"
+      ],
+      "text": "Le salarié qui souhaite rompre son contrat de travail pendant la période d'essai doit avertir l'employeur, avant son départ de l'entreprise, dans un délai dit de prévenance.\nLe délai minimum de prévenance varie selon en fonction de la durée de la présence du salarié dans l'entreprise :\nDélai de prévenance en fonction de la durée de présence du salarié dans l'entreprise\nDurée de présence du salarié dans l'entreprise: Inférieure à 8 jours | Délai de prévenance: 24 heures\nDurée de présence du salarié dans l'entreprise: Au moins 8 jours | Délai de prévenance: 48 heures\nLa rupture du contrat de travail pendant la période d'essai par le salarié ne lui donne pas droit à l'allocation chômage, mais il existe des exceptions."
+    },
+    {
+      "path": [
+        "Que se passe t-il à la fin de la période d'essai d'un salarié en contrat de travail temporaire ?"
+      ],
+      "conditions": [
+        "Intérim"
+      ],
+      "text": "À la fin de la période d'essai, et en l'absence de rupture anticipée, la relation de travail se poursuit automatiquement entre le salarié et l'employeur."
+    }
+  ]
+}

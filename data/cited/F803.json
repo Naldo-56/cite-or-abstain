@@ -1,0 +1,77 @@
+{
+  "id": "F803",
+  "title": "Le salarié du secteur privé en CDD perçoit-il une prime de précarité à la fin de son contrat de travail ?",
+  "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F803",
+  "updated": "2026-10-06",
+  "notice": null,
+  "sections": [
+    {
+      "path": [],
+      "conditions": [],
+      "text": "À la fin de son CDD, le salarié perçoit dans certains cas une prime dite prime de précarité.\nCette prime est égale au minimum à 10 % de la rémunération brute totale versée durant le contrat de travail.\nLa prime est versée selon le type de CDD effectué :"
+    },
+    {
+      "path": [],
+      "conditions": [
+        "Cas général"
+      ],
+      "text": "La prime de précarité est versée au salarié à la fin de son CDD.\nElle n'est pas versée dans les cas suivants :\n- Faute grave du salarié\n- Rupture anticipée du contrat de travail à l'initiative du salarié\n- Force majeure\n- Refus du salarié de conclure un CDI proposé par l'employeur à la fin de son CDD.\nUn simulateur de calcul de la prime de précarité est disponible :\nSimulateur : Calculer l'indemnité de précarité d'un salarié"
+    },
+    {
+      "path": [],
+      "conditions": [
+        "Contrat de travail temporaire (intérim)"
+      ],
+      "text": "La prime de précarité est versée au salarié à la fin de son contrat de travail temporaire (intérim).\nElle n'est pas versée dans les cas suivants :\n- Faute grave du salarié\n- Rupture anticipée du contrat de travail à l'initiative du salarié\n- Force majeure.\nUn simulateur de calcul de la prime de précarité est disponible :\nSimulateur : Calculer l'indemnité de précarité d'un salarié"
+    },
+    {
+      "path": [],
+      "conditions": [
+        "Contrat de professionnalisation"
+      ],
+      "text": "La prime de précarité n'est pas versée à la fin du contrat de professionnalisation.\nLa prime peut être toutefois versée si la convention collective l'indique.\nLa convention collective applicable est celle dont relève l'activité principale de l'entreprise.\nUn simulateur permet de rechercher la convention collective avec le nom de l'entreprise ou son numéro Siret :\nOutil de recherche : Trouver sa convention collective et son accord d'entreprise s'il existe"
+    },
+    {
+      "path": [],
+      "conditions": [
+        "Contrat unique d'insertion (CUI) - Parcours emploi compétences (PEC)"
+      ],
+      "text": "La prime de précarité n'est pas versée à la fin d'un contrat unique d'insertion.\nLa prime peut être toutefois versée si la convention collective l'indique.\nLa convention collective applicable est celle dont relève l'activité principale de l'entreprise.\nUn simulateur permet de rechercher la convention collective avec le nom de l'entreprise ou son numéro Siret :\nOutil de recherche : Trouver sa convention collective et son accord d'entreprise s'il existe"
+    },
+    {
+      "path": [],
+      "conditions": [
+        "Contrat d'accompagnement dans l'emploi (CAE)"
+      ],
+      "text": "La prime de précarité n'est pas versée à la fin d'un contrat d'accompagnement dans l'emploi.\nLa prime peut être toutefois versée si la convention collective l'indique.\nLa convention collective applicable est celle dont relève l'activité principale de l'entreprise.\nUn simulateur permet de rechercher la convention collective avec le nom de l'entreprise ou son numéro Siret :\nOutil de recherche : Trouver sa convention collective et son accord d'entreprise s'il existe"
+    },
+    {
+      "path": [],
+      "conditions": [
+        "Contrat d'apprentissage"
+      ],
+      "text": "La prime de précarité n'est pas versée à la fin d'un contrat d'apprentissage.\nLa prime peut être toutefois versée si la convention collective l'indique.\nLa convention collective applicable est celle dont relève l'activité principale de l'entreprise.\nUn simulateur permet de rechercher la convention collective avec le nom de l'entreprise ou son numéro Siret :\nOutil de recherche : Trouver sa convention collective et son accord d'entreprise s'il existe"
+    },
+    {
+      "path": [],
+      "conditions": [
+        "Contrat d'usage"
+      ],
+      "text": "La prime de précarité n'est pas versée à la fin d'un contrat d'usage.\nLa prime peut être toutefois versée si la convention collective l'indique.\nLa convention collective applicable est celle dont relève l'activité principale de l'entreprise.\nUn simulateur permet de rechercher la convention collective avec le nom de l'entreprise ou son numéro Siret :\nOutil de recherche : Trouver sa convention collective et son accord d'entreprise s'il existe"
+    },
+    {
+      "path": [],
+      "conditions": [
+        "Contrat dit étudiant (durant les vacances scolaires)"
+      ],
+      "text": "La prime de précarité n'est pas versée à la fin d'un contrat étudiant.\nLa prime peut être toutefois être versée selon les usages de l'entreprise.\nLa convention collective applicable est celle dont relève l'activité principale de l'entreprise.\nUn simulateur permet de rechercher la convention collective avec le nom de l'entreprise ou son numéro Siret :\nOutil de recherche : Trouver sa convention collective et son accord d'entreprise s'il existe"
+    },
+    {
+      "path": [],
+      "conditions": [
+        "Contrat saisonnier"
+      ],
+      "text": "Les secteurs d'activité ayant recours à l'emploi saisonnier sont principalement l'agriculture (contrat de vendanges, par exemple), l'industrie agro-alimentaire ou le tourisme de vacances (emplois de moniteurs de skis, par exemple).\nLa prime de précarité n'est pas versée en principe à la fin d'un contrat saisonnier.\nLa prime peut être toutefois versée si la convention collective l'indique.\nLa convention collective applicable est celle dont relève l'activité principale de l'entreprise.\nUn simulateur permet de rechercher la convention collective avec le nom de l'entreprise ou son numéro Siret :\nOutil de recherche : Trouver sa convention collective et son accord d'entreprise s'il existe"
+    }
+  ]
+}

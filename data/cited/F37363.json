@@ -1,0 +1,210 @@
+{
+  "id": "F37363",
+  "title": "Cessation d'activité de l'entrepreneur individuel (fermeture volontaire)",
+  "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F37363",
+  "updated": "2026-02-21",
+  "notice": null,
+  "sections": [
+    {
+      "path": [
+        "Introduction"
+      ],
+      "conditions": [],
+      "text": "Pour cesser son activité définitivement, l’entrepreneur individuel doit effectuer une déclaration de cessation d’activité. Il doit également réaliser plusieurs démarches fiscales et sociales pour fermer son entreprise. Une fois ces démarches effectuées, l’entreprise est radiée des différents registres et n’a plus d’existence légale."
+    },
+    {
+      "path": [
+        "Quand réaliser la déclaration de cessation d’activité ?"
+      ],
+      "conditions": [],
+      "text": "Dans un délai de 30 jours suivant l’arrêt de l’activité de l’entreprise, l'entrepreneur individuel effectue une déclaration de cessation d'activité sur le site du guichet des formalités des entreprises :\nService en ligne : Guichet des formalités des entreprises\nEn cas de cessation d'activité, les patrimoines professionnel et personnel de l’entrepreneur individuel sont réunis en un seul patrimoine. Les créanciers pourront demander le règlement de leurs créances sur l'ensemble des biens de l’entrepreneur."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?"
+      ],
+      "conditions": [],
+      "text": "Une fois la déclaration de cessation d’activité réalisée, l’entrepreneur individuel doit effectuer les dernières déclarations suivantes :\n- Déclaration de résultat\n- Déclaration en matière de TVA\n- Demande de réduction de la cotisation foncière des entreprises (CFE) si l’entrepreneur a cessé son activité en cours d'année.\n- Déclaration en matière de cotisation sur la valeur ajoutée des entreprises (CVAE) lorsque le chiffre d'affaires est supérieur à 152 500 € ."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Déclaration de résultat"
+      ],
+      "conditions": [],
+      "text": "Dans un délai de 60 jours suivant la date de cessation d’activité, l’entrepreneur doit déposer en ligne une dernière déclaration de résultat ou une déclaration complémentaire à la déclaration de revenus.\nLa démarche dépend du régime d’imposition :"
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Déclaration de résultat"
+      ],
+      "conditions": [
+        "Régime de micro-entreprise"
+      ],
+      "text": "Pour bénéficier du régime fiscal de la micro-entreprise au 1er janvier 2026, il ne faut pas dépasser les seuils de chiffres d'affaires suivants :\n- Pour le micro BIC : 203 100 €\n- Pour le micro BNC : 83 600 €\nDans les 60 jours suivant la date de cessation de l’activité, l’entrepreneur doit déposer une déclaration de revenus et une déclaration complémentaire n° 2042-C PRO . Il doit reporter le chiffre d’affaires ou les recettes réalisés du 1er janvier jusqu’à la date de cessation.\nLa déclaration doit être déposée sur l’espace Particulier du site impots.gouv.fr :\nService en ligne : Impôts : accéder à votre espace Finances publiques\nLe montant d'impôt éventuellement réclamé au moment de la cessation d’activité vient ensuite en déduction de l'impôt sur le revenu calculé sur l'ensemble des revenus perçus au cours de l'année."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Déclaration de résultat"
+      ],
+      "conditions": [
+        "Régime réel d’imposition"
+      ],
+      "text": "L’entrepreneur doit effectuer une dernière déclaration de résultats.\n- Lorsque l’entrepreneur réalise des bénéfices industriels et commerciaux (BIC) : il s’agit de la déclaration n°2031-SD\n- lorsque l’entrepreneur réalise des bénéfices non commerciaux (BNC) : il s’agit de la déclaration n°2035-SD\nCette déclaration doit être effectuée de manière dématérialisée (l’envoi de formulaires papiers n’est plus possible) :\n- Soit par une saisie manuelle en ligne des formulaires (mode EFI). L’entreprise les complète elle-même, en se connectant sur son espace professionnel impots.gouv.fr :\nService en ligne : Compte fiscal en ligne pour les professionnels (mode EFI)\n- Soit en passant par un logiciel d’échange spécial (mode EDI). Dans ce cas, l’entreprise ou plus généralement son mandataire (par exemple un expert-comptable) saisissent l’ensemble des informations exigées puis les télétransmettent à l’administration.\n- Soit en passant par le compte Portailpro\nService en ligne : Compte professionnel portailpro.gouv\nÀ savoir : L’administration fiscale met à disposition en cas de bénéfices industriels et commerciaux (BIC) à titre indicatif un modèle de déclaration n°2031 SD. En cas de bénéfices non commerciaux (BNC), elle met aussi à disposition un modèle de déclaration n°2035 SD."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Déclarations en matière de TVA"
+      ],
+      "conditions": [],
+      "text": "Si l’activité de l’entrepreneur individuel est soumise à la TVA, il doit transmettre en ligne, une déclaration de TVA. Les règles de déclaration dépendent du régime d’imposition à la TVA : régime réel simplifié ou régime réel normal de TVA."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Déclarations en matière de TVA"
+      ],
+      "conditions": [
+        "Régime réel simplifié de TVA"
+      ],
+      "text": "Attention : L’article 38 de la loi de finances n°2025-127 pour 2025 a prévu la suppression du régime réel simplifié d’imposition à la TVA (RSI-TVA) à compter du 1er janvier 2027. Cette réforme ne concerne pas le régime simplifié de TVA des exploitants agricoles.\nÀ partir de cette date, les seuls régimes de TVA applicables sont la franchise en base de TVA et le régime réel normal de TVA.\nLe régime réel simplifié de TVA (RSI) s'applique à une entreprise à compter du 1er janvier d’une année N+1 lorsque son CAHT réalisé en N n’a pas dépassé certains seuils (variables selon la nature de l’activité), ou lorsque la TVA exigible en N n’a pas dépassé un certain montant :"
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Déclarations en matière de TVA",
+        "Seuils concernant le chiffre d’affaires hors taxes"
+      ],
+      "conditions": [
+        "Régime réel simplifié de TVA"
+      ],
+      "text": "Lorsque l’un de ces seuils est dépassé, l’entreprise passe alors obligatoirement sous le régime normal de TVA. Toutefois, la date à laquelle ce régime s’applique varie selon que le CAHT a dépassé un seuil normal ou majoré :\n- Chiffre d'affaires hors taxes réalisé en N (seuils normaux) :\n  Le RSI s’appliquera au 1er janvier de l’année N+1 si le CAHT réalisé en N était compris :\n  - Soit entre 85 000 € et 945 000 € pour les activités de commerce, de restauration et de fourniture de logement (sauf location meublée)\n  - Soit entre 37 500 € et 286 000 € pour les autres activités de prestation de services (dont la location meublée)\n  En cas de dépassement d’un seuil normal en N, l’entreprise reste soumise au RSI jusqu’à la fin de cette année N, puis elle bascule dans le régime normal dès le 1er janvier de l’année N+1\n- Chiffre d'affaires hors taxes réalisé en N (seuils majorés) :\n  Le RSI s’appliquera au 1er janvier de l’année N (rétroactivement) si le CAHT réalisé au cours de cette même année a dépassé :\n  - Soit 1 040 000 € pour les activités de commerce, de restauration et de fourniture de logement (sauf location meublée) :\n  - Soit 323 000 € pour les autres activités de prestation de services (dont la location meublée)\n  En cas de dépassement d’un seuil majoré, l’entreprise doit souscrire une déclaration (CA3) résumant l’ensemble des opérations réalisées sur l’ensemble du mois (ou du trimestre). Cette déclaration doit être effectuée le mois suivant le mois (ou le trimestre) du dépassement.\nÀ savoir : Ces seuils normaux ou majorés sont valables pour l’année 2026."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Déclarations en matière de TVA",
+        "Seuil concernant le montant de la TVA exigible"
+      ],
+      "conditions": [
+        "Régime réel simplifié de TVA"
+      ],
+      "text": "Le montant de la TVA exigible au titre de l’année N doit être inférieur à 15 000 €.\nEn cas de dépassement, l’entreprise bascule dans le régime réel normal de TVA à compter du 1er janvier de l’année suivant celle du dépassement (N+1)."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Déclarations en matière de TVA"
+      ],
+      "conditions": [
+        "Régime réel normal de TVA"
+      ],
+      "text": "L'entreprise individuelle est soumise au régime réel normal de TVA lorsque son chiffre d'affaires est :\n- Pour une vente de marchandises, objets, fournitures et denrées supérieur à 945 000 €\n- Pour une prestation de services supérieur à 286 000 €\nDans les 30 jours après la cessation d'activité, l’entrepreneur doit faire une déclaration n°3310-CA3-SD.\nCette déclaration doit être effectuée de manière dématérialisée (l’envoi de formulaires papiers n’est plus possible) :\n- Soit par une saisie manuelle en ligne du formulaire (mode EFI). L’entreprise le complète elle-même, en se connectant :\nSur son espace professionnel impots.gouv.fr :\nService en ligne : Compte fiscal en ligne pour les professionnels (mode EFI)\nOu sur son compte Portailpro.gouv. :\nService en ligne : Compte professionnel portailpro.gouv\n- Soit en passant par un logiciel d’échange spécial (mode EDI). Dans ce cas, l’entreprise ou plus généralement son mandataire (par exemple un expert-comptable) saisissent l’ensemble des informations exigées puis les télétransmettent à l’administration.\nCes deux modes de télédéclaration sont davantage détaillés sur la page «Comment transmettre les déclarations fiscales professionnelles : EDI ou EFI ? »\nÀ noter : L'administration fiscale accorde un délai supplémentaire de 15 jours calendaires pour réaliser cette téléprocédure.\nÀ savoir : L’administration fiscale met à disposition à titre indicatif un modèle de déclaration n° 3310-CA3-SD."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Déclarations en matière de TVA"
+      ],
+      "conditions": [],
+      "text": "Pour en savoir plus sur les régimes d’imposition de la TVA, vous pouvez consulter la fiche déclarer et payer la TVA."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Contribution économique territoriale (CET)"
+      ],
+      "conditions": [],
+      "text": "Elle est composée de la cotisation sur la valeur ajoutée des entreprises (CVAE) et de la cotisation foncière des entreprises (CFE)."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Contribution économique territoriale (CET)",
+        "Cotisation sur la valeur ajoutée des entreprises (CVAE)"
+      ],
+      "conditions": [],
+      "text": "Toute entreprise dont le chiffre d'affaires est supérieur à 152 500 € doit effectuer une déclaration de valeur ajoutée et des effectifs salariés,\nDans les 60 jours qui suivent la fin de l'activité, l’entrepreneur doit faire une déclaration n° 1330-CVAE-SD.\nCette déclaration doit être effectuée de manière dématérialisée (l’envoi de formulaires papiers n’est plus possible) :\n- Soit par une saisie manuelle en ligne du formulaire (mode EFI). L’entreprise le complète elle-même, en se connectant :\nSur son espace professionnel impots.gouv.fr :\nService en ligne : Compte fiscal en ligne pour les professionnels (mode EFI)\nOu sur son compte Portailpro.gouv. :\nService en ligne : Compte professionnel portailpro.gouv\n- Soit en passant par un logiciel d’échange spécial (mode EDI). Dans ce cas, l’entreprise ou plus généralement son mandataire (par exemple un expert-comptable) saisissent l’ensemble des informations exigées puis les télétransmettent à l’administration.\nCes deux modes de télédéclaration sont davantage détaillés sur la page «Comment transmettre les déclarations fiscales professionnelles : EDI ou EFI ? »\nÀ noter : L'administration fiscale accorde un délai supplémentaire de 15 jours calendaires pour réaliser cette téléprocédure.\nÀ savoir : L’administration fiscale met à disposition à titre indicatif un modèle de déclaration n° 1330-CVAE-SD.\nLorsque l'entreprise réalise plus de 500 000 € de chiffre d'affaires annuel hors taxe, elle doit déposer une déclaration de liquidation et de régularisation de CVAE (formulaire n° 1329-DEF).\nCette déclaration doit être effectuée de manière dématérialisée (l’envoi de formulaires papiers n’est plus possible) :\n- Soit par une saisie manuelle en ligne du formulaire (mode EFI). L’entreprise le complète elle-même, en se connectant :\nSur son espace professionnel impots.gouv.fr :\nService en ligne : Compte fiscal en ligne pour les professionnels (mode EFI)\nOu sur son compte Portailpro.gouv. :\nService en ligne : Compte professionnel portailpro.gouv\n- Soit en passant par un logiciel d’échange spécial (mode EDI). Dans ce cas, l’entreprise ou plus généralement son mandataire (par exemple un expert-comptable) saisissent l’ensemble des informations exigées puis les télétransmettent à l’administration.\nCes deux modes de télédéclaration sont davantage détaillés sur la page «Comment transmettre les déclarations fiscales professionnelles : EDI ou EFI ? »\nÀ noter : L'administration fiscale accorde un délai supplémentaire de 15 jours calendaires pour réaliser cette téléprocédure.\nÀ savoir : L’administration fiscale met à disposition à titre indicatif un modèle de déclaration de liquidation et régularisation n° 1329- DEF."
+    },
+    {
+      "path": [
+        "Quelles démarches fiscales effectuer pour cesser l'activité ?",
+        "Contribution économique territoriale (CET)",
+        "Cotisation foncière des entreprises (CFE)"
+      ],
+      "conditions": [],
+      "text": "Si le chiffre d'affaires ou de recettes de l’entreprise n'excède pas 5 000 € sur une période de 12 mois, l’entrepreneur est exonéré de CFE.\nLorsque l'entrepreneur est redevable de la CFE, il reçoit un avis d'imposition dématérialisé (et non par courrier) sur son compte fiscal en ligne. Cet avis d'imposition indique le montant de la CFE et le délai pour la régler.\nSi l’entrepreneur a cessé son activité au 31 décembre, il doit payer la totalité de la CFE due pour l'année de cessation.\nSi l’entrepreneur a cessé son activité en cours d'année, il peut demander au service des impôts des entreprises (SIE) une réduction de sa cotisation en fonction du temps d'activité avant le 31 décembre de l'année suivante. La demande doit être effectuée depuis la messagerie sécurisée de l’espace professionnel du site impots.gouv.fr ou par courrier adressé au SIE :\nService en ligne : Compte fiscal en ligne pour les professionnels (mode EFI)\nPour connaître les démarches à réaliser pour obtenir une réduction de la CFE, vous pouvez consulter la page du site des impôts."
+    },
+    {
+      "path": [
+        "Comment sont imposés les derniers bénéfices de l’entreprise individuelle ?",
+        "Imposition immédiate des bénéfices"
+      ],
+      "conditions": [],
+      "text": "La cessation de l'activité entraîne l'imposition immédiate :\n- Des bénéfices réalisés depuis la fin du dernier exercice clos jusqu'à la date de cessation d’activité\n- Des bénéfices en sursis d'imposition : il s'agit principalement des provisions qui ont précédemment été constituées pour des pertes ou charges futures qui ne se sont finalement jamais réalisées au moment de la cessation d'activité.\n- Des plus-values d’actifs immobilisés (bureaux, usines) réalisées lors de la cessation d'activité\nLa plus-value d’actifs immobilisés réalisée lors de la cessation d’activité est exonérée à certaines conditions."
+    },
+    {
+      "path": [
+        "Comment sont imposés les derniers bénéfices de l’entreprise individuelle ?",
+        "Exonération de plus-values"
+      ],
+      "conditions": [],
+      "text": "L'entreprise individuelle qui a exercé son activité pendant au moins 5 ans peut bénéficier d'une exonération de plus-value en fonction de son chiffre d'affaires (CA).\nLes seuils de chiffre d'affaires varient en fonction de l'activité de l'entreprise :"
+    },
+    {
+      "path": [
+        "Comment sont imposés les derniers bénéfices de l’entreprise individuelle ?",
+        "Exonération de plus-values"
+      ],
+      "conditions": [
+        "Activité de ventes (BIC)"
+      ],
+      "text": "L'exonération est totale lorsque le chiffre d'affaires annuel de l'entreprise ne dépasse pas 250 000 € inclus.\nL'exonération est partielle lorsque le chiffre d'affaires annuel de l'entreprise est compris entre 250 000 € exclu et 350 000 € exclu."
+    },
+    {
+      "path": [
+        "Comment sont imposés les derniers bénéfices de l’entreprise individuelle ?",
+        "Exonération de plus-values"
+      ],
+      "conditions": [
+        "Activité de fournitures de prestation de service (BIC et BNC)"
+      ],
+      "text": "L'exonération est totale lorsque le chiffre d'affaires annuel de l'entreprise ne dépasse pas 90 000 € inclus.\nL'exonération est partielle lorsque le chiffre d'affaires annuel de l'entreprise est compris entre 90 000 € exclu et 126 000 € exclu."
+    },
+    {
+      "path": [
+        "Comment sont imposés les derniers bénéfices de l’entreprise individuelle ?",
+        "Exonération de plus-values"
+      ],
+      "conditions": [
+        "Activité agricole (BA)"
+      ],
+      "text": "L'exonération est totale lorsque le chiffre d'affaires annuel ne dépasse pas 350 000 € hors taxes inclus.\nL'exonération est partielle lorsque le chiffre d'affaires annuel est compris entre 350 000 € hors taxes exclu et 450 000 € exclu."
+    },
+    {
+      "path": [
+        "Comment sont imposés les derniers bénéfices de l’entreprise individuelle ?",
+        "Exonération de plus-values"
+      ],
+      "conditions": [],
+      "text": "Le chiffre d’affaires à prendre en compte pour bénéficier de l’exonération est la moyenne des chiffres d'affaires annuels réalisés au cours des 2 années civiles précédant la date de clôture de l'exercice de réalisation des plus-values.\nLorsque l’entreprise n’a pas 2 ans d’existence, il faut ramener le chiffre d’affaires effectivement réalisé sur 12 mois.\nExemple : Une entreprise réalise un chiffre d’affaires de 200 000 € en 18 mois d’existence. Le montant moyen à prendre en compte est de (200 000 € /18 mois) x 12 mois = 133 333 €"
+    },
+    {
+      "path": [
+        "Quelles démarches sociales effectuer pour cesser l'activité ?"
+      ],
+      "conditions": [],
+      "text": "L’entrepreneur individuel est affilié à la sécurité sociale des indépendants et règle ses cotisations et contributions sociales à l’Urssaf.\nDès que la déclaration de cessation d’activité est effectuée sur le guichet des formalités des entreprises, l’Urssaf est infomée.\n- L’Urssaf envoie une notification de radiation et un formulaire de déclaration de revenus à l’entrepreneur.\n- Dans les 90 jours qui suivent la radiation, l'entrepreneur individuel doit déclarer les revenus des 2 dernières années pour que l’Urssaf calcule les cotisations. Cette déclaration se fait via l’espace en ligne de l’Urssaf.\n- Une fois cette déclaration effectuée, l’entrepreneur individuel se retrouve dans l’une des situations suivantes :\n  - Soit il doit verser un complément de cotisations et contributions sociales. Il reçoit un avis d'appel et dispose de 30 jours pour régulariser la situation.\n  - Soit il a trop versé de cotisations et contributions sociales. Il est alors remboursé dans un délai de 30 jours.\nPour en savoir plus, notre fiche sur la protection sociale du commerçant et de l’artisan détaille les conditions de paiement des cotisations et contributions sociales.\nÀ savoir : La déclaration de cessation définitive d'activité entraîne la radiation du régime de sécurité sociale des indépendants.\nL'Urssaf met à disposition un simulateur pour aider l'entrepreneur individuel à calculer le montant des cotisations dues avant de cesser son activité :\nSimulateur : Simulateur de cotisations sociales dues en cas de cessation d'activité d'un indépendant"
+    },
+    {
+      "path": [
+        "Quelles sont les conséquences de la cessation d’activité?"
+      ],
+      "conditions": [],
+      "text": "Une fois toutes les démarches de cessation de l’activité effectuées, l’entreprise est radiée du registre national des entreprises (RNE) et du registre du commerce et des sociétés (RCS) en cas d’activité commerciale. C’est le greffier du tribunal de commerce ou du tribunal judiciaire qui effectue la radiation de l’entreprise après la déclaration de cessation d’activité par l’entrepreneur. Lorque l’entreprise est radiée, elle n’existe plus juridiquement et elle perd sa personnalité morale.\nÀ noter : Cette radiation est différente de la radiation d’office effectuée par l’Urssaf. En effet, elle peut radier d’office un entrepreneur individuel qui déclare des chiffres d’affaires nuls ou n’effectue pas de déclaration de chiffre d’affaires ou de revenus pendant au moins 2 années civiles consécutive. Il s’agit d’une sanction administrative qui n’entraine pas la disparition de la personnalité morale."
+    }
+  ]
+}
