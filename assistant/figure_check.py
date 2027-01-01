@@ -57,6 +57,71 @@ _CURRENCIES = {"€": "EUR", "$": "USD", "£": "GBP", "dol": "USD"}
 _PERCENT = re.compile(r" ?%| (?i:pour ?cent)\b")
 _PER_MILLE = re.compile(r" ?\u2030| (?i:pour ?mille)\b")
 
+_DURATION = re.compile(
+    r"(?: (?:seule?|pleine?|entière?|premiers?|premières?|derniers?|dernières?|prochaine?s?))?"
+    r" ?(?P<unit>ans?|années?|mois|semaines?|jours?|heures?|h|minutes?|secondes?"
+    r"|trimestres?|semestres?)\b(?: (?P<quality>ouvrés?|ouvrables?|francs?|calendaires?)\b)?",
+    re.IGNORECASE,
+)
+_DURATION_NAMES = {"ans": "an", "année": "an", "années": "an", "h": "heure", "mois": "mois"}
+_MEASURE = re.compile(
+    r" ?(?P<unit>km/h|km²|km2|km|m²|m2|m³|m3|cm|mm|m|kg|g|kVA|kWh|kW|MW"
+    r"|(?i:tonnes?|litres?|mètres? carrés?|mètres?|kilomètres?|hectares?|chevaux|points?))"
+    r"(?![^\W_]|')"
+)
+_MEASURE_NAMES = {
+    "km2": "km²",
+    "m2": "m²",
+    "m3": "m³",
+    "mètre carré": "m²",
+    "mètre": "m",
+    "kilomètre": "km",
+    "chevaux": "cheval",
+}
+_AND_A_HALF = re.compile(r" et demie?\b", re.IGNORECASE)
+
+_UNITS = {
+    word: value
+    for value, word in enumerate(
+        (
+            "zéro",
+            "un",
+            "deux",
+            "trois",
+            "quatre",
+            "cinq",
+            "six",
+            "sept",
+            "huit",
+            "neuf",
+            "dix",
+            "onze",
+            "douze",
+            "treize",
+            "quatorze",
+            "quinze",
+            "seize",
+        )
+    )
+} | {"une": 1}
+_TENS = {
+    "vingt": 20,
+    "trente": 30,
+    "quarante": 40,
+    "cinquante": 50,
+    "soixante": 60,
+    "septante": 70,
+    "huitante": 80,
+    "octante": 80,
+    "nonante": 90,
+}
+# Words that can make a figure, joined by spaces or hyphens.
+_WORD_RUN = re.compile(r"[^\W\d_]+(?:[ -][^\W\d_]+)*")
+_PLURAL_NEXT = re.compile(r" [^\W\d_]+[sx]\b")
+# What may join two numbers sharing one unit, as in "de 2 à 3 mois".
+_RANGE = re.compile(r" (?:à|a|ou|au) | ?[-\u2013] ?", re.IGNORECASE)
+_BEFORE_AND_RANGE = re.compile(r"\b(?:entre|de|les) $", re.IGNORECASE)
+
 _MONTH_NAMES = (
     ("janvier",),
     ("février", "fevrier"),
@@ -146,11 +211,7 @@ def _read(text: str) -> list[_Mention]:
         for mention in found:
             hidden = "\0" * (mention.end - mention.start)
             text = text[: mention.start] + hidden + text[mention.end :]
-    position = 0
-    while match := _NUMBER.search(text, position):
-        mention = _read_quantity(text, match)
-        mentions.append(mention)
-        position = mention.end
+    mentions.extend(_read_quantities(text))
     mentions.extend(_other_numerals(text))
     return sorted(mentions, key=lambda mention: mention.start)
 
@@ -224,42 +285,244 @@ def _read_times(text: str) -> list[_Mention]:
     return mentions
 
 
-def _read_quantity(text: str, match: re.Match) -> _Mention:
-    """Read a number together with its sign, multiplier and unit."""
+@dataclass
+class _Quantity:
+    """A number being read: its unit may still come from the number after it."""
+
+    start: int
+    end: int
+    count: Decimal
+    multiplier: Decimal = Decimal(1)
+    kind: str = "number"
+    unit: str = ""
+    word: str = ""
+    code: str = ""
+
+    def figure(self) -> Figure:
+        if self.code:
+            return Figure("code", self.code)
+        if self.kind == "date":
+            return Figure("date", (None, None, int(self.count)))
+        return Figure(self.kind, self.count * self.multiplier, self.unit)
+
+
+def _read_quantities(text: str) -> list[_Mention]:
+    numbers = [(match.start(), match) for match in _NUMBER.finditer(text)]
+    numbers += [(start, (start, end, value)) for start, end, value in _number_words(text)]
+    quantities: list[_Quantity] = []
+    for start, number in sorted(numbers, key=lambda item: item[0]):
+        if quantities and start < quantities[-1].end:
+            continue
+        if isinstance(number, re.Match):
+            quantities.append(_read_digits(text, number))
+        else:
+            start, end, value = number
+            quantity = _Quantity(start, end, Decimal(value), word=text[start:end].lower())
+            quantities.append(_read_suffix(text, quantity))
+    _share_units(text, quantities)
+    return [
+        _Mention(quantity.start, quantity.end, quantity.figure())
+        for quantity in _join_compounds(text, quantities)
+        if not _is_only_a_word(text, quantity)
+    ]
+
+
+def _is_only_a_word(text: str, quantity: _Quantity) -> bool:
+    """Tell whether a number word is used as something else: "un" article, "neuf" meaning new."""
+    if quantity.kind != "number" or quantity.multiplier != 1:
+        return False
+    if quantity.word in ("un", "une"):
+        return True
+    return quantity.word == "neuf" and not _PLURAL_NEXT.match(text, quantity.end)
+
+
+def _number_words(text: str) -> list[tuple[int, int, int]]:
+    """Find the numbers written in words, with their place and value."""
+    found: list[tuple[int, int, int]] = []
+    for run in _WORD_RUN.finditer(text):
+        words = list(re.finditer(r"[^\W\d_]+", run[0]))
+        names = [word[0].lower() for word in words]
+        index = 0
+        while index < len(names):
+            value, after = _thousands(names, index)
+            if after == index:
+                index += 1
+                continue
+            start, end = words[index].start(), words[after - 1].end()
+            found.append((run.start() + start, run.start() + end, value))
+            index = after
+    return found
+
+
+def _word(names: list[str], index: int) -> str:
+    return names[index] if index < len(names) else ""
+
+
+# Each reader returns the value and the index of the first word left unread.
+def _thousands(names: list[str], index: int) -> tuple[int, int]:
+    value, after = _hundreds(names, index)
+    if _word(names, after) != "mille":
+        return value, after
+    rest, end = _hundreds(names, after + 1)
+    return (value if after > index else 1) * 1000 + rest, end
+
+
+def _hundreds(names: list[str], index: int) -> tuple[int, int]:
+    first, second = _word(names, index), _word(names, index + 1)
+    if 2 <= _UNITS.get(first, 0) <= 9 and second in ("cent", "cents"):
+        value, after = _UNITS[first] * 100, index + 2
+    elif first in ("cent", "cents"):
+        value, after = 100, index + 1
+    else:
+        return _tens(names, index)
+    rest, end = _tens(names, after)
+    return value + rest, end
+
+
+def _tens(names: list[str], index: int) -> tuple[int, int]:
+    first, second = _word(names, index), _word(names, index + 1)
+    if first == "quatre" and second in ("vingt", "vingts"):
+        rest, end = _below_twenty(names, index + 2)
+        return 80 + rest, end
+    if first not in _TENS:
+        return _below_twenty(names, index)
+    tens = _TENS[first]
+    third = _word(names, index + 2)
+    if second == "et" and third in ("un", "une"):
+        return tens + 1, index + 3
+    if first == "soixante":
+        if second == "et" and third == "onze":
+            return 71, index + 3
+        rest, end = _below_twenty(names, index + 1)
+        return tens + rest, end
+    if 2 <= _UNITS.get(second, 0) <= 9:
+        return tens + _UNITS[second], index + 2
+    return tens, index + 1
+
+
+def _below_twenty(names: list[str], index: int) -> tuple[int, int]:
+    first, second = _word(names, index), _word(names, index + 1)
+    if first == "dix" and 7 <= _UNITS.get(second, 0) <= 9:
+        return 10 + _UNITS[second], index + 2
+    if first in _UNITS:
+        return _UNITS[first], index + 1
+    return 0, index
+
+
+def _read_digits(text: str, match: re.Match) -> _Quantity:
+    """Read a number written with digits, with its sign, multiplier and unit."""
     start, end = match.span()
     value = _value_of(match[0])
     if value is None:
-        return _Mention(start, end, Figure("code", match[0]))
+        return _Quantity(start, end, Decimal(0), code=match[0])
     if start and _SIGN.match(text, start - 1):
         start, value = start - 1, -value
-
-    multiplier = 1
-    for pattern, factor in _MULTIPLIERS:
-        if found := pattern.match(text, end):
-            multiplier, end = factor, found.end()
-            break
-    value *= multiplier
-
-    if found := _CURRENCY.match(text, end):
-        currency, value = _currency_of(found, value)
-        return _Mention(start, found.end(), Figure("money", value, currency))
-    if found := _CURRENCY_BEFORE.search(text, max(0, start - 3), start):
-        return _Mention(found.start(), end, Figure("money", value, _CURRENCIES[found[1]]))
-    if found := _PERCENT.match(text, end):
-        return _Mention(start, found.end(), Figure("percent", value))
-    if found := _PER_MILLE.match(text, end):
-        return _Mention(start, found.end(), Figure("permille", value))
-
+    quantity = _read_suffix(text, _Quantity(start, end, value))
+    if quantity.kind != "number" or quantity.multiplier != 1:
+        return quantity
     if _is_glued(text, match):
-        return _code(text, match)
-    if not re.fullmatch(r"(?:19|20)[0-9]{2}", match[0]) or start != match.start():
-        return _Mention(start, end, Figure("number", value))
-    if _is_year(text, match):
-        return _Mention(start, end, Figure("date", (None, None, int(value))))
-    return _Mention(start, end, Figure("number", value, _YEAR_LIKE))
+        code = _code(text, match)
+        return _Quantity(code.start, code.end, Decimal(0), code=code.figure.value)
+    if start == match.start() and re.fullmatch(r"(?:19|20)[0-9]{2}", match[0]):
+        if _is_year(text, match):
+            quantity.kind, quantity.count = "date", value
+        else:
+            quantity.unit = _YEAR_LIKE
+    return quantity
+
+
+def _read_suffix(text: str, quantity: _Quantity) -> _Quantity:
+    """Read what follows a number: multiplier, unit and "et demi"."""
+    for pattern, factor in _MULTIPLIERS:
+        if found := pattern.match(text, quantity.end):
+            quantity.multiplier, quantity.end = Decimal(factor), found.end()
+            break
+    _read_half(text, quantity)
+    _read_unit(text, quantity)
+    _read_half(text, quantity)
+    return quantity
+
+
+def _read_half(text: str, quantity: _Quantity) -> None:
+    if found := _AND_A_HALF.match(text, quantity.end):
+        quantity.count += Decimal("0.5")
+        quantity.end = found.end()
+
+
+def _read_unit(text: str, quantity: _Quantity) -> None:
+    end = quantity.end
+    if found := _CURRENCY.match(text, end):
+        currency, quantity.multiplier = _currency_of(found, quantity.multiplier)
+        quantity.kind, quantity.unit, quantity.end = "money", currency, found.end()
+    elif found := _CURRENCY_BEFORE.search(text, max(0, quantity.start - 3), quantity.start):
+        quantity.kind, quantity.unit, quantity.start = "money", _CURRENCIES[found[1]], found.start()
+    elif found := _PERCENT.match(text, end):
+        quantity.kind, quantity.end = "percent", found.end()
+    elif found := _PER_MILLE.match(text, end):
+        quantity.kind, quantity.end = "permille", found.end()
+    elif found := _DURATION.match(text, end):
+        name = found["unit"].lower()
+        name = _DURATION_NAMES.get(name, name.removesuffix("s"))
+        if quality := found["quality"]:
+            name += " " + quality.lower().removesuffix("s")
+        quantity.kind, quantity.unit, quantity.end = "duration", name, found.end()
+    elif found := _MEASURE.match(text, end):
+        name = found["unit"]
+        if len(name) > 3:
+            name = name.lower().replace("s ", " ").removesuffix("s")
+        name = _MEASURE_NAMES.get(name, name)
+        quantity.kind, quantity.unit, quantity.end = "measure", name, found.end()
+
+
+def _share_units(text: str, quantities: list[_Quantity]) -> None:
+    """Give a bare number the unit it shares with the next one: "de 2 à 3 mois"."""
+    shared: set[int] = set()
+    for index in range(len(quantities) - 2, -1, -1):
+        first, second = quantities[index], quantities[index + 1]
+        if first.code or second.code or first.kind != "number":
+            continue
+        if second.kind == "date" or (second.kind == "number" and second.multiplier == 1):
+            continue
+        if first.unit == _YEAR_LIKE and second.kind != "money":
+            continue
+        gap = text[first.end : second.start]
+        if not (
+            _RANGE.fullmatch(gap)
+            or (gap == " et " and _BEFORE_AND_RANGE.search(text, 0, first.start))
+            or (gap == ", " and index + 1 in shared)
+        ):
+            continue
+        if first.multiplier == 1 and second.multiplier != 1:
+            # "de 5 à 10 k€" shares the thousands, "de 800 000 à 1 million d'euros" does not.
+            if first.count < second.count:
+                first.multiplier = second.multiplier
+            elif first.count < 1000:
+                continue
+        first.kind, first.unit = second.kind, second.unit
+        shared.add(index)
+
+
+def _join_compounds(text: str, quantities: list[_Quantity]) -> list[_Quantity]:
+    """Add up numbers such as "2 millions 500 000 euros"."""
+    joined: list[_Quantity] = []
+    for quantity in quantities:
+        last = joined[-1] if joined else None
+        if (
+            last
+            and last.kind == "number"
+            and not (last.code or quantity.code)
+            and text[last.end : quantity.start] == " "
+            and last.multiplier > quantity.count * quantity.multiplier
+        ):
+            quantity.count += last.count * last.multiplier / quantity.multiplier
+            quantity.start = last.start
+            joined.pop()
+        joined.append(quantity)
+    return joined
 
 
 def _currency_of(found: re.Match, value: Decimal) -> tuple[str, Decimal]:
+    """Return the currency and the factor to apply to the number."""
     if found["sign"]:
         return _CURRENCIES[found["sign"]], value
     word = found["word"].lower()
