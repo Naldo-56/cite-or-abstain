@@ -268,3 +268,66 @@ def test_lists_keep_one_line_per_item():
     assert sections(body)[0].text == (
         "Sont concernés :\n- les SARL\n  - en métropole\n  - outre-mer\n- les SA.\n  Même cotées."
     )
+
+
+def row(kind, *cells):
+    return f"<Rangée type='{kind}'>" + "".join(cells) + "</Rangée>"
+
+
+def cell(value, **spans):
+    attributes = "".join(f' {name}="{count}"' for name, count in spans.items())
+    return f"<Cellule{attributes}>{p(value) if value else ''}</Cellule>"
+
+
+def table(columns, *rows, title="Tarifs"):
+    return (
+        f"<Tableau><TitreRiche>{p(title)}</TitreRiche>"
+        + "<Colonne type='normal'/>" * columns
+        + "".join(rows)
+        + "</Tableau>"
+    )
+
+
+def test_table_repeats_headers_and_merged_cells():
+    body = text(
+        table(
+            3,
+            row("header", cell("Ville"), cell("Course"), cell("Prix")),
+            row("normal", cell("Lyon", fusionVerticale=2), cell("Immédiate"), cell("2 €")),
+            row("normal", cell("Réservée"), cell("4 €")),
+            row("normal", cell("Nice"), cell("Toute course", fusionHorizontale=2)),
+            row("normal", cell("Hors bagages.", fusionHorizontale=3)),
+        )
+    )
+
+    assert sections(body)[0].text == (
+        "Tarifs\n"
+        "Ville: Lyon | Course: Immédiate | Prix: 2 €\n"
+        "Ville: Lyon | Course: Réservée | Prix: 4 €\n"
+        "Ville: Nice | Course: Toute course | Prix: Toute course\n"
+        "Hors bagages."
+    )
+
+
+def test_table_joins_stacked_headers_and_takes_new_ones():
+    body = text(
+        table(
+            3,
+            row(
+                "header",
+                cell("Surface", fusionVerticale=2),
+                cell("Autorisation", fusionHorizontale=2),
+            ),
+            row("header", cell("Cas général"), cell("Secteur protégé")),
+            row("normal", cell("5 m²"), cell("Aucune"), cell("Déclaration")),
+            row("header", cell("Puissance"), cell("Cas général"), cell("")),
+            row("normal", cell("3 KW"), cell("Aucune"), cell("Permis")),
+        )
+    )
+
+    assert sections(body)[0].text == (
+        "Tarifs\n"
+        "Surface: 5 m² | Autorisation - Cas général: Aucune | "
+        "Autorisation - Secteur protégé: Déclaration\n"
+        "Puissance: 3 KW | Cas général: Aucune | Permis"
+    )

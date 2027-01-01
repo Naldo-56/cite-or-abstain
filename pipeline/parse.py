@@ -206,6 +206,8 @@ class _Walker:
             self.emit(self.inline(element), path, conditions)
         elif tag == "Liste":
             self.emit("\n".join(self.list_lines(element)), path, conditions)
+        elif tag == "Tableau":
+            self.emit("\n".join(self.table_lines(element)), path, conditions)
         elif tag == "ServiceEnLigne":
             label = SERVICE_LABELS.get(element.get("type"), "Service en ligne")
             self.emit(f"{label} : {self.title(element)}", path, conditions)
@@ -266,6 +268,66 @@ class _Walker:
                     lines.append(indent + marker + text)
                     marker = "  "
         return lines
+
+    def table_lines(self, table: ElementTree.Element) -> list[str]:
+        """The title, then one "Header: value | Header: value" line per data row."""
+        columns = len(table.findall("Colonne"))
+        title = self.title(table)
+        lines = [title] if title else []
+        headers: dict[int, dict[str, None]] = {}
+        header_row_open = False  # a header row not yet followed by data
+        spanning: dict[int, tuple[int, str]] = {}  # column: (rows left, value) of a tall cell
+        for row in table.findall("Rangée"):
+            is_header = row.get("type") == "header"
+            if is_header and not header_row_open:
+                headers = {}
+            values = {column: value for column, (_, value) in spanning.items()}
+            spanning = {c: (left - 1, v) for c, (left, v) in spanning.items() if left > 1}
+            column = 0
+            widest = 0
+            for cell in row.findall("Cellule"):
+                while column in values:
+                    column += 1
+                value = self.cell(cell)
+                width = int(cell.get("fusionHorizontale", "1"))
+                height = int(cell.get("fusionVerticale", "1"))
+                widest = max(widest, width)
+                for covered in range(column, column + width):
+                    values[covered] = value
+                    if height > 1:
+                        spanning[covered] = (height - 1, value)
+                column += width
+            if is_header:
+                for covered, value in values.items():
+                    if value:
+                        headers.setdefault(covered, {})[value] = None
+                header_row_open = True
+                continue
+            header_row_open = False
+            if columns > 1 and widest == columns:
+                # A cell across the whole table is a remark, not a value of one column.
+                lines.append(" ".join(dict.fromkeys(filter(None, values.values()))))
+                continue
+            parts = []
+            for covered in sorted(values):
+                header = " - ".join(headers.get(covered, {}))
+                if values[covered]:
+                    parts.append(f"{header}: {values[covered]}" if header else values[covered])
+            lines.append(" | ".join(parts))
+        if header_row_open:
+            lines.append(" | ".join(" - ".join(headers[c]) for c in sorted(headers)))
+        return [line for line in lines if line]
+
+    def cell(self, cell: ElementTree.Element) -> str:
+        parts = []
+        for child in cell:
+            if child.tag == "Liste":
+                parts.append("; ".join(line.strip() for line in self.list_lines(child)))
+            else:
+                if child.tag != "Paragraphe":
+                    self.warnings.append(f"unknown tag: {child.tag}")
+                parts.append(self.inline(child))
+        return " ".join(filter(None, parts))
 
     def title(self, element: ElementTree.Element) -> str:
         title = element.find("Titre")
