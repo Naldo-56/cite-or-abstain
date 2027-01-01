@@ -1,4 +1,4 @@
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import date
 
 import psycopg
@@ -6,7 +6,7 @@ import pytest
 
 from pipeline.embed import FakeEmbedder
 from pipeline.passages import Passage
-from pipeline.store import IndexInfo, create_schema, read_info, replace_all
+from pipeline.store import IndexInfo, create_schema, read_info, replace_all, search_by_meaning
 
 
 def passage(id="F1:0001", text="Le texte.", **changes) -> Passage:
@@ -122,3 +122,39 @@ def test_a_build_can_change_the_dimension(store):
 
     assert stored_ids(store) == ["F2:0001"]
     assert read_info(store) == bigger
+
+
+def test_search_by_meaning_returns_the_nearest_passages_first(store):
+    tva = passage("F1:0001", "La franchise en base de TVA", path=("Impôts",))
+    bail = passage("F1:0002", "Le bail commercial dure neuf ans", conditions=("Local",))
+    build(store, [bail, tva])
+
+    hits = search_by_meaning(store, FakeEmbedder(16).embed_query(tva.context), limit=2)
+
+    assert [hit.passage for hit in hits] == [tva, bail]
+    assert hits[0].score == pytest.approx(1.0)
+    assert hits[0].score > hits[1].score
+
+
+def test_search_by_meaning_breaks_ties_on_the_id(store):
+    build(store, [passage(f"F1:000{n}") for n in (3, 1, 2)])
+
+    hits = search_by_meaning(store, FakeEmbedder(16).embed_query("Le texte"), limit=2)
+
+    assert [hit.passage.id for hit in hits] == ["F1:0001", "F1:0002"]
+
+
+@dataclass(frozen=True)
+class NoticedPassage(Passage):
+    notice: str | None = None
+
+
+@pytest.mark.parametrize("notice", ["Les règles ont changé.", None])
+def test_the_notice_of_a_passage_is_stored_and_returned(store, monkeypatch, notice):
+    # The subclass stands for a Passage with a notice field
+    monkeypatch.setattr("pipeline.store.Passage", NoticedPassage)
+    build(store, [NoticedPassage(**vars(passage()) | {"notice": notice})])
+
+    (hit,) = search_by_meaning(store, FakeEmbedder(16).embed_query("Le texte"), limit=1)
+
+    assert hit.passage.notice == notice

@@ -3,7 +3,7 @@
 Each function runs in its own transaction, or joins the one the caller has open.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 import psycopg
 from psycopg import sql
@@ -22,6 +22,12 @@ _COLUMNS = (
     "text",
     "notice",
 )
+
+
+@dataclass(frozen=True)
+class Hit:
+    passage: Passage
+    score: float  # higher is better; only comparable within one search
 
 
 @dataclass(frozen=True)
@@ -132,6 +138,35 @@ def read_info(conn: psycopg.Connection) -> IndexInfo | None:
             "SELECT snapshot_sha256, model_name, model_revision, dimension FROM index_info"
         ).fetchone()
     return IndexInfo(*row) if row else None
+
+
+def search_by_meaning(conn: psycopg.Connection, vector: list[float], limit: int) -> list[Hit]:
+    """The passages with the highest cosine similarity to `vector`.
+
+    Every row is compared: an approximate index would not give reproducible results.
+    """
+    query = sql.SQL(
+        """
+        SELECT {columns}, 1 - (embedding <=> %(vector)s::vector) AS score
+        FROM passages
+        ORDER BY embedding <=> %(vector)s::vector, id
+        LIMIT %(limit)s
+        """
+    ).format(columns=sql.SQL(", ").join(map(sql.Identifier, _COLUMNS)))
+    return _hits(conn, query, {"vector": _vector(vector), "limit": limit})
+
+
+def _hits(conn: psycopg.Connection, query: sql.Composed, parameters: dict) -> list[Hit]:
+    with conn.transaction():
+        rows = conn.execute(query, parameters).fetchall()
+    known = {field.name for field in fields(Passage)}
+    hits = []
+    for *values, score in rows:
+        record = dict(zip(_COLUMNS, values))
+        record["path"] = tuple(record["path"])
+        record["conditions"] = tuple(record["conditions"])
+        hits.append(Hit(Passage(**{k: v for k, v in record.items() if k in known}), float(score)))
+    return hits
 
 
 def _set_dimension(conn: psycopg.Connection, dimension: int) -> None:
