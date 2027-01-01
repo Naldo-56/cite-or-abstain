@@ -30,3 +30,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+  # The image of the local assistant
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
