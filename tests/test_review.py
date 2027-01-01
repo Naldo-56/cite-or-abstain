@@ -15,8 +15,9 @@ from assistant.quote_check import QuoteReason
 from assistant.systems import Kind, Reason
 from pipeline.passages import Passage
 from tools.review.__main__ import main
-from tools.review.build import SCRIPTS
+from tools.review.build import SCRIPTS, ReviewError
 from tools.review.build import TEMPLATES as PAGE
+from tools.review.marks import QuoteMark, Support, Verdict, resolve
 from tools.runs import Commit, Result, RunInfo, append_result, open_results, write_info
 
 SYSTEMS = ("model-alone", "basic-rag", "cite-or-abstain")
@@ -588,3 +589,130 @@ def test_the_page_runs_from_the_first_mark_to_the_download(tmp_path):
     assert sorted(marks["answers"]) == sorted(key["answers"])
     assert sorted(marks["quotes"]) == sorted(key["quotes"])
     assert {entry["mark"] for entry in marks["quotes"].values()} == {"no"}
+
+
+def all_marks(key, **changes):
+    return {
+        "format_version": 1,
+        "review_id": key["review_id"],
+        "step": 2,
+        "answers": {i: {"mark": "correct", "note": "vu"} for i in key["answers"]},
+        "quotes": {i: {"mark": "supports", "note": ""} for i in key["quotes"]},
+        "saved_at": "2027-01-01T12:00:00Z",
+    } | changes
+
+
+def check(tmp_path, capsys, marks):
+    path = tmp_path / "marks.json"
+    path.write_text(marks if isinstance(marks, str) else json.dumps(marks), encoding="utf-8")
+    capsys.readouterr()
+    status = main(["check", str(path), str(tmp_path / "out" / "key.json")])
+    captured = capsys.readouterr()
+    for system in SYSTEMS:
+        assert system not in captured.out + captured.err
+    return status, captured.out, captured.err
+
+
+def test_check_complete_and_half_done_marks(tmp_path, capsys):
+    _, _, key = made(tmp_path)
+
+    status, out, _ = check(tmp_path, capsys, all_marks(key))
+    assert status == 0
+    assert "answers: 3 of 3 marked\nquotes: 2 of 2 marked\ncomplete\n" == out
+
+    half = all_marks(key, step=1, quotes={})
+    first = next(iter(half["answers"]))
+    half["answers"][first] = {"mark": None, "note": "à revoir"}
+    status, out, _ = check(tmp_path, capsys, half)
+    assert status == 1
+    assert "answers: 2 of 3 marked" in out and "quotes: 0 of 2 marked" in out
+    assert f"answers to mark: {key['answers'][first]['question']} (1)" in out
+    assert "quotes to mark: D01 (2)" in out
+    assert "not locked" in out and "not complete" in out
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"review_id": "autre"},
+        {"format_version": True},
+        {"step": 3},
+        {"step": 1},
+        {"step": 2, "answers": {}},
+        {"answers": {"inconnu": {"mark": "correct", "note": ""}}},
+        {"quotes": {"inconnu": {"mark": "no", "note": ""}}},
+        {"quotes": []},
+        {"saved_at": None},
+        {"extra": 1},
+    ],
+)
+def test_check_refuses_marks_that_do_not_fit(tmp_path, capsys, changes):
+    _, _, key = made(tmp_path)
+
+    status, out, err = check(tmp_path, capsys, all_marks(key, **changes))
+
+    assert (status, out) == (1, "")
+    assert err.startswith("error: ") and err.count("\n") == 1
+
+
+@pytest.mark.parametrize(
+    ("kind", "entry"),
+    [
+        ("answers", {"mark": "error", "note": ""}),
+        ("answers", {"mark": "supports", "note": ""}),
+        ("answers", {"mark": ["correct"], "note": ""}),
+        ("answers", {"mark": "correct"}),
+        ("quotes", {"mark": "correct", "note": ""}),
+        ("quotes", {"mark": "no", "note": None}),
+    ],
+)
+def test_check_refuses_bad_values(tmp_path, capsys, kind, entry):
+    _, _, key = made(tmp_path)
+    marks = all_marks(key)
+    marks[kind][next(iter(marks[kind]))] = entry
+
+    status, _, err = check(tmp_path, capsys, marks)
+
+    assert status == 1 and "not allowed" in err
+
+
+def test_check_refuses_unreadable_files_and_a_damaged_key(tmp_path, capsys):
+    _, _, key = made(tmp_path)
+
+    assert check(tmp_path, capsys, "{")[0] == 1
+    assert check(tmp_path, capsys, '{"a": 1, "a": 2}')[0] == 1
+    assert check(tmp_path, capsys, [])[0] == 1
+    path = tmp_path / "out" / "key.json"
+    for damaged in ({}, key | {"no_answer": []}, key | {"answers": []}, key | {"quotes": {"q": 1}}):
+        path.write_text(json.dumps(damaged), encoding="utf-8")
+        status, _, err = check(tmp_path, capsys, all_marks(key))
+        assert status == 1 and "key" in err
+
+
+def test_resolve_gives_each_system_its_marks(tmp_path):
+    _, data, key = made(tmp_path)
+    marks = all_marks(key)
+    items = quote_items(data)
+    marks["quotes"][items["Un mois.\nEnviron."]["id"]] = {"mark": "no", "note": "rien"}
+    for identifier, card in key["answers"].items():
+        if card["systems"] == ["basic-rag"]:
+            marks["answers"][identifier] = {"mark": "abstained", "note": ""}
+
+    resolved = {(r.system, r.question): r for r in resolve(marks, key)}
+
+    assert len(resolved) == 6
+    shared = resolved["model-alone", "D01"]
+    assert (shared.verdict, shared.note, shared.quotes) == (Verdict.CORRECT, "vu", ())
+    assert resolved["cite-or-abstain", "D01"].quotes == (QuoteMark(0, Support.SUPPORTS, ""),)
+    assert resolved["basic-rag", "D01"].verdict is Verdict.ABSTAINED
+    assert resolved["basic-rag", "D01"].quotes == (QuoteMark(0, Support.NO, "rien"),)
+    assert resolved["basic-rag", "D02"].verdict is Verdict.ERROR
+    assert resolved["cite-or-abstain", "D02"].verdict is Verdict.ABSTAINED
+
+
+def test_resolve_refuses_incomplete_marks(tmp_path):
+    _, _, key = made(tmp_path)
+
+    for marks in (all_marks(key, quotes={}), all_marks(key, step=1, quotes={})):
+        with pytest.raises(ReviewError, match="not complete"):
+            resolve(marks, key)
