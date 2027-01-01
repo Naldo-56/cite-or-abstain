@@ -1,4 +1,3 @@
-# At publication, move this file to .github/dependabot.yml: Dependabot starts as soon as it is there.
 version: 2
 updates:
   - package-ecosystem: uv
