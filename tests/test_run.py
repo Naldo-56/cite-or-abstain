@@ -6,13 +6,17 @@ from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+import psycopg
 import pytest
 
 from assistant.answer import SCHEMA_WITH_DOCUMENTS, SCHEMA_WITHOUT_DOCUMENTS, Statement
 from assistant.model import Completion, FakeModel, ModelError, ModelUnavailable
 from assistant.retrieval import SearchResult, SearchUnavailable
 from assistant.systems import BasicRag, CiteOrAbstain, Kind, ModelAlone
+from pipeline import embed
+from pipeline.embed import FakeEmbedder
 from pipeline.passages import Passage
+from pipeline.store import IndexInfo, create_schema, replace_all
 from tools import questions as question_files
 from tools import run as command
 from tools.questions import Question, file_hash
@@ -396,32 +400,158 @@ def test_no_setting_or_local_path_reaches_the_files(setup):
     assert str(setup.runs.parent) not in text
 
 
-@pytest.mark.parametrize("system", ["basic-rag", "cite-or-abstain"])
-def test_search_is_not_available_yet(setup, capsys, system):
-    options = ["--threshold", "0.5"] if system == "cite-or-abstain" else []
+SEARCHING = ["basic-rag", "cite-or-abstain"]
+# The same text, so that the quote of the reply holds whichever passage ranks first.
+OTHER_PASSAGE = replace(PASSAGE, id="F2:0001", sheet_id="F2")
 
-    assert setup.run(*options, system=system) == 1
 
-    assert "search is not available yet" in capsys.readouterr().err
+def threshold_of(system):
+    return ["--threshold", "0"] if system == "cite-or-abstain" else []
+
+
+def build_index(url, model="some/model", revision="abc123"):
+    passages = [PASSAGE, OTHER_PASSAGE]
+    info = IndexInfo("0" * 64, model, revision, 16, "1" * 64)
+    vectors = FakeEmbedder().embed_passages([p.context for p in passages])
+    with psycopg.connect(url) as conn:
+        create_schema(conn, 16)
+        replace_all(conn, passages, vectors, info)
+
+
+@pytest.fixture
+def embedders(monkeypatch):
+    """Stands in for the local embedding model, and records how it was loaded."""
+
+    class Loader:
+        def __init__(self):
+            self.loaded = []
+            self.questions = []
+            self.load_failure = None
+            self.failure = None
+            self.dimension = 16
+
+        def __call__(self, name, revision, device):
+            self.loaded.append((name, revision, device))
+            if self.load_failure:
+                raise self.load_failure
+            loader = self
+
+            class Loaded(FakeEmbedder):
+                def embed_query(self, text):
+                    loader.questions.append(text)
+                    if loader.failure:
+                        raise loader.failure
+                    return super().embed_query(text)
+
+            embedder = Loaded(self.dimension)
+            embedder.name, embedder.revision = name, revision
+            return embedder
+
+    loader = Loader()
+    monkeypatch.setattr(embed, "LocalEmbedder", loader)
+    return loader
+
+
+@pytest.fixture
+def index(setup, monkeypatch, database_url, embedders):
+    """The command on a real index, with a password and a name that must not be saved."""
+    url = f"{database_url} application_name=planted_application"
+    build_index(url)
+    monkeypatch.setenv("DATABASE_URL", url)
+    setup.replies = [reply()]
+    return setup
+
+
+@pytest.mark.parametrize("system", SEARCHING)
+def test_the_command_runs_a_system_that_searches(index, embedders, database_url, system):
+    assert index.run(*threshold_of(system), system=system) == 0
+
+    saved = only_run(index)
+    assert (saved.info.system, saved.info.complete) == (system, True)
+    assert "passages" in saved.info.system_prompt
+    assert saved.info.reply_schema == SCHEMA_WITH_DOCUMENTS
+    (result,) = saved.results
+    assert result.kind is Kind.ANSWER
+    assert {p.id for p in result.passages} == {PASSAGE.id, OTHER_PASSAGE.id}
+    assert embedders.loaded == [("some/model", "abc123", "cpu")]
+    assert saved.info.search == {
+        "candidates": 50,
+        "rrf_constant": 60,
+        "limit": 5,
+        "snapshot_sha256": "0" * 64,
+        "model_name": "some/model",
+        "model_revision": "abc123",
+        "dimension": 16,
+        "passages_sha256": "1" * 64,
+        "device": "cpu",
+    }
+    text = written(index.runs)
+    server = psycopg.conninfo.conninfo_to_dict(database_url)
+    for secret in ("planted_", "planted-", server["host"], server["password"], "postgresql:"):
+        assert secret not in text
+
+
+def test_both_systems_that_search_record_the_same_search(index):
+    for system in SEARCHING:
+        assert index.run(*threshold_of(system), system=system) == 0
+
+    first, second = (read_run(folder).info.search for folder in sorted(index.runs.iterdir()))
+    assert first == second
+
+
+def search_fails(setup, capsys, message, system):
+    assert setup.run(*threshold_of(system), system=system) == 1
+
+    out, err = capsys.readouterr()
+    assert err.startswith("error: ") and err.count("\n") == 1
+    assert message in err
+    for secret in ("planted", "password", "Traceback", "127.0.0.1"):
+        assert secret not in out + err
     assert not setup.runs.exists()
 
 
-@pytest.mark.parametrize("system", ["basic-rag", "cite-or-abstain"])
-def test_the_command_runs_a_system_that_searches(setup, monkeypatch, system):
-    built = FakeSearcher(found()), {"passages": 1}
-    monkeypatch.setattr(command, "build_searcher", lambda settings: built)
-    setup.replies = [reply()]
-    threshold = 0.5 if system == "cite-or-abstain" else None
-    options = ["--threshold", "0.5"] if threshold else []
+@pytest.mark.parametrize("system", SEARCHING)
+def test_an_unreachable_database_stops_the_command(setup, capsys, monkeypatch, system):
+    # hostaddr: the planted host name is never looked up.
+    url = "postgresql://planted_user:planted_password@planted.invalid:1/db?hostaddr=127.0.0.1"
+    monkeypatch.setenv("DATABASE_URL", url)
 
-    assert setup.run(*options, system=system) == 0
+    search_fails(setup, capsys, "cannot connect to the search database", system)
 
-    saved = only_run(setup)
-    assert (saved.info.system, saved.info.threshold) == (system, threshold)
-    assert saved.info.search == {"passages": 1}
-    assert "passages" in saved.info.system_prompt
-    assert saved.info.reply_schema == SCHEMA_WITH_DOCUMENTS
-    assert saved.results[0].kind is Kind.ANSWER
+
+@pytest.mark.parametrize("system", SEARCHING)
+def test_a_system_that_searches_needs_a_database_url(setup, capsys, monkeypatch, system):
+    monkeypatch.delenv("DATABASE_URL")
+
+    search_fails(setup, capsys, "Missing required settings: DATABASE_URL", system)
+
+
+@pytest.mark.parametrize("schema", [False, True])
+def test_a_missing_index_stops_the_command(setup, capsys, monkeypatch, database_url, schema):
+    if schema:
+        with psycopg.connect(database_url) as conn:
+            create_schema(conn, 16)
+    monkeypatch.setenv("DATABASE_URL", database_url)
+
+    search_fails(setup, capsys, "the search index has not been built", "basic-rag")
+
+
+@pytest.mark.parametrize("failure", [OSError(SECRET), ValueError(SECRET), RuntimeError(SECRET)])
+def test_a_model_that_cannot_be_loaded_stops_the_command(index, embedders, capsys, failure):
+    embedders.load_failure = failure
+
+    message = f"cannot load the embedding model some/model ({type(failure).__name__})"
+    search_fails(index, capsys, message, "basic-rag")
+
+
+def test_missing_local_dependencies_stop_the_command(setup, capsys, monkeypatch, database_url):
+    # The real loader: its first import fails before any model is looked for.
+    monkeypatch.setitem(sys.modules, "torch", None)
+    monkeypatch.setenv("DISABLE_SAFETENSORS_CONVERSION", "1")
+    build_index(database_url, model="BAAI/bge-m3")
+    monkeypatch.setenv("DATABASE_URL", database_url)
+
+    search_fails(setup, capsys, "uv sync --group local", "basic-rag")
 
 
 @pytest.mark.parametrize(

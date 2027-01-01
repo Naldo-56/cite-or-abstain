@@ -23,10 +23,22 @@ The systems are `model-alone`, `basic-rag` and `cite-or-abstain`.
 | `system_prompt` | the exact instructions given to the model |
 | `reply_schema` | the JSON schema sent to the model with them |
 | `threshold` | only for `cite-or-abstain`, otherwise `null` |
-| `search` | search settings and index information, `null` for `model-alone` |
+| `search` | search settings and index information (keys below), `null` for `model-alone` |
 | `commit` | `hash` of the code, and `uncommitted`: whether the tree had changes (new files in `runs/` aside) |
 | `warm_up` | whether the model was called once, unmeasured and with a longer timeout, before the first question |
 | `complete` | `false` if the run stopped before the last question |
+
+The keys of `search`:
+
+| key | meaning |
+| --- | --- |
+| `candidates` | passages taken from each of the two lists, by meaning and by keywords |
+| `rrf_constant` | constant of the reciprocal rank fusion that merges them |
+| `limit` | passages given to the model |
+| `snapshot_sha256` | SHA-256 of the fact sheets the index was built from |
+| `model_name`, `model_revision`, `dimension` | embedding model of the index and of the questions |
+| `passages_sha256` | SHA-256 of the passages of the index |
+| `device` | where the questions were embedded: `cpu` or `cuda` |
 
 ## results.jsonl
 

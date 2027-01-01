@@ -6,7 +6,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from math import isfinite
 from pathlib import Path
@@ -20,7 +20,7 @@ from assistant.prompt import (
     clean_question,
     without_documents,
 )
-from assistant.retrieval import Searcher
+from assistant.retrieval import Searcher, SearchUnavailable
 from assistant.settings import Settings, SettingsError, load_settings
 from assistant.systems import BasicRag, CiteOrAbstain, Kind, ModelAlone, Outcome
 from tools import questions as question_files
@@ -58,10 +58,6 @@ class WarmUpFailed(Exception):
 
 class Refused(Exception):
     """The run must not be started."""
-
-
-class SearchNotAvailable(Exception):
-    pass
 
 
 @dataclass(frozen=True)
@@ -223,7 +219,25 @@ def build_searcher(settings: Settings) -> tuple[Searcher, dict]:
 
     The only place to connect it. What it returns is published: no address, no path.
     """
-    raise SearchNotAvailable("search is not available yet")
+    # Imported here: the model alone runs without any search or embedding code.
+    from assistant.search import HybridSearcher, SearchParameters, read_index_info
+    from pipeline.embed import LocalEmbedder
+
+    parameters = SearchParameters()
+    info = read_index_info(settings.database_url)
+    device = "cpu"  # the answering model occupies the graphics card
+    try:
+        embedder = LocalEmbedder(info.model_name, info.model_revision, device)
+    except ImportError:
+        raise SearchUnavailable(
+            "the local dependencies are not installed: uv sync --group local"
+        ) from None
+    except Exception as error:  # noqa: BLE001 - its text may hold a path or an address
+        raise SearchUnavailable(
+            f"cannot load the embedding model {info.model_name} ({type(error).__name__})"
+        ) from None
+    searcher = HybridSearcher(settings.database_url, embedder, parameters)
+    return searcher, asdict(parameters) | asdict(info) | {"device": device}
 
 
 def git_commit(root: Path) -> Commit:
@@ -256,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("interrupted: a run that was started stays incomplete", file=sys.stderr)
         return 130
-    except (Refused, SearchNotAvailable, SettingsError, WarmUpFailed, OSError, ValueError) as error:
+    except (Refused, SearchUnavailable, SettingsError, WarmUpFailed, OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     print(f"saved: {path}")
