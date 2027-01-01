@@ -22,11 +22,11 @@ CONNECT_TIMEOUT_SECONDS = 5
 class SearchParameters:
     """All that shapes the ranking, so that a saved run can record it.
 
-    Starting values: they are not tuned yet.
+    The defaults were chosen on the development questions.
     """
 
-    candidates: int = 50  # taken from each of the two lists
-    rrf_constant: int = 60
+    candidates: int = 20  # taken from each of the two lists
+    rrf_constant: int = 0  # the first places of either list weigh the most
     limit: int = 5  # passages returned
 
     def __post_init__(self) -> None:
