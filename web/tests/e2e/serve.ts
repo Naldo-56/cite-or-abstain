@@ -11,18 +11,17 @@ const fixtures = resolve("tests/fixtures");
 rmSync(work, { recursive: true, force: true });
 mkdirSync(work);
 
-const human = JSON.parse(readFileSync(join(fixtures, "results.json"), "utf8")) as Results;
-human.review.kind = "human";
-for (const question of human.questions) {
+const perfect = JSON.parse(readFileSync(join(fixtures, "results.json"), "utf8")) as Results;
+for (const question of perfect.questions) {
   question.answers["cite-or-abstain"].verdict =
     question.expected === "abstain" ? "abstained" : "correct";
 }
-writeFileSync(join(work, "human.json"), JSON.stringify(human));
+writeFileSync(join(work, "perfect.json"), JSON.stringify(perfect));
 
 const data = {
   root: [join(fixtures, "results.json"), join(fixtures, "changes.json")],
   sub: [join(fixtures, "results.json"), join(work, "no-changes.json")],
-  human: [join(work, "human.json"), join(work, "no-changes.json")],
+  perfect: [join(work, "perfect.json"), join(work, "no-changes.json")],
 };
 
 const types: Record<string, string> = {
@@ -32,7 +31,7 @@ const types: Record<string, string> = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-for (const name of ["root", "sub", "human"] as const) {
+for (const name of ["root", "sub", "perfect"] as const) {
   const { base } = SITES[name];
   const [results, changes] = data[name];
   execFileSync("npm", ["run", "build"], {
@@ -48,7 +47,7 @@ for (const name of ["root", "sub", "human"] as const) {
   cpSync("out", join(work, name), { recursive: true });
 }
 
-for (const name of ["root", "sub", "human"] as const) {
+for (const name of ["root", "sub", "perfect"] as const) {
   const { port, base } = SITES[name];
   const directory = join(work, name);
   createServer((request, response) => {

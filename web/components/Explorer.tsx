@@ -7,18 +7,16 @@ import { date, type Lang } from "../lib/format.ts";
 import { TEXTS } from "../lib/i18n.ts";
 import { SYSTEMS, type Changes, type Results } from "../lib/types.ts";
 import { AnswerColumn, verdictClass, verdictLabel } from "./Answer.tsx";
-import { Review } from "./Review.tsx";
 import { SheetLink } from "./Sheet.tsx";
 
 type Props = {
   questions: Results["questions"];
   sheets: Results["sheets"];
-  review: Results["review"]["kind"];
   changes: Changes | null;
   lang: Lang;
 };
 
-export function Explorer({ questions, sheets, review, changes, lang }: Props) {
+export function Explorer({ questions, sheets, changes, lang }: Props) {
   const t = TEXTS[lang];
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState(questions[0]?.id);
@@ -51,7 +49,6 @@ export function Explorer({ questions, sheets, review, changes, lang }: Props) {
   return (
     <section aria-labelledby="explore">
       <h2 id="explore">{t.explore.title(questions.length)}</h2>
-      <Review kind={review} lang={lang} />
       <p>{t.explore.intro}</p>
       <noscript>
         <p>{t.explore.noscript}</p>

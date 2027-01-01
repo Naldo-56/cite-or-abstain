@@ -11,7 +11,7 @@ export default defineConfig({
   webServer: {
     command: "node tests/e2e/serve.ts",
     // The last one to start listening.
-    url: url("human"),
+    url: url("perfect"),
     timeout: 300_000,
     reuseExistingServer: false,
   },

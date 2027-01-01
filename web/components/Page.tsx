@@ -9,7 +9,6 @@ import { Footer } from "./Footer.tsx";
 import { HowItWorks } from "./HowItWorks.tsx";
 import { LanguageSwitch } from "./LanguageSwitch.tsx";
 import { Limits } from "./Limits.tsx";
-import { Review } from "./Review.tsx";
 
 export function Page({ lang }: { lang: Lang }) {
   const t = TEXTS[lang];
@@ -27,7 +26,6 @@ export function Page({ lang }: { lang: Lang }) {
         <h1>{t.title}</h1>
         <p className="lead">{t.lead(results.totals.questions)}</p>
         <p className="notice">{t.notice}</p>
-        <Review kind={results.review.kind} lang={lang} />
         <section aria-labelledby="result">
           <h2 id="result">{t.result}</h2>
           <p className="summary">{summary(results.scores, results.totals, lang)}</p>
@@ -36,7 +34,6 @@ export function Page({ lang }: { lang: Lang }) {
         <Explorer
           questions={results.questions}
           sheets={results.sheets}
-          review={results.review.kind}
           changes={loadChanges()}
           lang={lang}
         />

@@ -1,8 +1,7 @@
 {
  "format_version": 1,
  "review": {
-  "folder": "reviews/example",
-  "kind": "sample"
+  "folder": "reviews/example"
  },
  "source": {
   "credit": "Entreprendre.Service-Public.gouv.fr / DILA",

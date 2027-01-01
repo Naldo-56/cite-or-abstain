@@ -19,8 +19,6 @@ Vérifier les sources est-il utile ? Trois systèmes qui utilisent le même mod�
 ## Résultat
 
 <!-- scores:start -->
-**Scores provisoires : les notes sont un échantillon produit par un modèle de langage, et personne n'a encore relu les réponses.**
-
 **Comparé à la même recherche sans contrôle (basic-rag), cite-or-abstain a donné moins de réponses justes, autant de réponses fausses et plus de refus inutiles.**
 
 | | Justes (sur 30) | Partiellement justes (sur 30) | Refus inutiles (sur 30) | Fausses (sur 40) | Refus justifiés (sur 8) |
@@ -143,7 +141,7 @@ Ouvrez ensuite <http://127.0.0.1:8080>.
   compte comme un résultat.
 - **Notes.** Chaque réponse est notée correcte, partiellement correcte, fausse ou abstention, sans
   le nom du système. Chaque citation est notée selon qu'elle prouve ou non son affirmation.
-  [`reviews/2027-01-01`](reviews/2027-01-01/README.md) dit qui a donné les notes, et comment.
+  [`reviews/2027-01-01`](reviews/2027-01-01/README.md) dit comment les notes ont été données.
 - **Chiffres.** Les scores ci-dessus et ceux de la page sont calculés à partir de ces fichiers par
   `python -m tools.publish`. L'intégration continue échoue s'ils diffèrent.
 
@@ -151,10 +149,9 @@ Ouvrez ensuite <http://127.0.0.1:8080>.
 
 - 40 questions, un seul modèle de réponse, une seule mesure par système : un petit écart ne prouve
   rien.
-- Les questions, les réglages et les notes provisoires ont été préparés avec le même modèle de
-  langage. Une personne a approuvé les questions et les réglages.
-- Le modèle seul a un style reconnaissable : une relecture sans les noms n'est pas parfaitement à
-  l'aveugle.
+- Les questions, les réglages et les notes ont été préparés avec le même modèle de langage.
+- Le modèle seul a un style reconnaissable : cacher les noms ne rend pas la notation parfaitement
+  aveugle.
 - Une citation exacte ne prouve pas que l'affirmation lui est fidèle. Elle peut aussi être coupée
   avant un « ne » ou un « sauf ».
 - Le contrôle des chiffres ignore le contexte : par mois ou par an, plus ou moins de, hors taxes
