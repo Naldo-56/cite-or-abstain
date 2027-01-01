@@ -1,9 +1,10 @@
 import os
 from dataclasses import FrozenInstanceError
+from pathlib import Path
 
 import pytest
 
-from assistant.settings import Settings, SettingsError, load_settings
+from assistant.settings import VARIABLES, Settings, SettingsError, load_settings
 
 ENV = {
     "DATABASE_URL": "postgresql://localhost/assistant",
@@ -92,3 +93,12 @@ def test_does_not_modify_os_environ(tmp_path):
     load_settings(env_file=env_file)
 
     assert dict(os.environ) == before
+
+
+def test_env_example_lists_every_variable_without_values():
+    example = Path(__file__).parent.parent / ".env.example"
+    lines = example.read_text(encoding="utf-8").splitlines()
+    entries = [line.split("=", 1) for line in lines if line and not line.startswith("#")]
+
+    assert sorted(name for name, _ in entries) == sorted(VARIABLES)
+    assert all(value == "" for _, value in entries)
