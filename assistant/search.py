@@ -1,5 +1,7 @@
 """Search the index by meaning and by keywords, and merge the two rankings."""
 
+import argparse
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -8,7 +10,8 @@ from fractions import Fraction
 import psycopg
 
 from assistant.retrieval import SearchResult, SearchUnavailable
-from pipeline.embed import Embedder
+from assistant.settings import SettingsError, load_database_url
+from pipeline.embed import Embedder, LocalEmbedder
 from pipeline.passages import Passage
 from pipeline.store import Hit, IndexInfo, read_info, search_by_keywords, search_by_meaning
 
@@ -152,3 +155,57 @@ def _database(url: str) -> Iterator[psycopg.Connection]:
         psycopg.errors.InsufficientPrivilege,
     ) as error:
         raise SearchUnavailable(f"the search database failed ({type(error).__name__})") from None
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Show the passages found for a question.")
+    parser.add_argument("question")
+    parser.add_argument("--limit", type=_positive, default=SearchParameters.limit)
+    # The answering model occupies the graphics card
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    args = parser.parse_args(argv)
+    try:
+        database_url = load_database_url(env_file=".env")
+        # The question has to be embedded by the model that built the index
+        info = read_index_info(database_url)
+        try:
+            embedder = LocalEmbedder(info.model_name, info.model_revision, args.device)
+        except (ImportError, OSError, RuntimeError, ValueError) as error:
+            print(f"error: cannot load the model: {error}", file=sys.stderr)
+            return 1
+        parameters = SearchParameters(limit=args.limit)
+        ranking = HybridSearcher(database_url, embedder, parameters).rank(args.question)
+    except (SearchUnavailable, SettingsError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(_report(ranking))
+    return 0
+
+
+def _positive(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
+
+
+def _report(ranking: Ranking) -> str:
+    if not ranking.passages:
+        return "Nothing found."
+    lines = []
+    for rank, ranked in enumerate(ranking.passages, 1):
+        passage = ranked.passage
+        meaning, keyword = ranked.meaning_rank or "-", ranked.keyword_rank or "-"
+        lines += [
+            f"{rank}. {passage.id}  {passage.sheet_title}",
+            f"   Headings: {' > '.join(passage.path) or '-'}",
+            f"   Conditions: {' > '.join(passage.conditions) or '-'}",
+            f"   Rank by meaning: {meaning}, by keywords: {keyword}",
+        ]
+    similarity = "-" if ranking.similarity is None else f"{ranking.similarity:.4f}"
+    lines.append(f"Best similarity: {similarity}")
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

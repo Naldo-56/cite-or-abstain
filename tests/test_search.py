@@ -73,8 +73,8 @@ def test_parameters_that_make_no_sense_are_refused(values):
         SearchParameters(**values)
 
 
-def build(database_url, passages, dimension=16):
-    info = IndexInfo("abc", "fake", None, dimension, "123")
+def build(database_url, passages, dimension=16, model="fake", revision=None):
+    info = IndexInfo("abc", model, revision, dimension, "123")
     vectors = FakeEmbedder(dimension).embed_passages([each.context for each in passages])
     with psycopg.connect(database_url) as conn:
         create_schema(conn, dimension)
@@ -240,3 +240,81 @@ def test_a_rebuild_during_a_search_does_not_mix_two_indexes(database_url, monkey
     ranking = HybridSearcher(database_url, FakeEmbedder()).rank("franchise")
 
     assert order(ranking.passages) == [("F1:0001", 1, 1)]
+
+
+@pytest.fixture
+def command(monkeypatch, tmp_path, database_url):
+    """The command over a stub model, which records how it was loaded."""
+    loaded = []
+
+    def load(model_name, revision=None, device=None):
+        loaded.append((model_name, revision, device))
+        embedder = FakeEmbedder()
+        embedder.name, embedder.revision = model_name, revision
+        return embedder
+
+    monkeypatch.setattr(search, "LocalEmbedder", load)
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.chdir(tmp_path)  # no .env file of the developer
+    return loaded
+
+
+def test_the_command_shows_each_passage_and_its_ranks(database_url, command, capsys):
+    tva = replace(TVA, path=("Impôts", "TVA"), conditions=("Vous vendez",))
+    build(database_url, [tva, BAIL], model="some/model", revision="abc123")
+
+    assert search.main(["franchise"]) == 0
+
+    output = capsys.readouterr().out
+    assert command == [("some/model", "abc123", "cpu")]
+    for expected in (
+        "F1:0001  Guide",
+        "Headings: Impôts > TVA",
+        "Conditions: Vous vendez",
+        "by keywords: 1",
+        "by keywords: -",
+        "Best similarity: 0.",
+    ):
+        assert expected in output
+
+
+def test_the_command_takes_a_limit_and_a_device(database_url, command, capsys):
+    build(database_url, [TVA, BAIL])
+
+    assert search.main(["franchise", "--limit", "1", "--device", "cuda"]) == 0
+
+    assert command == [("fake", None, "cuda")]
+    output = capsys.readouterr().out
+    assert "F1:0001" in output
+    assert "F1:0002" not in output
+
+
+def test_the_command_says_when_nothing_is_found(database_url, command, capsys):
+    build(database_url, [])
+
+    assert search.main(["franchise"]) == 0
+    assert "Nothing found." in capsys.readouterr().out
+
+
+def test_the_command_reports_a_missing_index(command, capsys):
+    assert search.main(["franchise"]) == 1
+
+    assert "not been built" in capsys.readouterr().err
+    assert command == []
+
+
+def test_the_command_does_not_show_the_database_url(command, monkeypatch, capsys):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://someone:hidden-password@127.0.0.1:1/cite")
+
+    assert search.main(["franchise"]) == 1
+
+    output = capsys.readouterr()
+    assert "cannot connect" in output.err
+    for secret in ("hidden-password", "someone", "127.0.0.1"):
+        assert secret not in output.out + output.err
+
+
+@pytest.mark.parametrize("limit", ["0", "-1", "x"])
+def test_the_command_refuses_a_limit_below_one(limit):
+    with pytest.raises(SystemExit):
+        search.main(["franchise", "--limit", limit])
