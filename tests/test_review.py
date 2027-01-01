@@ -538,8 +538,18 @@ const press = (key) => listeners.keydown(
   { key, code: "", target: focused, preventDefault() {} });
 start();
 const seen = { first: app.text() };
+const cards = () => app.all().filter((n) => n.className === "card");
+focused = cards()[0];
+press("2");
+const [name] = Object.keys(saved);
+const copy = JSON.parse(saved[name]);
+const other = JSON.parse(data).questions[0].answers[1].id;
+copy.answers[other] = { mark: null, note: "from another tab" };
+saved[name] = JSON.stringify(copy);
+press("3");
+seen.tabs = JSON.parse(saved[name]).answers[other];
 while (button("Lock answers and continue").disabled) {
-  for (const card of app.all().filter((n) => n.className === "card")) {
+  for (const card of cards()) {
     focused = card;
     press("1");
   }
@@ -557,7 +567,19 @@ button("Download my marks").on.click();
 seen.marks = JSON.parse(downloads[0]);
 start();
 seen.reopened = app.text();
-console.log(JSON.stringify(seen));
+const choose = (marks, done) => {
+  const input = app.all().find((n) => n.type === "file");
+  input.files = [{ text: () => Promise.resolve(JSON.stringify(marks)) }];
+  input.on.change();
+  setImmediate(done);
+};
+choose({ ...seen.marks, review_id: "other" }, () => {
+  seen.foreign = app.text();
+  choose(seen.marks, () => {
+    seen.loaded = app.text();
+    console.log(JSON.stringify(seen));
+  });
+});
 """
 
 
@@ -589,6 +611,10 @@ def test_the_page_runs_from_the_first_mark_to_the_download(tmp_path):
     assert sorted(marks["answers"]) == sorted(key["answers"])
     assert sorted(marks["quotes"]) == sorted(key["quotes"])
     assert {entry["mark"] for entry in marks["quotes"].values()} == {"no"}
+    assert seen["tabs"] == {"mark": None, "note": "from another tab"}
+    assert "from another tab" in [entry["note"] for entry in marks["answers"].values()]
+    assert "belong to another review" in seen["foreign"]
+    assert "Marks loaded." in seen["loaded"]
 
 
 def all_marks(key, **changes):

@@ -117,6 +117,23 @@ function startPage() {
     }
   }
 
+  // Before any change: another tab may have saved since, whether or not it was announced.
+  function sync() {
+    if (!saving || keepStored) {
+      return;
+    }
+    try {
+      const text = localStorage.getItem(storageKey);
+      const read = text === null ? {} : readMarks(text, ids);
+      if (read.state) {
+        state = read.state;
+      }
+    } catch {
+      saving = false;
+      showWarning();
+    }
+  }
+
   const warning = el("p", { className: "warning", role: "alert" });
 
   function showWarning() {
@@ -126,6 +143,7 @@ function startPage() {
   }
 
   function download() {
+    sync();
     const blob = new Blob([JSON.stringify(current(), null, 1)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = el("a", { href: url, download: "marks.json" });
@@ -137,6 +155,7 @@ function startPage() {
   }
 
   function load(text) {
+    sync();
     const read = readMarks(text, ids);
     const error = read.error || replaceError(state, read.state);
     if (error) {
@@ -154,9 +173,12 @@ function startPage() {
   }
 
   function mark(kind, id, changes) {
+    sync();
     if (setEntry(state, ids, kind, id, changes)) {
       save();
       refresh();
+    } else {
+      render(); // locked in another tab: show where things stand
     }
   }
 
@@ -169,12 +191,16 @@ function startPage() {
   function lockAnswers() {
     const question = "Lock your answer marks and continue to the quotes?\n\n" +
       "You will not be able to change them afterwards.";
-    if (confirm(question) && lock(state, ids)) {
-      save();
-      position = firstToDo();
-      message = "";
-      render();
+    if (!confirm(question)) {
+      return;
     }
+    sync();
+    if (lock(state, ids)) {
+      save();
+    }
+    position = firstToDo();
+    message = "";
+    render();
   }
 
   function markForm(kind, id) {
