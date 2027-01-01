@@ -3,11 +3,16 @@
 import json
 import zipfile
 
+import pytest
+
+from tools import questions as tool
 from tools.questions import (
     check_depends_on_case,
+    check_frozen,
     check_passages,
     file_hash,
     load_questions,
+    main,
     overlap,
     validate,
 )
@@ -235,3 +240,87 @@ def test_questions_differing_by_their_subject_are_distinct(tmp_path):
     test = question_set("test")
     test["questions"] = [abstain("T01", "close", question="Quel capital pour une SARL ?")]
     assert overlap(load(tmp_path, development), load(tmp_path, test)) == []
+
+
+@pytest.fixture
+def hash_path(tmp_path, monkeypatch):
+    path = tmp_path / "questions" / "test.sha256"
+    monkeypatch.setattr(tool, "HASH_PATH", path)
+    return path
+
+
+def two_sets(tmp_path):
+    development = question_set()
+    for question in development["questions"][:10]:
+        question["depends_on_case"] = True
+    test = question_set("test")
+    for question in test["questions"]:
+        question["question"] = f"Sujet {question['id']}"
+        if question["type"] == "answer":
+            question["sheet"] = "F2"
+            question["passages"][0]["sheet"] = "F2"
+    return write(tmp_path / "dev.json", development), write(tmp_path / "test.json", test)
+
+
+def test_freeze_writes_a_sha256sum_line_once(tmp_path, hash_path, capsys):
+    _, test = two_sets(tmp_path)
+    assert main(["freeze", str(test)]) == 0
+    line = f"{file_hash(test)}  test.json\n"
+    assert hash_path.read_text(encoding="utf-8") == line
+    assert main(["freeze", str(test)]) == 0
+    test.write_bytes(test.read_bytes() + b"\n")
+    assert main(["freeze", str(test)]) == 1
+    assert hash_path.read_text(encoding="utf-8") == line
+    assert "is not replaced" in capsys.readouterr().err
+
+
+def test_freeze_refuses_what_is_not_a_valid_test_set(tmp_path, hash_path):
+    development, test = two_sets(tmp_path)
+    assert main(["freeze", str(development)]) == 1
+    data = question_set("test")
+    del data["questions"][0]
+    assert main(["freeze", str(write(test, data))]) == 1
+    assert not hash_path.exists()
+
+
+def test_frozen_states(tmp_path):
+    test, hash_file = tmp_path / "test.json", tmp_path / "test.sha256"
+    assert check_frozen(test, hash_file).ok
+    test.write_bytes(b"{}")
+    assert "not frozen" in check_frozen(test, hash_file).message
+    hash_file.write_text(f"{file_hash(test)}  test.json\n", encoding="utf-8")
+    assert check_frozen(test, hash_file).ok
+    test.write_bytes(b"{ }")
+    assert not check_frozen(test, hash_file).ok
+    test.unlink()
+    secret = check_frozen(test, hash_file)
+    assert secret.ok and "not published" in secret.message
+    hash_file.write_text("abc\n", encoding="utf-8")
+    assert not check_frozen(test, hash_file).ok
+
+
+def test_check_command(tmp_path, hash_path, capsys):
+    development, test = two_sets(tmp_path)
+    arguments = ["check", str(development), "--test", str(test)]
+    assert main(arguments) == 0
+    assert main(["freeze", str(test)]) == 0
+    assert main(arguments) == 0
+    test.unlink()
+    capsys.readouterr()
+    assert main(arguments) == 0
+    assert "file not published" in capsys.readouterr().out
+    hash_path.unlink()
+    assert main(arguments) == 1
+    assert "error:" in capsys.readouterr().err
+
+
+def test_check_command_reports_problems(tmp_path, hash_path, capsys):
+    development, test = two_sets(tmp_path)
+    assert main(["freeze", str(test)]) == 0
+    write(test, question_set("test"))
+    assert main(["check", str(development), "--test", str(test)]) == 1
+    output = capsys.readouterr().out
+    assert "differs from the frozen test set" in output
+    assert "sheet F1 is expected in both sets" in output
+    assert main(["check", str(development), "--zip", str(snapshot(tmp_path))]) == 1
+    assert "dev.json: file: snapshot_sha256" in capsys.readouterr().out

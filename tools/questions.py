@@ -1,15 +1,19 @@
 """Read and check the question sets the assistant is measured on."""
 
+import argparse
 import hashlib
 import json
 import re
+import sys
 import unicodedata
+import zipfile
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 from pipeline.parse import parse_archive
 
+HASH_PATH = Path(__file__).resolve().parents[1] / "questions" / "test.sha256"
 PREFIXES = {"development": "D", "test": "T"}
 COUNTS = {
     "development": {"answer": 15, "unrelated": 1, "close": 2, "false_assumption": 2},
@@ -43,6 +47,12 @@ KEYS = {
     "correct": ("sheet", "passages", "facts"),
     "abstain": ("note",),
 }
+
+
+@dataclass(frozen=True)
+class FrozenCheck:
+    ok: bool
+    message: str
 
 
 @dataclass(frozen=True)
@@ -212,6 +222,99 @@ def _expected_sheets(question_set: QuestionSet) -> dict[str, list[str]]:
     return found
 
 
+def check_frozen(path: str | Path, hash_path: str | Path) -> FrozenCheck:
+    """Compare the test file with the frozen hash. Either may not exist yet."""
+    path, hash_path = Path(path), Path(hash_path)
+    if not hash_path.exists():
+        return FrozenCheck(True, f"test set not frozen: there is no {hash_path.name}")
+    frozen = _read_hash(hash_path)
+    if frozen is None:
+        return FrozenCheck(False, f"{hash_path.name} is not one line in sha256sum format")
+    if not path.exists():
+        return FrozenCheck(
+            True, f"test set frozen ({frozen}), file not published: nothing to compare"
+        )
+    found = file_hash(path)
+    if found != frozen:
+        return FrozenCheck(False, f"{path.name} differs from the frozen test set: {found}")
+    return FrozenCheck(True, f"{path.name} matches the frozen hash")
+
+
+def _read_hash(path: Path) -> str | None:
+    match = re.fullmatch(rb"([0-9a-f]{64}) [ *][^\n]+\n?", path.read_bytes())
+    return match[1].decode("ascii") if match else None
+
+
+def check(development: Path, test: Path | None, zip_path: Path | None) -> tuple[list[str], str]:
+    """Every problem of the given files, and the state of the frozen test set."""
+    published = test if test else HASH_PATH.with_name("test.json")
+    frozen = check_frozen(published, HASH_PATH)
+    problems = [] if frozen.ok else [frozen.message]
+    paths = {"development": development}
+    # Until it is published, the test file is absent and only its hash can be named.
+    if test and (test.exists() or not HASH_PATH.exists()):
+        paths["test"] = test
+    sets = {name: load_questions(path) for name, path in paths.items()}
+    for name, loaded in sets.items():
+        found = validate(loaded)
+        if loaded.set != name:
+            found.append(f"file: set must be {name} here")
+        if zip_path:
+            found += check_passages(loaded, zip_path)
+        problems += [f"{paths[name].name}: {problem}" for problem in found]
+    if "test" in sets:
+        problems += check_depends_on_case(sets["development"], sets["test"])
+        problems += overlap(sets["development"], sets["test"])
+    return problems, frozen.message
+
+
+def freeze(test: Path) -> int:
+    """Write the hash of a valid test set, never over a different one."""
+    loaded = load_questions(test)
+    problems = validate(loaded)
+    if loaded.set != "test":
+        problems.append("file: only a test set can be frozen")
+    if problems:
+        print("\n".join(problems))
+        print("not frozen")
+        return 1
+    digest = file_hash(test)
+    if HASH_PATH.exists():
+        if _read_hash(HASH_PATH) != digest:
+            print(f"error: {HASH_PATH} holds another hash and is not replaced", file=sys.stderr)
+            return 1
+        print(f"already frozen: {digest}")
+        return 0
+    HASH_PATH.parent.mkdir(exist_ok=True)
+    HASH_PATH.write_text(f"{digest}  {test.name}\n", encoding="utf-8")
+    print(f"frozen: {digest}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m tools.questions", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    checking = commands.add_parser("check", help="check the question files")
+    checking.add_argument("development", type=Path, help="development set")
+    checking.add_argument("--test", type=Path, help="test set")
+    checking.add_argument("--zip", type=Path, help="sheets ZIP, to check the quotes")
+    freezing = commands.add_parser("freeze", help="record the hash of the test set")
+    freezing.add_argument("test", type=Path, help="test set")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "freeze":
+            return freeze(args.test)
+        problems, state = check(args.development, args.test, args.zip)
+    except (OSError, ValueError, zipfile.BadZipFile) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(state)
+    for problem in problems:
+        print(problem)
+    print(f"{len(problems)} problems" if problems else "no problems")
+    return 1 if problems else 0
+
+
 def _plain(text: str) -> str:
     """The text without case, accents or punctuation."""
     decomposed = unicodedata.normalize("NFKD", text.casefold())
@@ -313,3 +416,7 @@ def _passage(item: object, where: str, problems: list[str]) -> Passage:
         fields.texts("conditions", empty_allowed=True),
         fields.text("quote"),
     )
+
+
+if __name__ == "__main__":
+    sys.exit(main())
