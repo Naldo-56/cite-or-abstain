@@ -1,0 +1,324 @@
+{
+  "id": "F23208",
+  "title": "Tout savoir sur la facturation",
+  "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F23208",
+  "updated": "2027-01-01",
+  "notice": "Entrée en vigueur de la facturation électronique\nÀ compter du 1er septembre 2026, toutes les entreprises établies en France et assujetties à la TVA doivent être en mesure de recevoir des factures électroniques.\nLes grandes entreprises et les ETI sont également tenues d'émettre des factures électroniques à compter de cette date. Cette obligation s'appliquera aux PME et aux micro-entreprises à compter du 1er septembre 2027.\nSelon les opérations qu'elles réalisent, les entreprises peuvent également être soumises à une obligation de transmission de certaines données à l'administration fiscale (e-reporting).\nPour préparer la mise en place de la facturation électronique et connaître les obligations applicables selon la taille de l'entreprise et les opérations réalisées, consultez notre fiche dédiée à la facturation électronique.",
+  "sections": [
+    {
+      "path": [
+        "Avertissement",
+        "Entrée en vigueur de la facturation électronique"
+      ],
+      "conditions": [],
+      "text": "À compter du 1er septembre 2026, toutes les entreprises établies en France et assujetties à la TVA doivent être en mesure de recevoir des factures électroniques.\nLes grandes entreprises et les ETI sont également tenues d'émettre des factures électroniques à compter de cette date. Cette obligation s'appliquera aux PME et aux micro-entreprises à compter du 1er septembre 2027.\nSelon les opérations qu'elles réalisent, les entreprises peuvent également être soumises à une obligation de transmission de certaines données à l'administration fiscale (e-reporting).\nPour préparer la mise en place de la facturation électronique et connaître les obligations applicables selon la taille de l'entreprise et les opérations réalisées, consultez notre fiche dédiée à la facturation électronique."
+    },
+    {
+      "path": [
+        "Introduction"
+      ],
+      "conditions": [],
+      "text": "La facturation obéit à plusieurs règles : mentions obligatoires, délai et conservation des factures, etc. Certaines obligations varient selon que la facture soit à destination de professionnels, de particuliers ou d’entités publiques.\nLa facturation électronique vient progressivement compléter ces règles à partir du 1er septembre 2026."
+    },
+    {
+      "path": [
+        "Qu’est-ce qu’une facture ?"
+      ],
+      "conditions": [],
+      "text": "La facture fait partie des différents documents commerciaux d’une entreprise, parmi lesquels figurent notamment le devis et les conditions générales de vente (CGV).\nLa facture est un document établi par un vendeur ou un prestataire de services à son client à la suite de la vente d’un bien ou de la réalisation d’une prestation de services. Elle détaille notamment les biens ou services vendus, leur prix, les conditions de paiement et, le cas échéant, la TVA applicable.\nElle se distingue donc du devis, qui est un document prévisionnel proposant un prix avant la réalisation d’une vente ou d’une prestation de services. Le devis n’engage les parties qu’une fois accepté."
+    },
+    {
+      "path": [
+        "Qu’est-ce qu’une facture ?",
+        "À quoi sert une facture ?"
+      ],
+      "conditions": [],
+      "text": "La facture remplit plusieurs fonctions :\n- Commerciale : elle permet de détailler le montant à payer, l’acheteur, les modalités de paiement ou encore le taux de TVA applicable.\n- Juridique : la facture constitue un élément de preuve d’un contrat de vente ou de prestation réalisé entre deux parties. Elle permet à un vendeur de prouver son droit d’exiger le paiement d’une somme d’argent (quittance de loyer par exemple). La facture peut donc être utilisée en cas de litige (non-paiement ou contestation d’une somme d’argent) devant un tribunal.\n- Fiscale : elle permet de collecter et déduire la TVA et est exigée en cas de contrôle fiscal.\n- Comptable : elle sert de justificatif comptable de l’entreprise : elle est nécessaire pour l’établissement des comptes annuels d’une société.\nÀ noter : La facture peut aussi être appelée note (émise au profit d’un particulier), quittance (émise après le paiement) ou encore note d’honoraires (émise par un professionnel libéral)."
+    },
+    {
+      "path": [
+        "Qu’est-ce qu’une facture ?",
+        "Qui peut émettre une facture ?"
+      ],
+      "conditions": [],
+      "text": "En principe, la facture est émise par le vendeur de biens ou le prestataire de services.\nDans certaines situations, la facture peut être émise par une autre personne :\n- Lorsque le vendeur ou le prestataire est établi en dehors de l'Union européenne (UE), la facture doit être délivrée par son représentant fiscal. L'entreprise peut tout de même décider d'émettre sa facture elle-même à condition qu'elle y indique le nom, l'adresse et le numéro d'identification de son représentant fiscal.\n- Le vendeur ou le prestataire autorise son client (auto-facturation) ou un tiers (sous-traitance de la facturation) à facturer pour son compte par un mandat de facturation.\nÀ noter : Lorsque la facture est rédigée en langue étrangère, il peut être exigé une traduction certifiée."
+    },
+    {
+      "path": [
+        "Qu’est-ce qu’une facture ?",
+        "Quel est le format d’une facture ?"
+      ],
+      "conditions": [],
+      "text": "Le format de la facture dépend notamment de la qualité du client (entreprise ou particulier) et du lieu où il est établi.\nLa facture peut être établie sous format électronique ou, dans les situations qui ne relèvent pas de l'obligation de facturation électronique, sous format papier."
+    },
+    {
+      "path": [
+        "Qu’est-ce qu’une facture ?",
+        "Quel est le format d’une facture ?"
+      ],
+      "conditions": [
+        "Facture électronique"
+      ],
+      "text": "La facture électronique est obligatoire pour les opérations réalisées entre entreprises établies en France et assujetties à la TVA, y compris lorsqu'elles bénéficient de la franchise en base de TVA (par exemple un micro-entrepreneur).\nL'obligation d'émettre des factures électroniques s'applique progressivement :\n- à partir du 1er septembre 2026 pour les grandes entreprises et les entreprises de taille intermédiaire (ETI)\n- à partir du 1er septembre 2027 pour les PME et les micro-entreprises\nExemple :\n- une entreprise de plomberie facture une entreprise de construction française\n- un micro-entrepreneur facture une agence de communication française\nDans ces 2 situations, la facture relève de la facturation électronique. L'obligation d'émettre cette facture dépend toutefois de la date à laquelle elle devient applicable à l'entreprise concernée.\nToutes les entreprises doivent toutefois être en mesure de recevoir des factures électroniques à compter du 1er septembre 2026.\nLa facture électronique est émise, transmise, reçue et conservée par l'intermédiaire d'une plateforme agréée ou, le cas échéant, d'une solution compatible raccordée à une plateforme agréée.\nÀ noter : Pour plus d’informations, consultez notre fiche sur la facturation électronique."
+    },
+    {
+      "path": [
+        "Qu’est-ce qu’une facture ?",
+        "Quel est le format d’une facture ?"
+      ],
+      "conditions": [
+        "Facture papier"
+      ],
+      "text": "La facture papier reste possible lorsque l'opération n'est pas soumise à l'obligation de facturation électronique.\nC’est notamment le cas lorsque l’entreprise facture :\n- un particulier (qu’il soit en établi en France ou à l’étranger)\n- une entreprise établie à l’étranger\nExemple :\n- un coiffeur remet une facture à un client particulier\n- une entreprise française facture une entreprise allemande\nDans ces 2 situations, la facture n'a pas à être émise sous format électronique.\nL'entreprise peut toutefois être tenue de transmettre certaines informations à l'administration fiscale (e-reporting).\nPour plus d’informations sur les opérations concernées par la facturation électronique, se reporter à notre fiche dédiée.\nAttention : Lorsqu'une facture est établie sur support papier, elle est rédigée en double exemplaire. Le vendeur remet l'original à l'acheteur et conserve le second exemplaire."
+    },
+    {
+      "path": [
+        "Est-il obligatoire d’émettre une facture ?"
+      ],
+      "conditions": [],
+      "text": "L’obligation d’émettre une facture dépend de la nature du client de l’entreprise (professionnel, particulier ou entité publique) :"
+    },
+    {
+      "path": [
+        "Est-il obligatoire d’émettre une facture ?"
+      ],
+      "conditions": [
+        "Le client est professionnel"
+      ],
+      "text": "Lorsque la transaction effectuée se fait entre deux professionnels, une facture doit obligatoirement être émise pour chaque vente de bien ou prestation de services.\nLorsque l'opération est soumise à l'obligation de facturation électronique, la facture est émise sous format électronique, selon les modalités prévues par la réglementation. Dans les autres cas, elle peut être établie sous un autre format autorisé : format papier, format numérique (e-mail, PDF, etc.).\nCette facture doit habituellement être émise au moment de la livraison du bien ou de la réalisation de la prestation de services.\nÀ noter : Pour un accompagnement à la mise en place de la facturation électronique, il est possible de contacter le Service Public Conseillers-Entreprises afin d’être rappelé directement par les conseillers porteurs de solutions (CCI, CMA, CDED, Urssaf, Banque de France, Bpifrance) :\nExemple : Un fournisseur livre du matériel à une entreprise du secteur BTP. Le fournisseur doit donc émettre une facture au moment de la livraison, même si le paiement est prévu plus tard.\nToutefois, la facture peut être émise à une autre échéance dans les situations suivantes :\n- Pour une livraison de biens exonérée de TVA, la facture doit être émise au plus tard le 15 du mois suivant celui au cours duquel la livraison a eu lieu\n- Pour une prestation de services dont la TVA doit être versée par le client, alors la facture doit être émise au plus tard le 15 du mois suivant celui au cours duquel la prestation a été réalisée\nPour plus d’informations, consultez notre fiche sur les dates d’exigibilité de la TVA.\nÀ noter : Lorsque l'entreprise réalise plusieurs livraisons de biens ou prestations de services distinctes pour le compte d'un même client, la facture récapitulative peut être émise au plus tard à la fin du mois au cours duquel les livraisons ou prestations ont été réalisées. Cette possibilité ne concerne que les opérations pour lesquelles la TVA est exigible le mois au cours duquel l'opération a été réalisée."
+    },
+    {
+      "path": [
+        "Est-il obligatoire d’émettre une facture ?"
+      ],
+      "conditions": [
+        "Le client est particulier"
+      ],
+      "text": "Les règles diffèrent selon qu'il s'agit d'une vente de biens ou d'une prestation de services :"
+    },
+    {
+      "path": [
+        "Est-il obligatoire d’émettre une facture ?",
+        "1) Vente de biens"
+      ],
+      "conditions": [
+        "Le client est particulier"
+      ],
+      "text": "Lorsqu'une entreprise vend un bien à un particulier, l'émission d'une facture (ou d'une note) est obligatoire uniquement dans les cas suivants :\n- à la demande du client\n- pour les ventes à distance\n- pour les livraisons intracommunautaires exonérées de TVA\nEn dehors de ces cas, le vendeur remet généralement un ticket de caisse à l’acheteur.\nÀ noter : Depuis le 1er août 2023, l’impression systématique du ticket de caisse est interdite, sauf exceptions. Un ticket peut toutefois être remis à la demande du client."
+    },
+    {
+      "path": [
+        "Est-il obligatoire d’émettre une facture ?",
+        "2) Prestation de services"
+      ],
+      "conditions": [
+        "Le client est particulier"
+      ],
+      "text": "Lorsqu'une entreprise réalise une prestation de services pour un particulier, une note doit obligatoirement être remise lorsque le montant de la prestation est supérieur à 25 € (TVA comprise).\nEn dessous de ce montant, la remise d'une note est facultative, mais elle devient obligatoire si le client en fait la demande.\nÀ noter : L'obligation d'émettre une facture ne signifie pas nécessairement qu'elle doit être électronique.\nLes ventes et prestations de services réalisées au profit d'un particulier ne sont, en principe, pas soumises à l'obligation de facturation électronique."
+    },
+    {
+      "path": [
+        "Est-il obligatoire d’émettre une facture ?"
+      ],
+      "conditions": [
+        "Le client est une entité publique"
+      ],
+      "text": "Lorsque le client est une administration publique, une facture doit obligatoirement être émise pour chaque vente de bien ou prestation de services.\nElle doit habituellement être délivrée au moment de la livraison du bien ou de la réalisation de la prestation de services.\nEn revanche, la facture peut être émise à une autre échéance dans les situations suivantes :\n- Pour la livraison de biens exonérée de TVA, la facture doit être émise au plus tard le 15 du mois suivant celui au cours duquel la livraison a eu lieu\n- Pour une prestation de services dont la TVA doit être versée par le client, alors la facture doit être émise au plus tard le 15 du mois suivant celui au cours duquel la prestation a été réalisée\nÀ noter : Lorsque l'entreprise réalise plusieurs livraisons de biens ou prestations de services distinctes pour le compte d'un même client, la facture peut être émise jusqu’à la fin du mois au cours duquel les livraisons ou prestations ont été réalisées. Cela ne concerne que les livraisons ou prestations pour lesquelles la TVA est exigible le mois au cours duquel l'opération a été réalisée.\nLes entités publiques ont l’obligation d’émettre et de recevoir des factures électroniques via Chorus Pro :\nService en ligne : Portail Chorus Pro\nÀ noter : Cela signifie qu’une entreprise titulaire d’un marché public doit demander le paiement de ses prestations en transmettant la facture via la plateforme Chorus Pro. L’entité publique qui est alors acheteur public dispose d’un certain délai pour effectuer le règlement au profit de l’entreprise."
+    },
+    {
+      "path": [
+        "Quelles sont les étapes pour émettre une facture ?"
+      ],
+      "conditions": [],
+      "text": "Avant d’émettre une facture, il faut d'abord déterminer si l'opération relève de la facturation électronique. Les modalités d'émission de la facture en dépendent."
+    },
+    {
+      "path": [
+        "Quelles sont les étapes pour émettre une facture ?",
+        "Déterminer le format applicable à la facture"
+      ],
+      "conditions": [],
+      "text": "Le format de la facture (électronique ou papier) dépend de la nature du client auquel elle est adressée :"
+    },
+    {
+      "path": [
+        "Quelles sont les étapes pour émettre une facture ?",
+        "Déterminer le format applicable à la facture"
+      ],
+      "conditions": [
+        "Le client est une entreprise"
+      ],
+      "text": "Lorsque la facture est adressée à une entreprise établie en France et assujettie à la TVA, elle relève de la facturation électronique.\nL'obligation d'émettre des factures électroniques s'applique :\n- à compter du 1er septembre 2026 pour les grandes entreprises et les entreprises de taille intermédiaire (ETI)\n- à compter du 1er septembre 2027 pour les PME et les micro-entreprises\nAttention : Toutes les entreprises doivent toutefois être en mesure de recevoir des factures électroniques à compter du 1er septembre 2026.\nLa facture est alors émise, transmise, reçue et conservée par l'intermédiaire d'une plateforme agréée ou, le cas échéant, d'une solution compatible raccordée à une plateforme agréée.\nPour bien choisir le logiciel de facturation, une liste des plateformes agréées est disponible :\nOutil de recherche : Consulter la liste des plateformes agréées\nPour en savoir plus sur les entreprises concernées par la facturation électronique, consulter notre fiche « Comment se préparer à l’obligation de facturation électronique ? »."
+    },
+    {
+      "path": [
+        "Quelles sont les étapes pour émettre une facture ?",
+        "Déterminer le format applicable à la facture"
+      ],
+      "conditions": [
+        "Le client est un particulier"
+      ],
+      "text": "Les factures adressées à un particulier ne relèvent pas de l'obligation de facturation électronique.\nLorsque la facture est à destination d’un client particulier, la facture peut donc être sous format papier ou sous format électronique.\nÀ noter : Bien qu’elles ne soient pas soumises à la facturation électronique, les entreprises assujetties à la TVA qui réalisent des opérations commerciales avec des particuliers peuvent être tenues de transmettre certaines informations à l’administration fiscale. C’est ce que l’on appelle le e-reporting."
+    },
+    {
+      "path": [
+        "Quelles sont les étapes pour émettre une facture ?",
+        "Déterminer le format applicable à la facture"
+      ],
+      "conditions": [
+        "Le client est une entité publique"
+      ],
+      "text": "Depuis 2020, toutes les entreprises doivent désormais émettre des factures électroniques afin d’adresser leurs demandes de paiement, via Chorus pro, pour des contrats conclus avec une entité publique (État, collectivités territoriales et établissements publics) :\nService en ligne : Portail Chorus Pro\nÀ noter : Cette obligation s’applique à toutes les entreprises concernées par les marchés publics."
+    },
+    {
+      "path": [
+        "Quelles sont les étapes pour émettre une facture ?",
+        "Émettre la facture au bon moment"
+      ],
+      "conditions": [],
+      "text": "En principe, la facture est émise lors de la livraison du bien ou de la réalisation de la prestation de services.\nCela signifie donc qu’une facture doit être établie par le vendeur ou le prestataire lorsqu’un produit a été remis au client, qu’un service a été effectué ou qu’un accord commercial a été exécuté. C’est le moment où l’engagement devient concret et où le paiement peut donc être demandé au client.\nCertaines opérations permettent toutefois une émission différée, notamment :\n- jusqu'au 15 du mois suivant pour certaines livraisons intracommunautaires exonérées de TVA\n- jusqu'au 15 du mois suivant pour certaines prestations de services B2B dont la TVA est due par le client dans un autre État membre de l'Union européenne\n- à la fin du mois lorsqu'une facture périodique (ou récapitulative) est autorisée\nLa facture peut également être émise en début de période (mensuelle, trimestrielle ou annuelle) même si le service est fourni progressivement sur la période. C’est le cas de certains abonnements ou services récurrents, par exemple.\nExemple : Une entreprise effectue trois livraisons pour le même client en octobre : elle peut émettre une facture unique regroupée au plus tard le 31 octobre, si la TVA est exigible à chaque livraison."
+    },
+    {
+      "path": [
+        "Quelles sont les étapes pour émettre une facture ?",
+        "Vérifier la conformité de la facture"
+      ],
+      "conditions": [],
+      "text": "Une fois la facture établie, il convient de s'assurer qu'elle respecte les règles applicables. Les modalités diffèrent selon que la facture est émise sous format électronique ou sur un autre support (format papier ou numérique tel qu’un PDF par exemple)."
+    },
+    {
+      "path": [
+        "Quelles sont les étapes pour émettre une facture ?",
+        "Vérifier la conformité de la facture"
+      ],
+      "conditions": [
+        "Facture électronique"
+      ],
+      "text": "Pour les opérations soumises à la facturation électronique, la facture est créée et transmise par un logiciel de facturation raccordé à une plateforme agréée.\nLe logiciel attribue automatiquement un numéro unique à la facture, assure sa conservation et intègre les mentions obligatoires devant être présentes sur une facture.\nÀ noter : Même si ces opérations sont automatisées, il reste indispensable de vérifier les informations figurant sur la facture (identité du client, montant, TVA, date, numérotation des factures, etc.) avant sa validation."
+    },
+    {
+      "path": [
+        "Quelles sont les étapes pour émettre une facture ?",
+        "Vérifier la conformité de la facture"
+      ],
+      "conditions": [
+        "Facture papier ou numérique (PDF, e-mail, etc.)"
+      ],
+      "text": "Lorsque la facture est établie sur un support papier ou numérique (tel qu’un PDF, un e-mail, etc.), l'entreprise doit elle-même assurer la numérotation de la facture et vérifier qu'elle comporte toutes les mentions obligatoires.\nChaque facture doit comporter un numéro unique fondé sur une séquence chronologique continue, sans rupture. Deux factures ne peuvent donc pas porter le même numéro.\nL’entreprise peut choisir différentes séries de numérotation (par exemple F2023-01-001, 2023-001, etc.). Cela peut être le cas dans les situations suivantes :\n- Lorsqu'il y a plusieurs sites de facturation, une série par site\n- Lorsqu'il y a différentes catégories de clients pour lesquelles les règles de facturation ne sont pas identiques : une série par catégorie de clients\n- Lorsqu'il y a de la sous-traitance de facturation pour certaines factures\nLa facture doit être établie en double exemplaire : l'original est remis au client et le second exemplaire est conservé par l'entreprise.\nÀ savoir : Le numéro de la facture fait partie des mentions obligatoires et doit figurer sur toutes les pages. Si une facture comporte plusieurs pages, elles doivent être numérotées selon une séquence n/N (n étant le numéro d'ordre des pages et N le nombre total des pages constituant la facture).\nAfin d’éviter de commettre des erreurs, il est possible d’utiliser un logiciel de facturation pour créer des factures en ligne.\nPour bien choisir le logiciel de facturation, une liste des plateformes agréées est disponible :\nOutil de recherche : Consulter la liste des plateformes agréées"
+    },
+    {
+      "path": [
+        "Quelles sont les mentions obligatoires d’une facture ?"
+      ],
+      "conditions": [],
+      "text": "Pour être valable, une facture doit comporter plusieurs mentions obligatoires ainsi que certaines mentions particulières selon les cas.\nLes mentions suivantes sont communes à toutes les factures et doivent obligatoirement apparaître :\nMentions générales obligatoires pour toutes les factures\nMentions obligatoires: Date de l’émission de la facture | Précisions: Date à laquelle la facture est émise\nMentions obligatoires: Numéro unique de la facture | Précisions: Numéro unique à chaque facture, basé sur une séquence chronologique et continue\nMentions obligatoires: Date de la vente ou de la prestation de services | Précisions: Jour effectif de la livraison ou de la fin d’exécution de la prestation (ou date à laquelle est versé l’acompte)\nMentions obligatoires: Identité du vendeur ou du prestataire de services | Précisions: Si l'entreprise est un entrepreneur individuel : Nom et prénom de l’entrepreneur individuel précédé ou suivi de la mention « Entrepreneur individuel ou EI »; Adresse de domiciliation de l’entreprise; Numéro Siren Si l'entreprise est une société : Dénomination sociale de la société; Numéro Siren; Adresse du siège social; Mention de la forme juridique (EURL, SARL, SA, SNC, SAS) et du montant du capital social Attention : si l'entreprise est en cours d'immatriculation, la facture doit être établie au nom de l’entreprise, avec la mention « Siret en cours d'attribution », et non au nom du créateur, sous peine de rejet de la déduction de la TVA. L’adresse de facturation doit apparaître sur la facture si elle est distincte de celle du siège social.\nMentions obligatoires: Identité de l’acheteur ou du client | Précisions: Si le client est une entreprise : nom de l’entreprise (nom complet si entrepreneur individuel ou dénomination sociale si société); Si le client est un particulier : nom complet, adresse du client (sauf opposition pour un particulier) et adresse de facturation (si différente de celle du client)\nMentions obligatoires: Numéro du bon de commande | Précisions: Lorsqu’il a préalablement été établi par l’acheteur\nMentions obligatoires: Numéro individuel d’identification à la TVA du vendeur (ainsi que celui du du client professionnel s’il est redevable de la TVA) | Précisions: Sauf pour les factures d’un montant total HT inférieur ou égal à 150 €\nMentions obligatoires: Désignation du produit ou de la prestation | Précisions: Nature, marque, référence des produits; Si prestation : matériaux fournis et main d’oeuvre\nMentions obligatoires: Décompte détaillé de chaque prestation et produit fourni | Précisions: Quantité, dénomination précise, prix unitaire HT, taux de TVA applicable (ou mention du bénéfice d’exonération de TVA, le cas échéant)\nMentions obligatoires: Somme totale HT et TTC à payer | Précisions: Préciser la majoration éventuelle de prix (frais de transport ou d’emballage par exemple)\nMentions obligatoires: Réduction de prix | Précisions: Rabais, ristourne, ou remise acquise à la date de la vente ou de la prestation de service et directement liée à cette opération, à l'exclusion des escomptes non prévus sur la facture\nMentions obligatoires: Date à laquelle le règlement doit intervenir | Précisions: Il faut également mentionner les conditions d'escompte en cas de paiement anticipé. En cas d'absence d'escompte, mentionner sur la facture « Escompte pour paiement anticipé : néant »\nMentions obligatoires: Taux de pénalités de retard | Précisions: En cas de non-paiement à la date de règlement (les pénalités de retard sont exigibles sans qu’un rappel soit nécessaire)\nMentions obligatoires: Mention de l’indemnité forfaitaire de 40 € pour frais de recouvrement | Précisions: Due par le client professionnel en cas de retard de paiement\nLorsque la facture est adressée à un particulier, elle doit mentionner l’existence et la durée de la garantie légale de conformité d’au moins 2 ans.\nLa mention concerne les biens vendus appartenant à l’une des catégories suivantes : appareils électroménagers, équipements informatiques, produits électroniques grand public, appareils de téléphonie, appareils photographiques, appareils dotés d’un moteur électrique ou thermique, destinés au bricolage ou au jardinage, jeux et jouets y compris consoles de jeux vidéos, articles de sport, montres et produits d’horlogerie, articles d’éclairage et luminaires, lunettes de protection solaire et éléments d’ameublement.\nDes mentions particulières s'ajoutent aux mentions obligatoires dans certains cas :\nMentions particulières\nCas d’application: Si le vendeur ou prestataire est membre d'un centre de gestion ou d'une association agréée | Mentions particulières: « Membre d'une association agréée, le règlement par chèque et carte bancaire est accepté »\nCas d’application: Si le vendeur est soumis au régime de franchise en base de TVA | Mentions particulières: « TVA non applicable, art. 293 B du code général des impôts »\nCas d’application: Si l’acquéreur ou le preneur est redevable de la TVA | Mentions particulières: « Auto-liquidation »\nCas d’application: En cas d’achats de produits ou d’équipements électroniques ou de meubles | Mentions particulières: Éco-participation DEEE\nCas d’application: En cas d’acquisition d’un support d’enregistrement | Mentions particulières: Rémunération pour copie privée (RCP)\nCas d’application: Si le client produit lui-même la facture à la place du vendeur ou du prestataire | Mentions particulières: Auto-facturation\nÀ noter : À compter du 1er septembre 2026, la mention « TVA non applicable, art. 293 B du code général des impôts (CGI) » doit être remplacée par « TVA non applicable, art. L. 223 et s. du code des impositions sur les biens et services (CIBS) ». Ce changement résulte de la recodification des règles de TVA dans un nouveau code dédié.\nToutefois, une période de tolérance est admise jusqu’au 31 décembre 2027 pendant laquelle l’utilisation de la référence à l’article 293 B du CGI reste acceptée sur les factures et les documents commerciaux, malgré l’entrée en vigueur du CIBS.\nIl est recommandé d’anticiper cette évolution, notamment en adaptant dès que possible les modèles de factures.\nDans le cadre de la généralisation de la facturation électronique, les grandes entreprises et les ETI doivent, à partir du 1er septembre 2026, intégrer 4 nouvelles mentions obligatoires sur leurs factures. Les PME et les micro-entreprises seront concernées à leur tour à compter du 1er septembre 2027).\nLes mentions sont les suivantes :\n- Numéro Siren du client (s’il s’agit d’une entreprise)\n- Adresse de livraison des biens si elle est différente de l’adresse du client\n- Information relative à la nature des opérations facturées doit préciser si celles-ci consistent exclusivement en des livraisons de biens, exclusivement en des prestations de services, ou en une combinaison des deux\n- Mention « Option pour le paiement de la taxe d’après les débits » si le prestataire a opté pour le paiement de la taxe d’après les débits"
+    },
+    {
+      "path": [
+        "Quel est le délai de conservation d’une facture ?"
+      ],
+      "conditions": [],
+      "text": "Les factures émises ou reçues par une entreprise doivent être conservées pendant 10 ans. C’est le cas pour toutes les pièces comptables d’une entreprise (livre et registre comptable ou encore bon de commande, de livraison ou de réception).\nLe délai de conservation des documents pour une entreprise varie selon la nature des documents. Le délai est par exemple abaissé à 6 ans pour les documents fiscaux."
+    },
+    {
+      "path": [
+        "Comment annuler ou rectifier une facture ?"
+      ],
+      "conditions": [],
+      "text": "En cas d'erreur sur une facture, la marche à suivre dépend du moment où cette erreur est constatée : avant l’émission, après l’émission ou après le paiement de la facture."
+    },
+    {
+      "path": [
+        "Comment annuler ou rectifier une facture ?",
+        "Avant l’émission de la facture"
+      ],
+      "conditions": [],
+      "text": "Tant que la facture n'a pas été émise, elle peut être corrigée ou supprimée.\nLorsque la facture est établie à l'aide d'un logiciel, il est recommandé de vérifier les informations figurant sur la facture (client, montant, TVA, date, etc.) avant sa validation. En effet, la validation déclenche généralement l'émission de la facture et, lorsqu'il s'agit d'une facture électronique, sa transmission au client.\nLorsqu'un logiciel de facturation est utilisé, les modifications sont généralement enregistrées afin d'en assurer la traçabilité."
+    },
+    {
+      "path": [
+        "Comment annuler ou rectifier une facture ?",
+        "Après l’émission de la facture"
+      ],
+      "conditions": [],
+      "text": "Une fois la facture émise, elle ne peut plus être modifiée directement.\nSi une erreur est constatée avant le paiement, une facture rectificative peut être émise. Elle doit comporter la mention « annule et remplace la facture n°… » et porter un nouveau numéro de facture.\nPour les opérations soumises à la facturation électronique, la facture rectificative est émise et transmise selon les mêmes modalités que la facture initiale.\nÀ noter : Il ne faut donc pas simplement refaire la facture avec le même numéro ou un autre. Cela peut créer une incohérence entre les comptabilités du vendeur et du client, et entraîner des sanctions en cas de contrôle fiscal."
+    },
+    {
+      "path": [
+        "Comment annuler ou rectifier une facture ?",
+        "Après le paiement de la facture"
+      ],
+      "conditions": [],
+      "text": "Lorsqu'une facture a déjà été réglée, elle ne peut plus être modifiée ni remplacée.\nToute correction ou annulation doit être réalisée au moyen d'une facture d'avoir.\nLa facture d'avoir constitue un document comptable à part entière. Elle doit comporter son propre numéro et respecter les mêmes règles de numérotation que les autres factures (séquence chronologique, continue et unique).\nÀ noter : L'entreprise peut utiliser la même série de numérotation que les factures ou créer une série spécifique pour les avoirs (par exemple F2026-001 pour les factures et A2026-001 pour les avoirs)."
+    },
+    {
+      "path": [
+        "Quelles sont les sanctions en cas de non-respect des règles de facturation ?"
+      ],
+      "conditions": [],
+      "text": "Les sanctions dépendent de la nature du manquement aux règles de facturation :"
+    },
+    {
+      "path": [
+        "Quelles sont les sanctions en cas de non-respect des règles de facturation ?",
+        "1. Manquement à l’obligation de facturation"
+      ],
+      "conditions": [],
+      "text": "Le montant des sanctions en cas de manquement à l’obligation de facturation est différent pour une entreprise individuelle ou une société."
+    },
+    {
+      "path": [
+        "Quelles sont les sanctions en cas de non-respect des règles de facturation ?",
+        "1. Manquement à l’obligation de facturation"
+      ],
+      "conditions": [
+        "Entreprise individuelle"
+      ],
+      "text": "Le non-respect des obligations en matière de facturation peut entraîner des sanctions pénales, dont la gravité varie selon la nature de l’infraction :\n- En cas de non-respect de l’obligation de facturation : l'amende peut aller jusqu'à 75 000 €\n- En cas de nouveau manquement dans les 2 ans suivant une première sanction devenue définitive : l'amende peut aller jusqu'à 150 000 €\n- En cas d’émission de fausse facture (faux en écriture) : l’amende peut aller jusqu’à 45 000 € et 3 ans d’emprisonnement"
+    },
+    {
+      "path": [
+        "Quelles sont les sanctions en cas de non-respect des règles de facturation ?",
+        "1. Manquement à l’obligation de facturation"
+      ],
+      "conditions": [
+        "Société"
+      ],
+      "text": "Le non-respect des obligations en matière de facturation peut entraîner des sanctions pénales, dont la gravité varie selon la nature de l’infraction :\n- En cas de non-respect de l’obligation de facturation : l'amende peut aller jusqu'à 375 000 €\n- En cas de nouveau manquement dans les 2 ans suivant une première sanction devenue définitive : l'amende peut aller jusqu'à 750 000 €\n- En cas d’émission de fausse facture (faux en écriture) : l’amende peut aller jusqu’à 225 000 €"
+    },
+    {
+      "path": [
+        "Quelles sont les sanctions en cas de non-respect des règles de facturation ?",
+        "2. Non-respect de l’obligation d’émettre une facture électronique",
+        "Sanctions en matière de facturation électronique"
+      ],
+      "conditions": [],
+      "text": "Le non-respect de l’obligation d’émission d’une facture électronique est passible d’une amende de 50 € par facture, plafonnée à 15 000 € par an.\nLorsque l’administration fiscale constate qu’une entreprise ne reçoit pas ses factures via une plateforme agréée, elle lui adresse une mise en demeure de se conformer dans un délai de 3 mois.\nSi l’entreprise n’est toujours pas conforme à l’issue de ce délai, une amende de 500 € est appliquée et un nouveau délai de 3 mois est accordé. Si l’entreprise reste non conforme à l’issue de ce second délai, une amende de 1 000 € est appliquée, puis une nouvelle amende de 1 000 € est encourue à chaque période de 3 mois pendant laquelle le manquement persiste."
+    },
+    {
+      "path": [
+        "Quelles sont les sanctions en cas de non-respect des règles de facturation ?",
+        "2. Non-respect de l’obligation d’émettre une facture électronique",
+        "Sanctions en matière de fourniture de données de transaction et de données de paiement"
+      ],
+      "conditions": [],
+      "text": "En cas d’absence de transmission des données de transaction et de paiement par l’entreprise, une amende de 500 € est appliquée, plafonnée à 15 000 € par an.\nUne plateforme agréée (PA) qui ne respecte pas ses obligations de transmission à l’administration encourt 750 € par transmission manquante ou incorrecte, plafonnée à 100 000 €.\nLes amendes ne s’appliquent pas si c’est la première infraction constatée sur les quatre dernières années (l’année en cours et les trois années précédentes). Cela suppose que l’infraction ait été réparée spontanément ou dans les 30 jours suivant la première demande de l’administration."
+    },
+    {
+      "path": [
+        "Quelles sont les sanctions en cas de non-respect des règles de facturation ?",
+        "3. Omission ou inexactitude dans les mentions obligatoires"
+      ],
+      "conditions": [],
+      "text": "Une amende de 15 € est appliquée sur chaque omission ou inexactitude. Le montant total des amendes appliquées sur une facture ne peut pas dépasser 25 % du montant de la facture.\nLorsque l'adresse ou l'identité ou l’adresse du client ou du fournisseur ont été dissimulées ou modifiées, le montant de l'amende est égal à 50 % du montant total des factures concernées."
+    },
+    {
+      "path": [
+        "Quelles sont les sanctions en cas de non-respect des règles de facturation ?",
+        "4. Livraison ou prestation de services fictives"
+      ],
+      "conditions": [],
+      "text": "Une amende égale à 50 % du montant de la facture est appliquée lorsque la facture concerne une livraison ou une prestation de services fictive, par exemple une facture émise pour une formation qui n’a jamais eu lieu.\nSi le vendeur ou le prestataires apporte la preuve que l'opération a bien été effectuée et correctement comptabilisée dans les 30 jours, l'amende est réduite à 5 % du montant de la transaction.\nÀ savoir : Lorsque l'amende est égale à 50 % du montant de la facture ou de l'ensemble des factures, celle-ci est plafonnée à 375 000 € par exercice comptable. Lorsque le montant de l'amende est réduit à 5 %, celle-ci est plafonnée à 37 500 €."
+    }
+  ]
+}
