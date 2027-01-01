@@ -135,6 +135,12 @@ def test_without_an_index_nothing_is_answered():
     assert (health.status_code, health.json()) == (503, {"status": "not_ready"})
 
 
+def test_an_unknown_date_of_the_sheets_is_said():
+    body = ask(client(searcher=FakeSearcher(similarity=0.1), check=lambda: None)).json()
+
+    assert body["source"]["credit"].endswith("version de date inconnue.")
+
+
 def test_health():
     assert client().get("/api/health").json() == {"status": "ok"}
 
@@ -169,6 +175,8 @@ def test_a_bad_request_is_refused_and_not_repeated(body, status, reason):
     )
 
     assert (response.status_code, response.json()["reason"]) == (status, reason)
+    assert not response.json()["message"].startswith("Erreur technique")
+    assert "inconnue" not in response.json()["source"]["credit"]
     assert SECRET not in response.text
 
 

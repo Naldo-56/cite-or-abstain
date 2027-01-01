@@ -9,17 +9,20 @@ from pipeline.passages import Passage
 DISCLAIMER = "Cet outil informe. Il ne remplace pas un conseil juridique ni le site officiel."
 
 ABSTENTION = "Les fiches officielles trouvées ne permettent pas de répondre à cette question."
+# What is wrong with the request: nothing failed in the service
+REFUSALS = {
+    "busy": "Une autre question est en cours. Réessayez dans un instant.",
+    "invalid_request": 'La demande doit être un objet JSON avec le seul champ "question".',
+    "request_too_large": "La demande est trop grosse.",
+    "empty_question": "La question est vide.",
+    "question_too_long": "La question dépasse 500 caractères.",
+}
 ERRORS = {
     "search_unavailable": "la recherche dans les fiches est indisponible.",
     "model_unavailable": "le modèle de réponse est indisponible.",
     "model_error": "le modèle de réponse a refusé la demande ou répondu de travers.",
     "invalid_reply": "la réponse du modèle est inutilisable.",
     "not_ready": "l'index des fiches n'est pas prêt ou la base de données est injoignable.",
-    "busy": "une autre question est en cours. Réessayez dans un instant.",
-    "invalid_request": 'la demande doit être un objet JSON avec le seul champ "question".',
-    "request_too_large": "la demande est trop grosse.",
-    "empty_question": "la question est vide.",
-    "question_too_long": "la question dépasse 500 caractères.",
     "internal_error": "une erreur inattendue s'est produite.",
 }
 
@@ -44,16 +47,18 @@ def from_outcome(outcome: Outcome, snapshot_date: str | None) -> dict:
 
 
 def error(reason: str, snapshot_date: str | None = None) -> dict:
-    """A technical failure: it says nothing about what the sheets hold."""
-    message = f"Erreur technique : {ERRORS[reason]}"
+    """No answer and no abstention: it says nothing about what the sheets hold."""
+    message = REFUSALS.get(reason) or f"Erreur technique : {ERRORS[reason]}"
     return _reply(Kind.ERROR, reason, message, snapshot_date)
 
 
-def credit(snapshot_date: str | None) -> str:
-    version = "de date inconnue"
+def credit(snapshot_date: str | None, searched: bool) -> str:
+    """The source, with the date of the sheets when they were looked at."""
+    text = f"Source : {SOURCE}, {LICENCE}."
     if snapshot_date:
-        version = "du " + "/".join(reversed(snapshot_date.split("-")))
-    return f"Source : {SOURCE}, {LICENCE}. Fiches téléchargées : version {version}."
+        date = "/".join(reversed(snapshot_date.split("-")))
+        return f"{text} Fiches téléchargées : version du {date}."
+    return f"{text} Fiches téléchargées : version de date inconnue." if searched else text
 
 
 def _reply(
@@ -70,7 +75,10 @@ def _reply(
         "message": message,
         "statements": statements or [],
         "closest_sheets": closest_sheets or [],
-        "source": {"credit": credit(snapshot_date), "snapshot_date": snapshot_date},
+        "source": {
+            "credit": credit(snapshot_date, kind is not Kind.ERROR),
+            "snapshot_date": snapshot_date,
+        },
         "disclaimer": DISCLAIMER,
     }
 
