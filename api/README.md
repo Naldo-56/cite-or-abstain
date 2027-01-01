@@ -67,7 +67,6 @@ Another `LLM_MODEL` or service gives answers that were never measured.
   (`runs/2027-01-01-cite-or-abstain-2`). The measured sheets are **not** necessarily yours:
   the download address always gives today's sheets. Each reply shows the date of the sheets
   used. The index is not updated by itself; to take newer sheets, delete its volumes.
-- The scores of that run are provisional: no person has reviewed the answers yet.
 - An index that already exists is never replaced. One built by another embedding model stops
   the setup with a message.
 - One question at a time: another one gets "busy".

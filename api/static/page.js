@@ -1,12 +1,13 @@
 "use strict";
 
-const SITE = "entreprendre.service-public.gouv.fr";
+// Some sheets for businesses are published on the site for individuals.
+const SITES = ["entreprendre.service-public.gouv.fr", "www.service-public.gouv.fr"];
 
-// The address if it may become a link: https on the official site, nothing else.
+// The address if it may become a link: https on an official site, nothing else.
 function officialLink(address) {
   try {
     const url = new URL(address);
-    const official = url.protocol === "https:" && url.hostname === SITE;
+    const official = url.protocol === "https:" && SITES.includes(url.hostname);
     return official && !url.username && !url.password ? url.href : null;
   } catch {
     return null;

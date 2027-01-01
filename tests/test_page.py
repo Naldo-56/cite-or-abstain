@@ -34,11 +34,14 @@ def test_the_page_asks_nothing_elsewhere_and_writes_text_only():
     assert "style=" not in html and "onclick" not in html
 
 
-def test_only_the_official_site_becomes_a_link(tmp_path):
+def test_only_the_official_sites_become_a_link(tmp_path):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    official = "https://entreprendre.service-public.gouv.fr/vosdroits/F1"
+    official = [
+        "https://entreprendre.service-public.gouv.fr/vosdroits/F1",
+        "https://www.service-public.gouv.fr/particuliers/vosdroits/F2",
+    ]
     refused = [
         "http://entreprendre.service-public.gouv.fr/vosdroits/F1",
         "https://entreprendre.service-public.gouv.fr.example.org/F1",
@@ -50,7 +53,7 @@ def test_only_the_official_site_becomes_a_link(tmp_path):
     script = tmp_path / "check.js"
     script.write_text(
         f"const page = require({json.dumps(str(STATIC / 'page.js'))});\n"
-        f"const links = {json.dumps([official, *refused])}.map(page.officialLink);\n"
+        f"const links = {json.dumps([*official, *refused])}.map(page.officialLink);\n"
         'console.log(JSON.stringify([links, page.plain("**a** b"), '
         'page.frenchDate("2027-01-02")]));\n',
         encoding="utf-8",
@@ -60,4 +63,4 @@ def test_only_the_official_site_becomes_a_link(tmp_path):
         [node, str(script)], capture_output=True, text=True, timeout=30, check=True
     )
 
-    assert json.loads(done.stdout) == [[official] + [None] * len(refused), "a b", "02/01/2027"]
+    assert json.loads(done.stdout) == [official + [None] * len(refused), "a b", "02/01/2027"]
