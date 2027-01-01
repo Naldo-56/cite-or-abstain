@@ -1,0 +1,221 @@
+"""Read and check the question sets the assistant is measured on."""
+
+import json
+import re
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+PREFIXES = {"development": "D", "test": "T"}
+COUNTS = {
+    "development": {"answer": 15, "unrelated": 1, "close": 2, "false_assumption": 2},
+    "test": {"answer": 30, "unrelated": 4, "close": 3, "false_assumption": 3},
+}
+MIN_DEPENDS_ON_CASE = 10  # over both sets together
+EXPECTED = {
+    "answer": ("answer",),
+    "unrelated": ("abstain",),
+    "close": ("abstain",),
+    "false_assumption": ("correct", "abstain"),
+}
+BASE_KEYS = ("id", "type", "question", "expected")
+KEYS = {
+    "answer": ("sheet", "other_sheets", "depends_on_case", "passages", "facts"),
+    "correct": ("sheet", "passages", "facts"),
+    "abstain": ("note",),
+}
+
+
+@dataclass(frozen=True)
+class Passage:
+    sheet: str
+    conditions: tuple[str, ...]
+    quote: str
+
+
+@dataclass(frozen=True)
+class Question:
+    id: str
+    type: str
+    question: str
+    expected: str
+    sheet: str | None = None
+    other_sheets: tuple[str, ...] = ()
+    depends_on_case: bool = False
+    passages: tuple[Passage, ...] = ()
+    facts: tuple[str, ...] = ()
+    note: str | None = None
+
+
+@dataclass(frozen=True)
+class QuestionSet:
+    set: str
+    snapshot_sha256: str
+    questions: tuple[Question, ...]
+    # What was wrong with the keys and values of the file; validate() reports it.
+    problems: tuple[str, ...] = ()
+
+
+def load_questions(path: str | Path) -> QuestionSet:
+    """Read one question file.
+
+    Raise OSError, or ValueError if it is not a JSON object. Anything else that is
+    wrong is kept in the result, so that validate() can name it all at once.
+    """
+    data = json.loads(Path(path).read_bytes().decode("utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("a question file holds one JSON object")  # noqa: TRY004
+    problems: list[str] = []
+    top = _Fields(data, "file", problems)
+    top.check_keys(("set", "snapshot_sha256", "questions"))
+    name = top.text("set")
+    if name and name not in PREFIXES:
+        problems.append(f"file: set must be development or test, not {name!r}")
+    snapshot = top.text("snapshot_sha256")
+    if snapshot and not re.fullmatch(r"[0-9a-f]{64}", snapshot):
+        problems.append("file: snapshot_sha256 is not a SHA-256 in lower case")
+    questions = tuple(
+        _question(item, number, problems)
+        for number, item in enumerate(top.items("questions"), start=1)
+    )
+    return QuestionSet(name, snapshot, questions, tuple(problems))
+
+
+def validate(question_set: QuestionSet) -> list[str]:
+    """Every problem of one set."""
+    problems = list(question_set.problems)
+    prefix = PREFIXES.get(question_set.set)
+    for question in question_set.questions:
+        if prefix and question.id and not re.fullmatch(prefix + r"\d{2}", question.id):
+            problems.append(f"{question.id}: id must be {prefix} followed by two digits")
+    for identifier, count in Counter(q.id for q in question_set.questions if q.id).items():
+        if count > 1:
+            problems.append(f"{identifier}: id used {count} times")
+    same: dict[str, list[str]] = {}
+    for question in question_set.questions:
+        if question.question.strip():
+            same.setdefault(_plain(question.question), []).append(question.id)
+    problems.extend(
+        f"{', '.join(identifiers)}: same question"
+        for identifiers in same.values()
+        if len(identifiers) > 1
+    )
+    counts = Counter(q.type for q in question_set.questions)
+    for kind, wanted in COUNTS.get(question_set.set, {}).items():
+        if counts[kind] != wanted:
+            problems.append(
+                f"{question_set.set} set: {counts[kind]} questions of type {kind}, not {wanted}"
+            )
+    return problems
+
+
+def check_depends_on_case(first: QuestionSet, second: QuestionSet) -> list[str]:
+    """Enough questions over both sets must depend on the asker's case."""
+    found = sum(q.depends_on_case for q in (*first.questions, *second.questions))
+    if found >= MIN_DEPENDS_ON_CASE:
+        return []
+    return [f"both sets: {found} questions depend on the case, at least {MIN_DEPENDS_ON_CASE}"]
+
+
+def _plain(text: str) -> str:
+    """The text without case, accents or punctuation."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    letters = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return " ".join(re.findall(r"[^\W_]+", letters))
+
+
+class _Fields:
+    """Read the values of one JSON object, noting what is wrong with them."""
+
+    def __init__(self, data: object, where: str, problems: list[str]):
+        self.where = where
+        self.problems = problems
+        self.data = data if isinstance(data, dict) else {}
+        if not isinstance(data, dict):
+            problems.append(f"{where}: not a JSON object")
+
+    def check_keys(self, keys: tuple[str, ...]) -> None:
+        self.problems.extend(f"{self.where}: missing key {k}" for k in keys if k not in self.data)
+        self.problems.extend(f"{self.where}: unknown key {k}" for k in self.data if k not in keys)
+
+    def _wrong(self, key: str, what: str) -> None:
+        # A missing key is already reported by check_keys.
+        if key in self.data:
+            self.problems.append(f"{self.where}: {key} {what}")
+
+    def text(self, key: str) -> str:
+        value = self.data.get(key)
+        if isinstance(value, str) and value.strip():
+            return value
+        self._wrong(key, "must be a non-empty string")
+        return ""
+
+    def flag(self, key: str) -> bool:
+        value = self.data.get(key)
+        if isinstance(value, bool):
+            return value
+        self._wrong(key, "must be true or false")
+        return False
+
+    def items(self, key: str, empty_allowed: bool = False) -> list:
+        value = self.data.get(key)
+        if isinstance(value, list) and (value or empty_allowed):
+            return value
+        self._wrong(key, "must be a list" if empty_allowed else "must be a non-empty list")
+        return []
+
+    def texts(self, key: str, empty_allowed: bool = False) -> tuple[str, ...]:
+        values = self.items(key, empty_allowed)
+        if all(isinstance(value, str) and value.strip() for value in values):
+            return tuple(values)
+        self._wrong(key, "must hold only non-empty strings")
+        return ()
+
+
+def _question(item: object, number: int, problems: list[str]) -> Question:
+    identifier = item.get("id") if isinstance(item, dict) else None
+    where = identifier if isinstance(identifier, str) and identifier else f"question {number}"
+    fields = _Fields(item, where, problems)
+    if not isinstance(item, dict):
+        return Question("", "", "", "")
+    kind = fields.text("type")
+    expected = fields.text("expected")
+    allowed = EXPECTED.get(kind)
+    if kind and not allowed:
+        problems.append(f"{where}: unknown type {kind!r}")
+    if allowed and expected and expected not in allowed:
+        problems.append(f"{where}: type {kind} expects {' or '.join(allowed)}, not {expected!r}")
+    # Which other keys belong here is only known once type and expected agree.
+    if allowed and (expected in allowed or len(allowed) == 1):
+        keys = KEYS[expected if expected in allowed else allowed[0]]
+        fields.check_keys(BASE_KEYS + keys)
+    else:
+        keys = ()
+        problems.extend(f"{where}: missing key {k}" for k in BASE_KEYS if k not in item)
+    values: dict = {}
+    if "sheet" in keys:
+        values["sheet"] = fields.text("sheet") or None
+        values["passages"] = tuple(
+            _passage(passage, f"{where} passage {position}", problems)
+            for position, passage in enumerate(fields.items("passages"), start=1)
+        )
+        values["facts"] = fields.texts("facts")
+    if "other_sheets" in keys:
+        values["other_sheets"] = fields.texts("other_sheets", empty_allowed=True)
+        values["depends_on_case"] = fields.flag("depends_on_case")
+    if "note" in keys:
+        values["note"] = fields.text("note") or None
+    return Question(fields.text("id"), kind, fields.text("question"), expected, **values)
+
+
+def _passage(item: object, where: str, problems: list[str]) -> Passage:
+    fields = _Fields(item, where, problems)
+    if not isinstance(item, dict):
+        return Passage("", (), "")
+    fields.check_keys(("sheet", "conditions", "quote"))
+    return Passage(
+        fields.text("sheet"),
+        fields.texts("conditions", empty_allowed=True),
+        fields.text("quote"),
+    )
