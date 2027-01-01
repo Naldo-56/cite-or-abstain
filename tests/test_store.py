@@ -1,6 +1,12 @@
+from dataclasses import replace
 from datetime import date
 
+import psycopg
+import pytest
+
+from pipeline.embed import FakeEmbedder
 from pipeline.passages import Passage
+from pipeline.store import IndexInfo, create_schema, read_info, replace_all
 
 
 def passage(id="F1:0001", text="Le texte.", **changes) -> Passage:
@@ -35,3 +41,84 @@ def test_context_gives_title_path_and_conditions_before_the_text():
 
 def test_context_leaves_out_empty_path_and_conditions():
     assert passage().context == "Fiche : Micro-entreprise\nLe texte."
+
+
+INFO = IndexInfo(snapshot_sha256="abc", model_name="fake", model_revision=None, dimension=16)
+
+
+def build(conn, passages, info=INFO):
+    embedder = FakeEmbedder(info.dimension)
+    vectors = embedder.embed_passages([passage.context for passage in passages])
+    replace_all(conn, passages, vectors, info)
+
+
+@pytest.fixture
+def store(conn):
+    create_schema(conn, INFO.dimension)
+    return conn
+
+
+def stored_ids(conn):
+    return [id for (id,) in conn.execute("SELECT id FROM passages ORDER BY id")]
+
+
+def test_creating_the_schema_again_keeps_the_index(store):
+    build(store, [passage()])
+
+    create_schema(store, INFO.dimension)
+
+    assert stored_ids(store) == ["F1:0001"]
+
+
+def test_there_is_no_info_before_the_first_build(store):
+    assert read_info(store) is None
+
+
+def test_a_build_replaces_the_passages_and_the_info(store):
+    build(store, [passage("F1:0001"), passage("F1:0002")])
+    new_info = replace(INFO, snapshot_sha256="def", model_revision="123")
+
+    build(store, [passage("F2:0001")], new_info)
+
+    assert stored_ids(store) == ["F2:0001"]
+    assert read_info(store) == new_info
+
+
+def test_a_build_is_visible_to_other_connections(database_url, store):
+    read_info(store)  # a read must not leave a transaction open that swallows the build
+
+    build(store, [passage()])
+
+    with psycopg.connect(database_url) as other:
+        assert stored_ids(other) == ["F1:0001"]
+
+
+def test_a_failed_build_keeps_the_old_index(store):
+    build(store, [passage("F1:0001")])
+    duplicated = [passage("F2:0001"), passage("F2:0001")]
+
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        build(store, duplicated, replace(INFO, snapshot_sha256="def"))
+
+    assert stored_ids(store) == ["F1:0001"]
+    assert read_info(store) == INFO
+
+
+@pytest.mark.parametrize("vectors", [[], [[1.0, 0.0]]])
+def test_a_build_refuses_vectors_that_do_not_fit(store, vectors):
+    build(store, [passage("F1:0001")])
+
+    with pytest.raises(ValueError):
+        replace_all(store, [passage("F2:0001")], vectors, INFO)
+
+    assert stored_ids(store) == ["F1:0001"]
+
+
+def test_a_build_can_change_the_dimension(store):
+    build(store, [passage("F1:0001")])
+    bigger = replace(INFO, model_name="bigger", dimension=32)
+
+    build(store, [passage("F2:0001")], bigger)
+
+    assert stored_ids(store) == ["F2:0001"]
+    assert read_info(store) == bigger
