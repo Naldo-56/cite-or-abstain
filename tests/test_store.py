@@ -6,7 +6,14 @@ import pytest
 
 from pipeline.embed import FakeEmbedder
 from pipeline.passages import Passage
-from pipeline.store import IndexInfo, create_schema, read_info, replace_all, search_by_meaning
+from pipeline.store import (
+    IndexInfo,
+    create_schema,
+    read_info,
+    replace_all,
+    search_by_keywords,
+    search_by_meaning,
+)
 
 
 def passage(id="F1:0001", text="Le texte.", **changes) -> Passage:
@@ -158,3 +165,70 @@ def test_the_notice_of_a_passage_is_stored_and_returned(store, monkeypatch, noti
     (hit,) = search_by_meaning(store, FakeEmbedder(16).embed_query("Le texte"), limit=1)
 
     assert hit.passage.notice == notice
+
+
+def found(store, query, limit=10):
+    return [hit.passage.id for hit in search_by_keywords(store, query, limit)]
+
+
+def test_keyword_search_ranks_the_passage_matching_more_words_first(store):
+    build(
+        store,
+        [
+            passage("F1:0001", "Les salariés ont des congés.", sheet_title="Guide"),
+            passage("F1:0002", "La franchise de TVA concerne les salariés.", sheet_title="Guide"),
+            passage("F1:0003", "La franchise de TVA est un régime.", sheet_title="Guide"),
+        ],
+    )
+
+    question = "Quelle franchise de TVA pour les salariés ?"
+
+    assert found(store, question) == ["F1:0002", "F1:0003", "F1:0001"]
+    assert found(store, question, limit=1) == ["F1:0002"]
+
+
+@pytest.mark.parametrize("query", ["société", "societe", "SOCIETES", "l'société", "d’une société"])
+def test_keyword_search_tolerates_accents_plurals_and_elisions(store, query):
+    build(store, [passage("F1:0001", "Les sociétés commerciales"), passage("F1:0002", "Le bail")])
+
+    assert found(store, query) == ["F1:0001"]
+
+
+def test_keyword_search_reads_the_sheet_title_path_and_conditions(store):
+    build(store, [passage("F1:0001", path=("Cotisations",), conditions=("Artisan",))])
+
+    assert found(store, "micro-entreprise") == ["F1:0001"]
+    assert found(store, "cotisations") == ["F1:0001"]
+    assert found(store, "artisans") == ["F1:0001"]
+
+
+@pytest.mark.parametrize(
+    "query", ["", "   ", "les", "Comment ? Quels sont les", "de la le", "&|!:*()<->", "'\"\\", "\0"]
+)
+def test_keyword_search_with_nothing_to_look_for_finds_nothing(store, query):
+    build(store, [passage("F1:0001", "Comment faire les démarches, quels sont les délais")])
+
+    assert found(store, query) == []
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "bail & !commercial:*",
+        "(bail | )",
+        "bail'); DROP TABLE passages; --",
+        'le "bail" <-> \\',
+        "bail http://exemple.fr/a'b?c=d\\e",
+        "bail\0",
+    ],
+)
+def test_keyword_search_takes_operators_and_quotes_as_plain_text(store, query):
+    build(store, [passage("F1:0001", "Le bail commercial")])
+
+    assert found(store, query) == ["F1:0001"]
+
+
+def test_keyword_search_breaks_ties_on_the_id(store):
+    build(store, [passage(f"F1:000{n}", "Le bail") for n in (3, 1, 2)])
+
+    assert found(store, "bail", limit=2) == ["F1:0001", "F1:0002"]
