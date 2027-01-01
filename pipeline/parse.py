@@ -3,10 +3,54 @@
 import re
 from dataclasses import dataclass
 from datetime import date
+from itertools import groupby
 from xml.etree import ElementTree
 
 DUBLIN_CORE = "{http://purl.org/dc/elements/1.1/}"
 SKIPPED_TYPES = {"Recherche guidée"}
+MAIN_TEXT = ("Introduction", "Texte", "ListeSituations")
+
+# Left out on purpose: addresses, references, cross links, glossary entries and media.
+EXCLUDED = {
+    "Abreviation",
+    "Definition",
+    "Image",
+    "ImageIllustration",
+    "Infographie",
+    "OuSAdresser",
+    "PourEnSavoirPlus",
+    "QuiPeutMAider",
+    "Reference",
+    "TitreAlternatif",
+    "Video",
+    "VoirAussi",
+}
+# Elements that only group other content.
+CONTAINERS = {"Contenu", "ContenuIllustre", "Introduction", "Texte"}
+HEADED = {"Chapitre", "SousChapitre"}
+INLINE = {
+    "Date",
+    "Exposant",
+    "Expression",
+    "Indice",
+    "LienExterne",
+    "LienInterne",
+    "LienIntra",
+    "MiseEnEvidence",
+    "Montant",
+    "TermeEtranger",
+    "Valeur",
+}
+SERVICE_LABELS = {
+    "Formulaire": "Formulaire",
+    "formulaireNG": "Formulaire",
+    "Modèle de document": "Modèle de document",
+    "lettreTypeNG": "Modèle de document",
+    "Simulateur": "Simulateur",
+    "simulateurNG": "Simulateur",
+    "Outil de recherche": "Outil de recherche",
+    "outilRechercheNG": "Outil de recherche",
+}
 
 
 class SheetSkipped(Exception):
@@ -38,6 +82,10 @@ class Sheet:
 
 def parse_sheet(data: bytes) -> Sheet:
     """Parse one sheet. Raise SheetSkipped or ParseError."""
+    return _parse(data)[0]
+
+
+def _parse(data: bytes) -> tuple[Sheet, list[str]]:
     try:
         root = ElementTree.fromstring(data)
     except (ElementTree.ParseError, LookupError, ValueError) as error:
@@ -47,7 +95,11 @@ def parse_sheet(data: bytes) -> Sheet:
     kind = _required(root.get("type"), "type")
     if kind in SKIPPED_TYPES:
         raise SheetSkipped(f"sheet type: {kind}")
-    return Sheet(
+    walker = _Walker()
+    for child in root:
+        if child.tag in MAIN_TEXT:
+            walker.element(child, ("Introduction",) if child.tag == "Introduction" else ())
+    sheet = Sheet(
         id=_required(root.get("ID"), "ID"),
         title=_required(_metadata(root, "title"), "title"),
         theme=_metadata(root, "subject"),
@@ -55,8 +107,83 @@ def parse_sheet(data: bytes) -> Sheet:
         url=_required(root.get("spUrl"), "spUrl"),
         kind=kind,
         status=root.get("statut"),
-        sections=(),
+        sections=walker.sections(),
     )
+    return sheet, walker.warnings
+
+
+@dataclass(frozen=True)
+class _Block:
+    path: tuple[str, ...]
+    text: str
+
+
+class _Walker:
+    """Collect the blocks of text of a sheet, each with the headings above it."""
+
+    def __init__(self):
+        self.blocks: list[_Block] = []
+        self.warnings: list[str] = []
+
+    def sections(self) -> tuple[Section, ...]:
+        """Group each run of blocks that share the same headings."""
+        runs = groupby(self.blocks, key=lambda block: block.path)
+        return tuple(
+            Section(path, (), "\n".join(block.text for block in blocks)) for path, blocks in runs
+        )
+
+    def emit(self, text: str, path: tuple[str, ...]) -> None:
+        if text:
+            self.blocks.append(_Block(path, text))
+
+    def element(self, element: ElementTree.Element, path: tuple[str, ...]) -> None:
+        tag = element.tag
+        if tag in EXCLUDED:
+            return
+        if tag == "Paragraphe":
+            self.emit(self.inline(element), path)
+        elif tag == "ServiceEnLigne":
+            label = SERVICE_LABELS.get(element.get("type"), "Service en ligne")
+            self.emit(f"{label} : {self.title(element)}", path)
+        elif tag in HEADED:
+            heading = self.title(element)
+            self.children(element, (*path, heading) if heading else path)
+        elif tag in CONTAINERS:
+            self.children(element, path)
+        else:
+            self.unknown(element, path)
+
+    def children(self, element: ElementTree.Element, path: tuple[str, ...]) -> None:
+        current = path
+        for child in element:
+            if child.tag in ("Titre", "TitreRiche"):
+                continue
+            if child.tag == "TitreFlottant":
+                # A floating title heads what follows it, up to the next heading.
+                current = (*path, self.inline(child))
+                continue
+            self.element(child, path if child.tag in HEADED else current)
+
+    def unknown(self, element: ElementTree.Element, path: tuple[str, ...]) -> None:
+        """Keep the text of a tag we do not know, and say so."""
+        self.warnings.append(f"unknown tag: {element.tag}")
+        self.emit(_clean("".join(element.itertext())), path)
+
+    def title(self, element: ElementTree.Element) -> str:
+        title = element.find("Titre")
+        if title is None:
+            title = element.find("TitreRiche")
+        return "" if title is None else self.inline(title)
+
+    def inline(self, element: ElementTree.Element) -> str:
+        """The text of an element, keeping words exactly as they join in the XML."""
+        paragraphs = element.findall("Paragraphe")
+        if paragraphs:
+            return " ".join(filter(None, (self.inline(child) for child in paragraphs)))
+        for child in element.iter():
+            if child is not element and child.tag not in INLINE:
+                self.warnings.append(f"unknown tag: {child.tag}")
+        return _clean("".join(element.itertext()))
 
 
 def _required(value: str | None, name: str) -> str:
