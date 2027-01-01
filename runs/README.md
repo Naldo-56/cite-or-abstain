@@ -28,7 +28,7 @@ The systems are `model-alone`, `basic-rag` and `cite-or-abstain`.
 | `warm_up` | whether the model was called once, unmeasured and with a longer timeout, before the first question |
 | `complete` | `false` if the run stopped before the last question |
 
-The keys of `search`:
+The keys of `search` (`--candidates`, `--limit`, `--rrf-constant` and `--device` set them):
 
 | key | meaning |
 | --- | --- |

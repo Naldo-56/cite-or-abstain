@@ -499,6 +499,43 @@ def test_both_systems_that_search_record_the_same_search(index):
     assert first == second
 
 
+@pytest.mark.parametrize("system", SEARCHING)
+def test_the_search_options_are_used_and_recorded(index, embedders, system):
+    options = ["--candidates", "3", "--limit", "1", "--rrf-constant", "7", "--device", "cuda"]
+
+    assert index.run(*threshold_of(system), *options, system=system) == 0
+
+    saved = only_run(index)
+    search = saved.info.search
+    assert (search["candidates"], search["limit"], search["rrf_constant"]) == (3, 1, 7)
+    assert search["device"] == "cuda"
+    assert embedders.loaded == [("some/model", "abc123", "cuda")]
+    assert len(saved.results[0].passages) == 1
+
+
+@pytest.mark.parametrize(
+    "option",
+    [["--candidates", "50"], ["--limit", "5"], ["--rrf-constant", "0"], ["--device", "cpu"]],
+)
+def test_the_model_alone_refuses_the_search_options(setup, capsys, option):
+    with pytest.raises(SystemExit):
+        setup.run(*option)
+
+    assert f"{option[0]} is refused for model-alone" in capsys.readouterr().err
+    assert not setup.runs.exists()
+
+
+@pytest.mark.parametrize(
+    "option", [["--candidates", "0"], ["--limit", "0"], ["--rrf-constant", "-1"]]
+)
+def test_search_settings_out_of_range_stop_the_command(index, embedders, capsys, option):
+    assert index.run(*option, system="basic-rag") == 1
+
+    assert "Invalid search parameters" in capsys.readouterr().err
+    assert embedders.loaded == []
+    assert not index.runs.exists()
+
+
 def search_fails(setup, capsys, message, system):
     assert setup.run(*threshold_of(system), system=system) == 1
 

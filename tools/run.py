@@ -46,6 +46,7 @@ MAX_TOKENS = 1500
 SEED = 42
 CRASH = "crash"
 WARM_UP_QUESTION = "Qu'est-ce qu'une entreprise ?"
+SEARCH_OPTIONS = ("candidates", "limit", "rrf_constant")  # fields of SearchParameters
 
 
 class System(Protocol):
@@ -214,7 +215,9 @@ def _public_name(model: str) -> str:
     return model
 
 
-def build_searcher(settings: Settings) -> tuple[Searcher, dict]:
+def build_searcher(
+    settings: Settings, chosen: dict[str, int], device: str
+) -> tuple[Searcher, dict]:
     """The search of systems B and C, with its settings and index information to save.
 
     The only place to connect it. What it returns is published: no address, no path.
@@ -223,9 +226,8 @@ def build_searcher(settings: Settings) -> tuple[Searcher, dict]:
     from assistant.search import HybridSearcher, SearchParameters, read_index_info
     from pipeline.embed import LocalEmbedder
 
-    parameters = SearchParameters()
+    parameters = SearchParameters(**chosen)
     info = read_index_info(settings.database_url)
-    device = "cpu"  # the answering model occupies the graphics card
     try:
         embedder = LocalEmbedder(info.model_name, info.model_revision, device)
     except ImportError:
@@ -261,9 +263,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--set", choices=question_files.PREFIXES, required=True)
     parser.add_argument("--threshold", type=_finite, help="only for cite-or-abstain")
     parser.add_argument("--model-version", help="label of the model's version, saved with the run")
+    # No default here: they belong to SearchParameters, which the model alone does not load.
+    for name in SEARCH_OPTIONS:
+        parser.add_argument(_flag(name), type=int, help="search setting, not for model-alone")
+    parser.add_argument(
+        "--device",
+        choices=("cpu", "cuda"),
+        help="where questions are embedded (default: cpu), not for model-alone",
+    )
     args = parser.parse_args(argv)
     if (args.system == "cite-or-abstain") != (args.threshold is not None):
         parser.error("--threshold is required for cite-or-abstain and refused otherwise")
+    for name in (*SEARCH_OPTIONS, "device"):
+        if args.system == "model-alone" and getattr(args, name) is not None:
+            parser.error(f"{_flag(name)} is refused for model-alone, which does not search")
 
     try:
         path = _start(args)
@@ -292,7 +305,11 @@ def _start(args: argparse.Namespace) -> Path:
     if not searches:
         system = ModelAlone(model)
     else:
-        searcher, search = build_searcher(settings)
+        chosen = {
+            name: getattr(args, name) for name in SEARCH_OPTIONS if getattr(args, name) is not None
+        }
+        # cpu by default: the answering model occupies the graphics card.
+        searcher, search = build_searcher(settings, chosen, args.device or "cpu")
         prompt, schema = SYSTEM_WITH_DOCUMENTS, SCHEMA_WITH_DOCUMENTS
         if args.system == "basic-rag":
             system = BasicRag(model, searcher)
@@ -341,6 +358,10 @@ def _check_test_run(path: Path, commit: Commit) -> None:
         raise Refused(frozen.message)
     if commit.uncommitted:
         raise Refused("a test run needs a Git tree without uncommitted changes")
+
+
+def _flag(name: str) -> str:
+    return "--" + name.replace("_", "-")
 
 
 def _finite(text: str) -> float:
