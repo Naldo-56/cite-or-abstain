@@ -1,12 +1,19 @@
 """Turn an official sheet into readable sections that keep their conditions."""
 
+import argparse
 import re
+import sys
+import zipfile
+import zlib
+from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import date
 from itertools import groupby
+from pathlib import Path
 from xml.etree import ElementTree
 
 DUBLIN_CORE = "{http://purl.org/dc/elements/1.1/}"
+SHEET_NAME = re.compile(r"(F\d+)\.xml")
 SKIPPED_TYPES = {"Recherche guidée"}
 MAIN_TEXT = ("Introduction", "Texte", "ListeSituations")
 
@@ -91,6 +98,71 @@ class Sheet:
     kind: str
     status: str | None
     sections: tuple[Section, ...]
+
+
+@dataclass(frozen=True)
+class ParseReport:
+    sheets: tuple[Sheet, ...]
+    skipped: dict[str, str]
+    failed: dict[str, str]
+    warnings: dict[str, list[str]]
+
+
+def parse_archive(path: str | Path) -> ParseReport:
+    """Parse every F<digits>.xml sheet of the ZIP at `path`."""
+    sheets: list[Sheet] = []
+    skipped: dict[str, str] = {}
+    failed: dict[str, str] = {}
+    warnings: dict[str, list[str]] = {}
+    with zipfile.ZipFile(path) as archive:
+        for name in sorted(archive.namelist()):
+            match = SHEET_NAME.fullmatch(name)
+            if not match:
+                continue
+            try:
+                sheet, found = _parse(archive.read(name))
+            except SheetSkipped as reason:
+                skipped[match[1]] = str(reason)
+            except (ParseError, zipfile.BadZipFile, zlib.error) as error:
+                failed[match[1]] = str(error)
+            else:
+                sheets.append(sheet)
+                if not sheet.sections:
+                    found = [*found, "no text kept"]
+                if found:
+                    warnings[sheet.id] = found
+    sheets.sort(key=lambda sheet: sheet.id)
+    return ParseReport(tuple(sheets), skipped, failed, warnings)
+
+
+def report(result: ParseReport) -> str:
+    lines = [
+        f"Sheets read: {len(result.sheets)}",
+        f"Sheets skipped: {len(result.skipped)}",
+    ]
+    lines.extend(f"  {identifier}: {reason}" for identifier, reason in result.skipped.items())
+    lines.append(f"Sheets failed: {len(result.failed)}")
+    lines.extend(f"  {identifier}: {reason}" for identifier, reason in result.failed.items())
+    found = [warning for sheet in result.warnings.values() for warning in sheet]
+    lines.append(f"Warnings: {len(found)} in {len(result.warnings)} sheets")
+    kinds = Counter(warning.split(": ")[0] for warning in found)
+    lines.extend(f"  {kind}: {count}" for kind, count in sorted(kinds.items()))
+    for identifier, sheet in sorted(result.warnings.items()):
+        lines.extend(f"  {identifier}: {warning}" for warning in sheet)
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("zip", type=Path, help="path to the sheets ZIP")
+    args = parser.parse_args(argv)
+    try:
+        result = parse_archive(args.zip)
+    except (OSError, zipfile.BadZipFile) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(report(result))
+    return 0
 
 
 def parse_sheet(data: bytes) -> Sheet:
@@ -401,3 +473,7 @@ def _updated(value: str | None) -> date:
 def _clean(text: str) -> str:
     """Collapse every run of white space, including non-breaking spaces, to one space."""
     return re.sub(r"\s+", " ", text).strip()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,8 +1,17 @@
+import zipfile
 from datetime import date
 
 import pytest
 
-from pipeline.parse import ParseError, Section, SheetSkipped, _parse, parse_sheet
+from pipeline.parse import (
+    ParseError,
+    Section,
+    SheetSkipped,
+    _parse,
+    main,
+    parse_archive,
+    parse_sheet,
+)
 
 NAMESPACE = 'xmlns:dc="http://purl.org/dc/elements/1.1/"'
 
@@ -354,3 +363,40 @@ def test_note_with_cases_heads_all_of_them():
         Section(("Outre-mer",), (), "Règle."),
         Section(("Outre-mer",), ("Mayotte",), "Taux."),
     )
+
+
+def write_zip(path, files):
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+    return path
+
+
+def test_report_counts_read_skipped_failed_and_warnings(tmp_path, capsys):
+    path = write_zip(
+        tmp_path / "sheets.zip",
+        {
+            "F2.xml": make_sheet(text(p("A."))).replace(b'ID="F1"', b'ID="F2"'),
+            "F1.xml": make_sheet(text("<Neuf>B.</Neuf>")),
+            "F3.xml": make_sheet(kind="Recherche guidée"),
+            "F4.xml": b"<broken",
+            "N5.xml": b"<broken",
+        },
+    )
+
+    result = parse_archive(path)
+
+    assert [sheet.id for sheet in result.sheets] == ["F1", "F2"]
+    assert result.skipped == {"F3": "sheet type: Recherche guidée"}
+    assert list(result.failed) == ["F4"]
+    assert result.warnings == {"F1": ["unknown tag: Neuf"]}
+    assert main([str(path)]) == 0
+    output = capsys.readouterr().out
+    for line in ("Sheets read: 2", "Sheets skipped: 1", "Sheets failed: 1", "unknown tag: 1"):
+        assert line in output
+    assert "F3: sheet type: Recherche guidée" in output
+
+
+def test_missing_archive_is_an_error(tmp_path, capsys):
+    assert main([str(tmp_path / "absent.zip")]) == 1
+    assert "error" in capsys.readouterr().err
