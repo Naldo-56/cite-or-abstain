@@ -153,7 +153,7 @@ def file_hash(path: str | Path) -> str:
 
 
 def check_passages(question_set: QuestionSet, zip_path: str | Path) -> list[str]:
-    """Check the snapshot, and that every quote is where its passage says it is.
+    """Check the snapshot, the sheets named, and that every quote is where it says.
 
     A quote must appear as it is, whole words, in one section of its sheet whose
     conditions are the passage's, no more and no fewer, in any order.
@@ -163,8 +163,18 @@ def check_passages(question_set: QuestionSet, zip_path: str | Path) -> list[str]
         problems.append("file: snapshot_sha256 is not the hash of the ZIP")
     sheets = {sheet.id: sheet for sheet in parse_archive(zip_path).sheets}
     for question in question_set.questions:
+        named = tuple(filter(None, (question.sheet, *question.other_sheets)))
+        problems.extend(
+            f"{question.id}: sheet {sheet} is not read from the ZIP"
+            for sheet in dict.fromkeys(named)
+            if sheet not in sheets
+        )
         for position, passage in enumerate(question.passages, start=1):
             where = f"{question.id} passage {position}"
+            if passage.sheet not in named:
+                problems.append(
+                    f"{where}: sheet {passage.sheet} is neither sheet nor in other_sheets"
+                )
             if passage.sheet not in sheets:
                 problems.append(f"{where}: sheet {passage.sheet} is not read from the ZIP")
                 continue

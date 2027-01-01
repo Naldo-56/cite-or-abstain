@@ -227,7 +227,19 @@ def test_wrong_quotes_conditions_and_snapshot_are_reported(tmp_path):
         "D01 passage 2: quote not found word for word in F1",
         "D01 passage 3: quote found, but not under these conditions",
         "D01 passage 4: quote found, but not under these conditions",
+        "D01 passage 5: sheet F2 is neither sheet nor in other_sheets",
         "D01 passage 5: sheet F2 is not read from the ZIP",
+    ]
+
+
+def test_named_sheets_must_be_in_the_snapshot(tmp_path):
+    archive = snapshot(tmp_path)
+    data = question_set(snapshot_sha256=file_hash(archive))
+    quote = passage("déclaration inventée est gratuite")
+    data["questions"] = [answer("D01", sheet="F8", other_sheets=["F1", "F9"], passages=[quote])]
+    assert check_passages(load(tmp_path, data), archive) == [
+        "D01: sheet F8 is not read from the ZIP",
+        "D01: sheet F9 is not read from the ZIP",
     ]
 
 
