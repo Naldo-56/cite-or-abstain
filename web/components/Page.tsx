@@ -4,6 +4,7 @@ import { loadChanges, loadResults } from "../lib/data.ts";
 import { summary } from "../lib/summary.ts";
 import { Comparison } from "./Comparison.tsx";
 import { Explorer } from "./Explorer.tsx";
+import { Failures } from "./Failures.tsx";
 import { Footer } from "./Footer.tsx";
 import { LanguageSwitch } from "./LanguageSwitch.tsx";
 import { Review } from "./Review.tsx";
@@ -37,6 +38,7 @@ export function Page({ lang }: { lang: Lang }) {
           changes={loadChanges()}
           lang={lang}
         />
+        <Failures results={results} lang={lang} />
       </main>
       <Footer results={results} lang={lang} />
     </>
