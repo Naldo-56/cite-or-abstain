@@ -487,7 +487,9 @@ def test_the_command_runs_a_system_that_searches(index, embedders, database_url,
     }
     text = written(index.runs)
     server = psycopg.conninfo.conninfo_to_dict(database_url)
-    for secret in ("planted_", "planted-", server["host"], server["password"], "postgresql:"):
+    # The password itself may be an ordinary word, found in the name of a system
+    password = (f"password={server['password']}", f":{server['password']}@")
+    for secret in ("planted_", server["host"], server["dbname"], *password, "postgresql:"):
         assert secret not in text
 
 
