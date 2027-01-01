@@ -1,7 +1,13 @@
+from dataclasses import replace
 from datetime import date
+from pathlib import Path
+
+import pytest
 
 from pipeline.chunk import chunk_sheet, chunk_sheets, split_line, split_sentences
-from pipeline.parse import Section, Sheet
+from pipeline.parse import Section, Sheet, parse_sheet
+
+FIXTURES = sorted((Path(__file__).parent / "fixtures" / "sheets").glob("*.xml"))
 
 
 def sheet(*sections, id="F1", notice=None) -> Sheet:
@@ -150,3 +156,87 @@ def test_short_sections_with_other_conditions_are_not_merged():
     one = sheet(section("Oui.", conditions=("CDI",)), section("Non.", conditions=("CDD",)))
 
     assert [passage.text for passage in chunk_sheet(one)] == ["Oui.", "Non."]
+
+
+def fixture(name) -> Sheet:
+    return parse_sheet((Path(__file__).parent / "fixtures" / "sheets" / f"{name}.xml").read_bytes())
+
+
+def sentence_runs(line) -> set[str]:
+    """The line and every run of whole sentences of it."""
+    sentences = split_sentences(line)
+    ends = range(len(sentences) + 1)
+    return {line} | {"".join(sentences[i:j]).strip() for i in ends for j in ends if i < j}
+
+
+def losses(sheet, max_chars=1200) -> list[str]:
+    """What the passages of each section leave out, or say that the section does not."""
+    problems = []
+    for number, part in enumerate(sheet.sections):
+        passages = chunk_sheet(replace(sheet, sections=(part,)), max_chars)
+        written = {line for passage in passages for line in passage.text.split("\n")}
+        allowed = set()
+        for line in part.text.split("\n"):
+            runs = sentence_runs(line)
+            allowed |= runs
+            found = written & runs
+            # A line cut in several: each of its sentences has to be in one of the pieces.
+            if line not in found and not all(
+                any(sentence.strip() in piece for piece in found)
+                for sentence in split_sentences(line)
+            ):
+                problems.append(f"{sheet.id} section {number}: lost {line!r}")
+        problems += [
+            f"{sheet.id} section {number}: invented {line!r}" for line in written - allowed
+        ]
+    return problems
+
+
+@pytest.mark.parametrize("max_chars", [1200, 300, 40])
+@pytest.mark.parametrize("path", FIXTURES, ids=lambda path: path.stem)
+def test_no_line_of_a_fixture_is_lost_or_changed(path, max_chars):
+    assert losses(parse_sheet(path.read_bytes()), max_chars) == []
+
+
+def test_the_same_fixtures_give_the_same_passages():
+    def run():
+        return chunk_sheets([parse_sheet(path.read_bytes()) for path in FIXTURES])
+
+    assert FIXTURES
+    assert run() == run()
+
+
+def test_each_trial_period_passage_keeps_its_case():
+    passages = chunk_sheet(fixture("F1643"))
+
+    def durations(case):
+        return [
+            p.text.split("\n")[0]
+            for p in passages
+            if p.conditions == ("CDI", case) and p.path[-1].startswith("Durée initiale")
+        ]
+
+    assert durations("Cadre") == [
+        "La durée maximale légale de la période d'essai initiale d'un CDI est de 4 mois."
+    ]
+    assert durations("Employé ou ouvrier") == [
+        "La durée maximale légale de la période d'essai initiale d'un CDI est de 2 mois."
+    ]
+
+
+def test_every_passage_of_an_abolished_rule_carries_the_warning():
+    passages = chunk_sheet(fixture("F37880"))
+    title = "Suppression des règles encadrant la vente en liquidation (liquidation de stocks)"
+
+    assert passages[0].path[0] == "Avertissement"
+    assert "Avertissement de la fiche" not in passages[0].context
+    assert all(f"Avertissement de la fiche : {title}" in p.context for p in passages[1:])
+
+
+def test_a_real_table_cut_in_parts_repeats_its_title():
+    title = "Barème kilométrique des voitures applicable en 2026"
+
+    parts = [p.text.split("\n") for p in chunk_sheet(fixture("F33814"), 400) if title in p.text]
+
+    assert len(parts) > 1
+    assert all(title in lines[:-1] for lines in parts)
