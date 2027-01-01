@@ -4,10 +4,11 @@ import json
 import logging
 import threading
 from collections.abc import Callable
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from api import reply
@@ -17,6 +18,8 @@ from assistant.systems import Kind, Outcome
 
 # A name that resolves to this computer but is not in the list is refused (DNS rebinding).
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+STATIC = Path(__file__).with_name("static")
+PAGE_FILES = {"/": "page.html", "/page.css": "page.css", "/page.js": "page.js"}
 # Enough for 500 characters, however they are escaped
 MAX_BODY_BYTES = 8192
 HEADERS = {
@@ -61,6 +64,9 @@ def create_app(answer: Callable[[str], Outcome], check_index: Callable[[], str |
         response.headers.update(HEADERS)
         return response
 
+    for path, name in PAGE_FILES.items():
+        app.get(path)(_file(STATIC / name))
+
     @app.get("/api/health")
     async def health():
         try:
@@ -90,6 +96,10 @@ def create_app(answer: Callable[[str], Outcome], check_index: Callable[[], str |
         return JSONResponse(body, 503 if outcome.kind is Kind.ERROR else 200)
 
     return app
+
+
+def _file(path: Path) -> Callable[[], FileResponse]:
+    return lambda: FileResponse(path)
 
 
 async def _question(request: Request) -> str:
