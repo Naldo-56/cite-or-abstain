@@ -50,16 +50,15 @@ Optional, in `.env` at the root (see `.env.example`).
 
 | Setting | Use |
 |---|---|
-| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | An OpenAI-compatible service that already runs. No model is pulled then, but the `ollama` container still starts, idle. |
+| `APP_LLM_BASE_URL`, `APP_LLM_MODEL`, `APP_LLM_API_KEY` | An OpenAI-compatible service that already runs. No model is pulled then, but the `ollama` container still starts, idle. |
 | `APP_DATABASE_URL` | Keep the index in another database (PostgreSQL with pgvector and unaccent). |
 | `APP_PORT` | Port of the page (8000). |
 
 Inside a container, `127.0.0.1` is the container: use `host.docker.internal` for a service on
 your computer. On Linux, that service must also listen on the Docker network, not only on
-`127.0.0.1`. A `.env` written to run the code outside Docker may hold such an address in
-`LLM_BASE_URL`.
+`127.0.0.1`. The same names without `APP_` are only for running the code outside Docker.
 
-Another `LLM_MODEL` or service gives answers that were never measured.
+Another model or service gives answers that were never measured.
 
 ## What it does and does not do
 
