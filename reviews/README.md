@@ -42,3 +42,15 @@ The file downloaded from the page.
 `mark` is `null` for a note written before a mark was chosen. `check` says how much is left,
 without naming any system, and may be run half-way. It succeeds only when everything is
 marked.
+
+## Scores
+
+```sh
+python -m tools.scores           # print them
+python -m tools.publish          # write web/data/results.json and the tables of the READMEs
+python -m tools.publish --check  # fail if a committed file differs from the saved files
+```
+
+Both need only the saved files. `marks.json` is counted when it is there, and otherwise
+`marks.sample.json`, with a warning that the scores are provisional. Neither is to be run by the
+person marking before their marks are saved.
