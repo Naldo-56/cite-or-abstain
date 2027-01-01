@@ -54,7 +54,7 @@ class System(Protocol):
 
 
 class WarmUpFailed(Exception):
-    """The model did not answer before the first question: nothing was written."""
+    """The model or the search failed before the first question: nothing was written."""
 
 
 class Refused(Exception):
@@ -85,18 +85,23 @@ def run(
     *,
     model: Model,
     warm_up_model: Model | None = None,
+    searcher: Searcher | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> Path:
     """Record one run in a new folder inside `folder`, and return it.
 
     `model` must be the one the system uses. `warm_up_model` is the same one with more time to
-    answer, when given. An interruption propagates and leaves the run marked incomplete.
+    answer, when given. `searcher` is the one the system uses, if it searches. An interruption
+    propagates and leaves the run marked incomplete.
     """
     # Checked before anything is written: these are mistakes in the file, not results.
     cleaned = [(question.id, clean_question(question.question)) for question in questions]
     if len({identifier for identifier, _ in cleaned}) != len(cleaned):
         raise ValueError("two questions have the same id")
 
+    # The search first: it is the quicker one to fail.
+    if searcher is not None:
+        _warm_up_search(searcher)
     _warm_up(warm_up_model or model)
 
     started = now()
@@ -157,6 +162,16 @@ def _warm_up(model: Model) -> None:
     except Exception as error:  # noqa: BLE001 - any failure stops before the run
         kind = type(error).__name__
         raise WarmUpFailed(f"the warm-up call to the model failed: {kind}") from None
+
+
+def _warm_up_search(searcher: Searcher) -> None:
+    """The first search is slower than the others: it must not be a measured one."""
+    try:
+        searcher.search(WARM_UP_QUESTION)
+    except SearchUnavailable as error:
+        raise WarmUpFailed(f"the warm-up search failed: {error}") from None
+    except Exception as error:  # noqa: BLE001 - any failure stops before the run
+        raise WarmUpFailed(f"the warm-up search failed: {type(error).__name__}") from None
 
 
 def _ask(system: System, identifier: str, question: str) -> tuple[Result, str | None]:
@@ -300,7 +315,7 @@ def _start(args: argparse.Namespace) -> Path:
     searches = args.system != "model-alone"
     settings = load_settings(env_file=ROOT / ".env", require_database=searches)
     model = HttpModel(settings, TIMEOUT_SECONDS, MAX_TOKENS, SEED)
-    search = None
+    searcher = search = None
     prompt, schema = SYSTEM_WITHOUT_DOCUMENTS, SCHEMA_WITHOUT_DOCUMENTS
     if not searches:
         system = ModelAlone(model)
@@ -334,7 +349,15 @@ def _start(args: argparse.Namespace) -> Path:
         commit=commit,
     )
     warm_up_model = HttpModel(settings, WARM_UP_TIMEOUT_SECONDS, MAX_TOKENS, SEED)
-    return run(system, questions, RUNS, metadata, model=model, warm_up_model=warm_up_model)
+    return run(
+        system,
+        questions,
+        RUNS,
+        metadata,
+        model=model,
+        warm_up_model=warm_up_model,
+        searcher=searcher,
+    )
 
 
 def _read_questions(path: Path, name: str) -> tuple[Question, ...]:

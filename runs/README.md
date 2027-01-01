@@ -25,10 +25,11 @@ The systems are `model-alone`, `basic-rag` and `cite-or-abstain`.
 | `threshold` | only for `cite-or-abstain`, otherwise `null` |
 | `search` | search settings and index information (keys below), `null` for `model-alone` |
 | `commit` | `hash` of the code, and `uncommitted`: whether the tree had changes (new files in `runs/` aside) |
-| `warm_up` | whether the model was called once, unmeasured and with a longer timeout, before the first question |
+| `warm_up` | whether the model was called once, unmeasured and with a longer timeout, before the first question; `basic-rag` and `cite-or-abstain` then also made one unmeasured search before it |
 | `complete` | `false` if the run stopped before the last question |
 
-The keys of `search` (`--candidates`, `--limit`, `--rrf-constant` and `--device` set them):
+The keys of `search` (`--candidates`, `--limit`, `--rrf-constant` and `--device` set the four
+that can be chosen):
 
 | key | meaning |
 | --- | --- |

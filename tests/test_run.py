@@ -536,6 +536,45 @@ def test_search_settings_out_of_range_stop_the_command(index, embedders, capsys,
     assert not index.runs.exists()
 
 
+@pytest.mark.parametrize("system", SEARCHING)
+def test_one_unmeasured_search_comes_before_the_first_question(index, embedders, system):
+    assert index.run(*threshold_of(system), system=system) == 0
+
+    assert embedders.questions == [command.WARM_UP_QUESTION, "Une question ?"]
+    assert len(only_run(index).results) == 1
+
+
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [
+        (SearchUnavailable("unreachable"), "the warm-up search failed: unreachable"),
+        (RuntimeError(SECRET), "the warm-up search failed: RuntimeError"),
+    ],
+)
+def test_a_failed_warm_up_search_stops_the_command(index, embedders, capsys, failure, message):
+    embedders.failure = failure
+
+    search_fails(index, capsys, message, "basic-rag")
+
+
+def test_an_index_of_another_dimension_stops_the_command(index, embedders, capsys):
+    embedders.dimension = 8
+
+    search_fails(index, capsys, "built with another embedding model", "basic-rag")
+
+
+def test_a_failed_warm_up_search_does_not_call_the_model(tmp_path):
+    model = FakeModel([])
+    searcher = FakeSearcher(SearchUnavailable("unreachable"))
+    system = BasicRag(model, searcher)
+
+    with pytest.raises(WarmUpFailed, match="warm-up search"):
+        run(system, questions(), tmp_path / "runs", METADATA, model=model, searcher=searcher)
+
+    assert model.received == []
+    assert not (tmp_path / "runs").exists()
+
+
 def search_fails(setup, capsys, message, system):
     assert setup.run(*threshold_of(system), system=system) == 1
 
