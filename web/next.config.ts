@@ -9,7 +9,7 @@ const config: NextConfig = {
   basePath,
   env: { BASE_PATH: basePath },
   agentRules: false,
-  experimental: { globalNotFound: true },
+  experimental: { globalNotFound: true, turbopackFileSystemCacheForBuild: false },
 };
 
 export default config;
