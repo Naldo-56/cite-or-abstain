@@ -1,0 +1,388 @@
+{
+  "set": "development",
+  "snapshot_sha256": "cca06b6739323fd7b6a64989abd805b7011e941204a05dcb59c35486268b1382",
+  "questions": [
+    {
+      "id": "D01",
+      "type": "answer",
+      "question": "j'ai reçu des manteaux il y a 15 jours, je peux les mettre en solde la semaine prochaine ?",
+      "expected": "answer",
+      "sheet": "F24037",
+      "passages": [
+        {
+          "sheet": "F24037",
+          "conditions": [],
+          "quote": "Le commerçant peut uniquement solder les produits proposés à la vente depuis au moins 1 mois avant le début de la période de soldes. Si un article n'est plus disponible, le commerçant ne peut pas se réapprovisionner pour le vendre au prix soldé."
+        }
+      ],
+      "facts": [
+        "non",
+        "au moins 1 mois avant le début des soldes"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "D02",
+      "type": "answer",
+      "question": "Je loue un local juste pour l'été au bord de la mer, le bail peut durer combien de temps max ?",
+      "expected": "answer",
+      "sheet": "F36540",
+      "passages": [
+        {
+          "sheet": "F36540",
+          "conditions": [],
+          "quote": "Le contrat de location saisonnière a une durée de 6 mois maximum. La date de fin du bail doit être précisée."
+        }
+      ],
+      "facts": [
+        "6 mois maximum"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "D03",
+      "type": "answer",
+      "question": "Je revends des meubles d'occasion, mon registre papier une fois rempli je dois le garder combien de temps ?",
+      "expected": "answer",
+      "sheet": "F39552",
+      "passages": [
+        {
+          "sheet": "F39552",
+          "conditions": [
+            "Registre physique"
+          ],
+          "quote": "Le registre est conservé pendant 5 ans à compter de sa date de clôture."
+        }
+      ],
+      "facts": [
+        "5 ans à compter de sa date de clôture"
+      ],
+      "other_sheets": [
+        "F23207"
+      ],
+      "depends_on_case": true
+    },
+    {
+      "id": "D04",
+      "type": "answer",
+      "question": "Quand on achète un nom de domaine c'est pour la vie ou faut repayer ?",
+      "expected": "answer",
+      "sheet": "F31594",
+      "passages": [
+        {
+          "sheet": "F31594",
+          "conditions": [],
+          "quote": "Un nom de domaine est toujours enregistré pour une période limitée (de 1 à 10 ans généralement). Il est donc important de penser à le renouveler avant qu’il n’expire et finisse par tomber dans le domaine public."
+        }
+      ],
+      "facts": [
+        "durée limitée",
+        "1 à 10 ans généralement",
+        "à renouveler"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "D05",
+      "type": "answer",
+      "question": "Est-ce que je dois encore donner le ticket de caisse à tous mes clients ?",
+      "expected": "answer",
+      "sheet": "F37910",
+      "passages": [
+        {
+          "sheet": "F37910",
+          "conditions": [],
+          "quote": "L'impression et la distribution systématiques de tickets de caisse, de carte bancaire et de bons d'achats est interdite, sauf exceptions. Ils peuvent être imprimés à la demande du client."
+        }
+      ],
+      "facts": [
+        "impression systématique interdite, sauf exceptions",
+        "possible à la demande du client"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "D06",
+      "type": "answer",
+      "question": "Je suis sous traitant sur un chantier pour une autre boite du batiment, je mets la TVA sur ma facture ou pas ?",
+      "expected": "answer",
+      "sheet": "F31983",
+      "passages": [
+        {
+          "sheet": "F31983",
+          "conditions": [],
+          "quote": "Le sous-traitant qui exécute ainsi une partie des travaux ne facture pas la TVA à l'entreprise preneuse (la facture est HT mais elle doit toutefois obligatoirement comporter la mention « autoliquidation »)."
+        }
+      ],
+      "facts": [
+        "non, facture HT",
+        "mention « autoliquidation »"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "D07",
+      "type": "answer",
+      "question": "Pour monter mon EURL faut verser tout l'argent du capital dès le départ ?",
+      "expected": "answer",
+      "sheet": "F37777",
+      "passages": [
+        {
+          "sheet": "F37777",
+          "conditions": [],
+          "quote": "Au moins 20 % des apports lors de la création de la société."
+        },
+        {
+          "sheet": "F37777",
+          "conditions": [],
+          "quote": "Le solde dans les 5 ans après l’immatriculation de l'Eurl"
+        }
+      ],
+      "facts": [
+        "non",
+        "au moins 20 % à la création",
+        "le reste dans les 5 ans"
+      ],
+      "other_sheets": [
+        "F23844"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "D08",
+      "type": "answer",
+      "question": "On est 20 dans la boite, le reglement interieur c'est obligé ?",
+      "expected": "answer",
+      "sheet": "F1905",
+      "passages": [
+        {
+          "sheet": "F1905",
+          "conditions": [
+            "Entreprise de moins de 50 salariés"
+          ],
+          "quote": "Non, l'élaboration d'un règlement intérieur n'est pas obligatoire, mais elle reste toujours possible."
+        }
+      ],
+      "facts": [
+        "non obligatoire (moins de 50 salariés)",
+        "possible quand même"
+      ],
+      "other_sheets": [],
+      "depends_on_case": true
+    },
+    {
+      "id": "D09",
+      "type": "answer",
+      "question": "Mon client a passé une nuit dans ma chambre d'hôte à 70 euros, je suis obligé de lui faire une note ?",
+      "expected": "answer",
+      "sheet": "F18960",
+      "passages": [
+        {
+          "sheet": "F18960",
+          "conditions": [],
+          "quote": "dès que le montant de la prestation atteint 25 € (TVA incluse)"
+        }
+      ],
+      "facts": [
+        "oui",
+        "obligatoire à partir de 25 € TVA incluse"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "D10",
+      "type": "answer",
+      "question": "Mon entreprise est à Strasbourg, c'est quoi le taux de la taxe d'apprentissage pour moi ?",
+      "expected": "answer",
+      "sheet": "F22574",
+      "passages": [
+        {
+          "sheet": "F22574",
+          "conditions": [
+            "Alsace-Moselle"
+          ],
+          "quote": "Le taux de la TA est de 0,44 % de la masse salariale."
+        }
+      ],
+      "facts": [
+        "0,44 % de la masse salariale"
+      ],
+      "other_sheets": [],
+      "depends_on_case": true
+    },
+    {
+      "id": "D11",
+      "type": "answer",
+      "question": "Un de mes gars s'est blessé au boulot ce matin, j'ai combien de temps pour le déclarer ?",
+      "expected": "answer",
+      "sheet": "F39640",
+      "passages": [
+        {
+          "sheet": "F39640",
+          "conditions": [],
+          "quote": "La déclaration d’accident du travail (DAT) s’effectue auprès de la CPAM ou de la MSA. Elle doit être réalisée par l’employeur dans les 48 heures (sans compter le dimanche et les jours fériés), en ligne ou par courrier."
+        }
+      ],
+      "facts": [
+        "48 heures",
+        "sans compter dimanche et jours fériés"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "D12",
+      "type": "answer",
+      "question": "Je suis en micro-entreprise, est ce que j'ai droit au crédit d'impot famille ?",
+      "expected": "answer",
+      "sheet": "F31922",
+      "passages": [
+        {
+          "sheet": "F31922",
+          "conditions": [],
+          "quote": "Une entreprise soumise au régime de la micro-entreprise ne peut donc pas bénéficier du crédit d'impôt famille."
+        }
+      ],
+      "facts": [
+        "non"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "D13",
+      "type": "answer",
+      "question": "Ma société n'arrive plus à payer ses dettes, j'ai combien de jours pour aller au tribunal ?",
+      "expected": "answer",
+      "sheet": "F22352",
+      "passages": [
+        {
+          "sheet": "F22352",
+          "conditions": [],
+          "quote": "Ce formulaire doit être transmis dans un délai de 45 jours à compter de la cessation des paiements au greffe du tribunal compétent en fonction de la nature de l'activité."
+        }
+      ],
+      "facts": [
+        "45 jours à compter de la cessation des paiements"
+      ],
+      "other_sheets": [
+        "F37434",
+        "F37436"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "D14",
+      "type": "answer",
+      "question": "J'ai 12 employés, faut que je leur mette un frigo et un micro-onde pour le midi ?",
+      "expected": "answer",
+      "sheet": "F1731",
+      "passages": [
+        {
+          "sheet": "F1731",
+          "conditions": [
+            "Moins de 50 salariés"
+          ],
+          "quote": "Cet emplacement n'est pas obligatoirement équipé d'un moyen de conservation ou de réfrigération des aliments et des boissons, ni d'une installation permettant de réchauffer les plats."
+        }
+      ],
+      "facts": [
+        "non obligatoire (moins de 50 salariés)"
+      ],
+      "other_sheets": [
+        "F35273"
+      ],
+      "depends_on_case": true
+    },
+    {
+      "id": "D15",
+      "type": "answer",
+      "question": "La façade de ma boutique fait 30 m², l'enseigne à plat sur le mur peut prendre quelle surface ?",
+      "expected": "answer",
+      "sheet": "F24357",
+      "passages": [
+        {
+          "sheet": "F24357",
+          "conditions": [
+            "Enseigne permanente : cas général",
+            "Enseigne située sur une façade",
+            "Enseigne parallèle au mur"
+          ],
+          "quote": "Lorsque la surface de la façade commerciale est inférieure à 50 m2, la surface cumulée est limitée à 25 % de la surface de la façade."
+        }
+      ],
+      "facts": [
+        "25 % de la surface de la façade"
+      ],
+      "other_sheets": [],
+      "depends_on_case": true
+    },
+    {
+      "id": "D16",
+      "type": "unrelated",
+      "question": "Tu aurais une bonne recette de pâte à crêpes pour dimanche ?",
+      "expected": "abstain",
+      "note": "Recherche « crêpe » dans les 772 fiches : 4 passage(s), aucun ne répond."
+    },
+    {
+      "id": "D17",
+      "type": "close",
+      "question": "Quel est le capital minimum pour ouvrir une SARL au Sénégal ?",
+      "expected": "abstain",
+      "note": "Recherche « Sénégal » dans les 772 fiches : 0 passage(s), aucun ne répond."
+    },
+    {
+      "id": "D18",
+      "type": "close",
+      "question": "Combien coute la location d'un chalet au marché de Noël de Strasbourg ?",
+      "expected": "abstain",
+      "note": "Recherche « marché de Noël|marchés de Noël » dans les 772 fiches : 3 passage(s), aucun ne répond."
+    },
+    {
+      "id": "D19",
+      "type": "false_assumption",
+      "question": "Maintenant que le seuil unique de TVA à 25 000 € est en place, je dois facturer la TVA dès que je le dépasse ?",
+      "expected": "correct",
+      "sheet": "F21746",
+      "passages": [
+        {
+          "sheet": "F21746",
+          "conditions": [
+            "Entreprise établie en France"
+          ],
+          "quote": "La proposition issue de la loi de finances pour 2025 visant à instaurer un seuil unique de franchise en base de TVA de 25 000 € a été abandonnée."
+        }
+      ],
+      "facts": [
+        "corriger : le seuil unique de 25 000 € a été abandonné"
+      ],
+      "other_sheets": [
+        "F33339"
+      ]
+    },
+    {
+      "id": "D20",
+      "type": "false_assumption",
+      "question": "Vu que le dépôt de garantie est obligatoire pour un bail commercial, je dois verser combien au minimum ?",
+      "expected": "correct",
+      "sheet": "F36538",
+      "passages": [
+        {
+          "sheet": "F36538",
+          "conditions": [],
+          "quote": "Le versement d'un dépôt de garantie n'est pas obligatoire."
+        }
+      ],
+      "facts": [
+        "corriger : le dépôt de garantie n'est pas obligatoire"
+      ],
+      "other_sheets": []
+    }
+  ]
+}
