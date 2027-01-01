@@ -4,10 +4,12 @@ from datetime import date
 import pytest
 
 from assistant.answer import SCHEMA_WITH_DOCUMENTS, SCHEMA_WITHOUT_DOCUMENTS, Statement
+from assistant.decision import Rejected
 from assistant.model import FakeModel, ModelError, ModelUnavailable
 from assistant.prompt import EmptyQuestion, QuestionTooLong, with_documents, without_documents
+from assistant.quote_check import QuoteReason
 from assistant.retrieval import SearchResult, SearchUnavailable
-from assistant.systems import BasicRag, Kind, ModelAlone, Outcome, Reason
+from assistant.systems import BasicRag, CiteOrAbstain, Kind, ModelAlone, Outcome, Reason
 from pipeline.passages import Passage
 
 QUESTION = "Quel est le seuil de la franchise ?"
@@ -206,3 +208,119 @@ def test_errors_after_the_search_keep_the_passages(model_reply, reason):
 
     assert (outcome.kind, outcome.reason) == (Kind.ERROR, reason)
     assert outcome.search == searcher.result
+
+
+def cite(model, result=None, threshold=0.5):
+    return CiteOrAbstain(model, FakeSearcher(result or found()), threshold)
+
+
+def test_the_threshold_has_no_default():
+    with pytest.raises(TypeError):
+        CiteOrAbstain(FakeModel([]), FakeSearcher(found()))
+
+
+def test_cite_or_abstain_answers_with_a_proven_statement():
+    model = FakeModel([reply(statement())])
+
+    outcome = cite(model).answer(QUESTION)
+
+    assert outcome.kind is Kind.ANSWER
+    assert outcome.reason is None
+    assert outcome.statements == (Statement(**statement()),)
+    assert outcome.rejected == ()
+    assert outcome.search == found()
+    assert outcome.completion is not None
+
+
+def test_basic_rag_and_cite_or_abstain_send_the_same_messages():
+    result = found(passage(), passage("Autre texte « cité ».", "Règles modifiées."))
+    basic_model, cite_model = FakeModel([reply(statement())]), FakeModel([reply(statement())])
+    basic_searcher, cite_searcher = FakeSearcher(result), FakeSearcher(result)
+    question = f" {QUESTION}\x00\t"
+
+    BasicRag(basic_model, basic_searcher).answer(question)
+    CiteOrAbstain(cite_model, cite_searcher, 0.5).answer(question)
+
+    assert basic_model.received == cite_model.received
+    assert basic_searcher.questions == cite_searcher.questions == [QUESTION]
+
+
+@pytest.mark.parametrize("similarity", [0.49, -0.2, float("nan")])
+def test_below_the_threshold_the_model_is_not_called(similarity):
+    model = FakeModel([])
+    result = found(similarity=similarity)
+
+    outcome = cite(model, result).answer(QUESTION)
+
+    # The closest passages are kept: the page shows them.
+    assert outcome == Outcome(Kind.ABSTENTION, Reason.BELOW_THRESHOLD, search=result)
+    assert model.received == []
+
+
+def test_a_similarity_equal_to_the_threshold_passes():
+    model = FakeModel([reply(statement())])
+
+    outcome = cite(model, found(similarity=0.5)).answer(QUESTION)
+
+    assert outcome.kind is Kind.ANSWER
+
+
+def test_nothing_found_comes_before_the_threshold():
+    model = FakeModel([])
+
+    outcome = cite(model, NOTHING).answer(QUESTION)
+
+    assert outcome == Outcome(Kind.ABSTENTION, Reason.NOTHING_FOUND, search=NOTHING)
+    assert model.received == []
+
+
+def test_cite_or_abstain_abstains_when_insufficient_whatever_the_statements():
+    outcome = cite(FakeModel([reply(statement(), result="insufficient")])).answer(QUESTION)
+
+    assert (outcome.kind, outcome.reason) == (Kind.ABSTENTION, Reason.MODEL_INSUFFICIENT)
+    assert outcome.statements == outcome.rejected == ()
+
+
+def test_failed_checks_abstain_and_record_why():
+    wrong = statement(text="Le seuil est de 39 000 €.")
+
+    outcome = cite(FakeModel([reply(statement(), wrong)])).answer(QUESTION)
+
+    assert (outcome.kind, outcome.reason) == (Kind.ABSTENTION, Reason.CHECKS_FAILED)
+    assert outcome.statements == ()
+    assert outcome.rejected == (Rejected(Statement(**wrong), QuoteReason.OK, ("39 000 €",)),)
+    assert outcome.search == found()
+    assert outcome.completion.text == reply(statement(), wrong)
+
+
+def test_an_unneeded_failure_is_dropped_from_the_answer():
+    extra = statement("une citation inventée ici", "Autre chose.", needed=False)
+
+    outcome = cite(FakeModel([reply(statement(), extra)])).answer(QUESTION)
+
+    assert outcome.kind is Kind.ANSWER
+    assert outcome.statements == (Statement(**statement()),)
+    assert outcome.rejected == (Rejected(Statement(**extra), QuoteReason.NOT_FOUND, ()),)
+
+
+def test_search_unavailable_is_an_error_for_cite_or_abstain():
+    result = SearchUnavailable("the database is unreachable")
+
+    outcome = cite(FakeModel([]), result).answer(QUESTION)
+
+    assert (outcome.kind, outcome.reason) == (Kind.ERROR, Reason.SEARCH_UNAVAILABLE)
+
+
+@pytest.mark.parametrize(
+    ("model_reply", "reason"),
+    [
+        (ModelUnavailable("down"), Reason.MODEL_UNAVAILABLE),
+        (ModelError("refused"), Reason.MODEL_ERROR),
+        ("pas du JSON", Reason.INVALID_REPLY),
+    ],
+)
+def test_a_failure_is_never_an_abstention(model_reply, reason):
+    outcome = cite(FakeModel([model_reply])).answer(QUESTION)
+
+    assert (outcome.kind, outcome.reason) == (Kind.ERROR, reason)
+    assert outcome.search == found()

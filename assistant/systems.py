@@ -3,7 +3,7 @@
 Only the failures listed here become an error outcome: anything else is a bug and propagates.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 
 from assistant.answer import (
@@ -14,6 +14,7 @@ from assistant.answer import (
     Statement,
     parse_reply,
 )
+from assistant.decision import Rejected, decide
 from assistant.model import Completion, Messages, Model, ModelError, ModelUnavailable
 from assistant.prompt import clean_question, with_documents, without_documents
 from assistant.retrieval import Searcher, SearchResult, SearchUnavailable
@@ -30,7 +31,9 @@ class Reason(Enum):
 
     # Abstentions
     NOTHING_FOUND = "nothing_found"
+    BELOW_THRESHOLD = "below_threshold"
     MODEL_INSUFFICIENT = "model_insufficient"
+    CHECKS_FAILED = "checks_failed"
     # Errors
     SEARCH_UNAVAILABLE = "search_unavailable"
     MODEL_UNAVAILABLE = "model_unavailable"
@@ -45,6 +48,7 @@ class Outcome:
     kind: Kind
     reason: Reason | None = None  # None for an answer
     statements: tuple[Statement, ...] = ()  # what the user is shown
+    rejected: tuple[Rejected, ...] = ()
     search: SearchResult | None = None
     completion: Completion | None = None  # None when the model was not called or failed
     detail: str | None = None  # errors only
@@ -73,6 +77,38 @@ class BasicRag:
         if isinstance(search, Outcome):
             return search
         return _ask_with_passages(self.model, question, search)
+
+
+@dataclass(frozen=True)
+class CiteOrAbstain:
+    """System C: relevance threshold, then checks in code on what the model says."""
+
+    model: Model
+    searcher: Searcher
+    threshold: float  # no default: it is chosen on the development questions
+
+    def answer(self, question: str) -> Outcome:
+        question = clean_question(question)
+        search = _search(self.searcher, question)
+        if isinstance(search, Outcome):
+            return search
+        # Written so that a similarity that cannot be compared (NaN) does not pass.
+        if not search.similarity >= self.threshold:
+            return Outcome(Kind.ABSTENTION, Reason.BELOW_THRESHOLD, search=search)
+
+        outcome = _ask_with_passages(self.model, question, search)
+        if outcome.kind is not Kind.ANSWER:
+            return outcome
+        decision = decide(outcome.statements, search.passages)
+        if not decision.kept:
+            return replace(
+                outcome,
+                kind=Kind.ABSTENTION,
+                reason=Reason.CHECKS_FAILED,
+                statements=(),
+                rejected=decision.rejected,
+            )
+        return replace(outcome, statements=decision.kept, rejected=decision.rejected)
 
 
 # B and C both go through the two functions below, so that they see the same search and prompt.
