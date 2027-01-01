@@ -45,6 +45,7 @@ writes nothing if there is any problem.
 
 A test is only worth something if the assistant was not tuned on it. The test questions stay
 secret until the official run, and only their SHA-256 is published first, in `test.sha256`.
+CI fails if `test.json` is in this directory without it.
 Once the file is published, anyone can verify that it is the one that was frozen:
 
 ```sh

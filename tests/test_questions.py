@@ -418,6 +418,8 @@ def check_directory(directory):
         if path not in (development, test)
     ]
     published = test if test.exists() else None
+    if published and not (directory / "test.sha256").exists():
+        problems.append("test.json: published before its hash, test.sha256")
     if development.exists():
         return problems + tool.check(development, published, None)[0]
     frozen = check_frozen(test, directory / "test.sha256")
@@ -438,7 +440,11 @@ def test_directory_check_covers_every_state(tmp_path, hash_path):
     development, test = two_sets(tmp_path)
     directory.mkdir()
     test = test.rename(directory / "test.json")
-    assert check_directory(directory) == []
+    unhashed = ["test.json: published before its hash, test.sha256"]
+    assert check_directory(directory) == unhashed
+    development = development.rename(directory / "dev.json")
+    assert check_directory(directory) == unhashed
+    development = development.rename(tmp_path / "dev.json")
     assert freeze(development, test) == 0
     development.rename(directory / "dev.json")
     assert check_directory(directory) == []
