@@ -3,7 +3,7 @@
 Each function runs in its own transaction, or joins the one the caller has open.
 """
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 
 import psycopg
 from psycopg import sql
@@ -130,8 +130,7 @@ def replace_all(
             list(passage.conditions),
             passage.text,
             passage.context,
-            # Not every version of Passage has a notice
-            getattr(passage, "notice", None),
+            passage.notice,
             _vector(vector),
         )
         for passage, vector in zip(passages, vectors)
@@ -245,13 +244,12 @@ def _create_search_config(conn: psycopg.Connection) -> None:
 def _hits(conn: psycopg.Connection, query: sql.Composed, parameters: dict) -> list[Hit]:
     with conn.transaction():
         rows = conn.execute(query, parameters).fetchall()
-    known = {field.name for field in fields(Passage)}
     hits = []
     for *values, score in rows:
         record = dict(zip(_COLUMNS, values))
         record["path"] = tuple(record["path"])
         record["conditions"] = tuple(record["conditions"])
-        hits.append(Hit(Passage(**{k: v for k, v in record.items() if k in known}), float(score)))
+        hits.append(Hit(Passage(**record), float(score)))
     return hits
 
 

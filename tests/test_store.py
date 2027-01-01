@@ -1,4 +1,4 @@
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from datetime import date
 
 import psycopg
@@ -151,20 +151,13 @@ def test_search_by_meaning_breaks_ties_on_the_id(store):
     assert [hit.passage.id for hit in hits] == ["F1:0001", "F1:0002"]
 
 
-@dataclass(frozen=True)
-class NoticedPassage(Passage):
-    notice: str | None = None
-
-
 @pytest.mark.parametrize("notice", ["Les règles ont changé.", None])
-def test_the_notice_of_a_passage_is_stored_and_returned(store, monkeypatch, notice):
-    # The subclass stands for a Passage with a notice field
-    monkeypatch.setattr("pipeline.store.Passage", NoticedPassage)
-    build(store, [NoticedPassage(**vars(passage()) | {"notice": notice})])
+def test_the_notice_of_a_passage_is_stored_and_returned(store, notice):
+    build(store, [passage(notice=notice)])
 
-    (hit,) = search_by_meaning(store, FakeEmbedder(16).embed_query("Le texte"), limit=1)
+    [hit] = search_by_keywords(store, "texte", 5)
 
-    assert hit.passage.notice == notice
+    assert hit.passage == passage(notice=notice)
 
 
 def found(store, query, limit=10):
