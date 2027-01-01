@@ -118,3 +118,20 @@ class HttpModel:
         if not isinstance(text, str):
             raise ModelError("malformed reply from the model service")
         return Completion(text, model, seconds, prompt_tokens, completion_tokens, finish_reason)
+
+
+class FakeModel:
+    """Give fixed texts, or raise the given errors, in order. For tests."""
+
+    name = "fake"
+
+    def __init__(self, replies: Sequence[str | Exception]) -> None:
+        self._replies = list(replies)
+        self.received: list[list[dict[str, str]]] = []
+
+    def complete(self, messages: Messages, schema: dict) -> Completion:
+        self.received.append([dict(message) for message in messages])
+        reply = self._replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return Completion(reply, self.name, 0.0, None, None, "stop")

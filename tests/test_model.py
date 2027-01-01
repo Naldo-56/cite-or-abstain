@@ -6,7 +6,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from assistant.model import Completion, HttpModel, ModelError, ModelUnavailable
+from assistant.model import (
+    Completion,
+    FakeModel,
+    HttpModel,
+    ModelError,
+    ModelUnavailable,
+)
 from assistant.settings import Settings
 
 KEY = "sk-very-secret-0123"
@@ -207,3 +213,17 @@ def test_unusable_settings_do_not_show_the_key(service, url, key):
 
 def test_repr_hides_the_key():
     assert KEY not in repr(model("http://127.0.0.1/v1"))
+
+
+def test_fake_model_replies_in_order_and_keeps_the_messages():
+    fake = FakeModel(["un", ModelUnavailable("down"), "deux"])
+    messages = [{"role": "user", "content": "Bonjour"}]
+
+    assert fake.complete(messages, SCHEMA).text == "un"
+    messages[0]["content"] = "changed afterwards"
+    with pytest.raises(ModelUnavailable):
+        fake.complete(messages, SCHEMA)
+    assert fake.complete(MESSAGES, SCHEMA).text == "deux"
+
+    assert fake.received[0] == [{"role": "user", "content": "Bonjour"}]
+    assert fake.received[2] == MESSAGES
