@@ -16,6 +16,24 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      db:
+        image: pgvector/pgvector:1.0.0-pg19-trixie
+        env:
+          POSTGRES_USER: cite
+          # Throwaway database of one CI run
+          POSTGRES_PASSWORD: cite
+          POSTGRES_DB: cite
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U cite -d cite"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Set here, so the database tests fail rather than skip if it is unreachable
+      TEST_DATABASE_URL: postgresql://cite:cite@127.0.0.1:5432/cite
     steps:
       - uses: actions/checkout@v7
       # setup-uv publishes no moving major tag, so the full version is needed
@@ -26,3 +44,30 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
+      - run: uv run python -m tools.publish --check
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

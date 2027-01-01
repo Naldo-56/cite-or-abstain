@@ -4,7 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from assistant.settings import VARIABLES, Settings, SettingsError, load_settings
+from assistant.settings import (
+    VARIABLES,
+    Settings,
+    SettingsError,
+    load_database_url,
+    load_settings,
+)
 
 ENV = {
     "DATABASE_URL": "postgresql://localhost/assistant",
@@ -48,6 +54,16 @@ def test_names_every_missing_or_blank_variable():
     for name in ("DATABASE_URL", "LLM_BASE_URL", "LLM_MODEL"):
         assert name in message
     assert "secret-key" not in message
+
+
+def test_the_database_url_can_be_left_out_by_a_caller_that_never_searches():
+    env = {name: value for name, value in ENV.items() if name != "DATABASE_URL"}
+
+    assert load_settings(env, require_database=False).database_url == ""
+    with pytest.raises(SettingsError, match="DATABASE_URL"):
+        load_settings(env)
+    with pytest.raises(SettingsError, match="LLM_BASE_URL, LLM_MODEL"):
+        load_settings({}, require_database=False)
 
 
 def test_api_key_is_not_in_repr():
@@ -103,10 +119,22 @@ def test_does_not_modify_os_environ(tmp_path):
     assert dict(os.environ) == before
 
 
+def test_database_url_does_not_require_the_model_settings():
+    url = "postgresql://localhost/assistant"
+
+    assert load_database_url({"DATABASE_URL": url}) == url
+
+
+def test_a_blank_database_url_is_missing():
+    with pytest.raises(SettingsError, match="DATABASE_URL"):
+        load_database_url({"DATABASE_URL": " "})
+
+
 def test_env_example_lists_every_variable_without_values():
     example = Path(__file__).parent.parent / ".env.example"
     lines = example.read_text(encoding="utf-8").splitlines()
     entries = [line.split("=", 1) for line in lines if line and not line.startswith("#")]
 
-    assert sorted(name for name, _ in entries) == sorted(VARIABLES)
+    compose_variables = ("POSTGRES_PASSWORD", "POSTGRES_PORT", "APP_DATABASE_URL", "APP_PORT")
+    assert sorted(name for name, _ in entries) == sorted(VARIABLES + compose_variables)
     assert all(value == "" for _, value in entries)

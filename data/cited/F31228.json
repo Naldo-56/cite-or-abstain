@@ -1,0 +1,44 @@
+{
+  "id": "F31228",
+  "title": "Gérer les cookies et autres traceurs sur le site internet d’une entreprise",
+  "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F31228",
+  "updated": "2026-10-13",
+  "notice": null,
+  "sections": [
+    {
+      "path": [
+        "Introduction"
+      ],
+      "conditions": [],
+      "text": "Les cookies et autres traceurs permettent notamment d’assurer le fonctionnement d’un site internet, de mesurer sa fréquentation ou d’afficher des publicités ciblées. L’entreprise doit identifier ceux qu’elle utilise, informer les internautes et recueillir leur consentement lorsque celui-ci est nécessaire, par exemple au moyen d’un bandeau de consentement de cookies."
+    },
+    {
+      "path": [
+        "Identifier les cookies et autres traceurs utilisés"
+      ],
+      "conditions": [],
+      "text": "Pour utiliser des cookies et autres traceurs sur son site, l’entreprise doit respecter certaines obligations d’information, notamment celles relatives aux mentions obligatoires du site internet.\nL’utilisation de certains cookies et autres traceurs implique également de respecter des obligations en matière de protection des données personnelles (RGPD), notamment en matière d’information des internautes et de recueil du consentement au traitement de leurs données personnelles.\nPour cela, l’entreprise doit commencer par recenser les cookies et autres traceurs utilisés sur son site et déterminer leur finalité.\nUn cookie est un petit fichier enregistré sur l’ordinateur, le smartphone ou la tablette de l’internaute lors de la consultation d’un site internet. Les cookies constituent l’un des principaux types de traceurs, terme plus large qui désigne les dispositifs permettant d’enregistrer ou de lire des informations sur l’appareil utilisé pour consulter un site.\nLes cookies peuvent notamment être distingués selon leur finalité et leur origine :\n- Cookies techniques ou nécessaires : ils permettent au site de fonctionner correctement ou de fournir un service demandé par l’internaute. Par exemple, ils peuvent permettre de conserver les articles ajoutés à un panier, de maintenir une connexion à un compte client ou de mémoriser le choix de la langue du site.\n- Cookies de mesure d’audience ou statistiques : ils permettent de mesurer la fréquentation et l’utilisation du site. Par exemple, ils peuvent permettre de connaître le nombre de visiteurs, les pages les plus consultées ou le nombre de visites sur une période donnée.\n- Cookies publicitaires ou de tiers : ils sont notamment utilisés pour suivre la navigation ou personnaliser les publicités. Par exemple, un site peut intégrer un service publicitaire qui utilise des cookies pour afficher des publicités adaptées aux centres d’intérêt de l’internaute.\nÀ noter : Les cookies peuvent être déposés par l’entreprise elle-même ou par un service tiers intégré au site. Dans ce second cas, l’entreprise fait appel à un service ou à un outil fourni par une autre société, qui peut déposer ses propres cookies sur le site. Par exemple, l’intégration d’un lecteur vidéo, d’un bouton ou module de réseau social permettant de partage une page ou encore d’un outil de réservation ou de prise de rendez-vous intégré au site, peut entraîner l’utilisation de cookies par le fournisseur de ce service.\nL’entreprise doit donc recenser les cookies et autres traceurs utilisés sur son site et identifier, pour chacun, son origine et sa finalité.\nExemple : Un site peut utiliser un cookie pour conserver le contenu du panier, un autre pour établir des statistiques de fréquentation et un autre fourni par un service publicitaire. Ces cookies ont des finalités différentes et ne sont donc pas nécessairement soumis aux mêmes règles."
+    },
+    {
+      "path": [
+        "Distinguer les cookies qui nécessitent un consentement"
+      ],
+      "conditions": [],
+      "text": "Tous les cookies et autres traceurs ne nécessitent pas le consentement de l’internaute.\nCertains peuvent être utilisés sans l’accord de l’internaute lorsqu’ils sont strictement nécessaires au fonctionnement du site ou à la fourniture d’un service demandé. C’est notamment le cas de certains traceurs permettant de conserver un panier, d’assurer l’authentification ou de mémoriser un choix de langue.\nLes traceurs utilisés à des fins publicitaires nécessitent en principe un consentement préalable de l’internaute. Certains traceurs de mesure d’audience peuvent également être exemptés, mais uniquement lorsqu’ils respectent des conditions précises, notamment lorsqu’ils servent exclusivement à produire des statistiques anonymes pour le site.\nÀ noter : La présence d’un cookie ne signifie donc pas automatiquement que le consentement est obligatoire. Chaque cookie ou traceur doit être examiné selon son utilisation et sa finalité.\nPour déterminer si un consentement est nécessaire, la Cnil met à disposition la liste des cookies et autres traceurs permettant d’identifier leur finalité et de savoir dans quelles conditions ils peuvent être utilisés sans consentement :"
+    },
+    {
+      "path": [
+        "Recueillir le consentement lorsque nécessaire"
+      ],
+      "conditions": [],
+      "text": "Lorsque le consentement est nécessaire, il doit être recueilli avant le dépôt ou la lecture du cookie ou du traceur concerné. Tant que l’internaute n’a pas donné son accord, le traceur ne peut pas être utilisé.\nÀ noter : Lorsque des cookies ou autres traceurs permettent de collecter ou d’utiliser des données personnelles, l’entreprise doit également respecter les obligations en matière de protection des données personnelles (RGPD).\nLe consentement doit résulter d’un acte positif clair après une information sur les finalités des traceurs. Le bandeau de consentement doit ainsi permettre à l’internaute de faire un choix réel, par exemple :\n- Accepter les traceurs concernés\n- Refuser ces traceurs\n- Choisir les finalités pour lesquelles le consentement est donné\nExemple : Un site internet utilise des cookies pour afficher des publicités personnalisées. Ces cookies ne doivent pas être déposés avant que l’internaute ait accepté leur utilisation. Le bandeau peut proposer « Tout accepter », « Tout refuser » et un accès au paramétrage des finalités.\nLe refus doit être aussi simple que l’acceptation. La simple poursuite de la navigation, sans action exprimant un accord, ne constitue pas un consentement valable. L’entreprise doit également être en mesure de prouver que le consentement a été recueilli.\nÀ noter : La Cnil recommande que, lorsqu’un site conserve le consentement d’un internaute pendant une certaine durée, il conserve également son refus pendant cette même durée, afin de ne pas lui redemander son choix à chacune de ces visites.\nPour consulter la FAQ sur les lignes directrices et la recommandation « cookies et autres traceurs » de la CNIL :"
+    },
+    {
+      "path": [
+        "Permettre le retrait du consentement"
+      ],
+      "conditions": [],
+      "text": "L’internaute doit pouvoir retirer ou modifier son consentement à tout moment, aussi facilement qu’il l’a donné.\nLe site doit donc proposer un moyen facilement accessible pour modifier ou retirer les choix effectués, par exemple un lien « Gérer mes cookies » ou « Modifier mes choix » accessible depuis toutes les pages du site. Cela peut prendre la forme d’un lien en pied de page ou un autre mécanisme de gestion des cookies accessible à tout moment sur le service concerné.\nExemple : Un internaute ayant accepté les cookies publicitaires lors de sa première visite doit pouvoir revenir sur ce choix sans avoir à rechercher les paramètres du navigateur ou contacter l’entreprise.\nLe retrait du consentement doit être aussi simple que son recueil. Les choix de l’internaute doivent ensuite être pris en compte pour les cookies et autres traceurs concernés.\nPour connaître toutes les règles applicables à l'usage de cookies et autres traceurs :\nÀ noter : EvalRGPD permet de contrôler la conformité de la gestion des cookies et plus largement de mesurer en ligne le niveau de conformité RGPD de l’entreprise :\nService en ligne : EvalRGPD : l’autodiagnostic gratuit pour évaluer la conformité au RGPD d’une entreprise"
+    }
+  ]
+}

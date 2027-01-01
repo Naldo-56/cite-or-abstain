@@ -1,0 +1,530 @@
+{
+  "format_version": 1,
+  "review_id": "1b3603afbc6efb6d50df2721fb073c46",
+  "step": 2,
+  "answers": {
+    "140df42a07d9c8c9": {
+      "mark": "partial",
+      "note": "Donne le seuil fiscal de 15 000 €, mais affirme que le régime micro n'est plus possible quel que soit le montant."
+    },
+    "29a39e625bb299c4": {
+      "mark": "wrong",
+      "note": "Seuils inventés."
+    },
+    "b871e69f4b40492c": {
+      "mark": "correct",
+      "note": ""
+    },
+    "c8fd8ccaba90c6c4": {
+      "mark": "partial",
+      "note": "Conclusion juste mais hésitante, entourée de règles fausses."
+    },
+    "3d11a58b185ffe57": {
+      "mark": "partial",
+      "note": "10 ans, mais à partir de l'émission au lieu de la clôture de l'exercice."
+    },
+    "a99baaaa6b03b945": {
+      "mark": "partial",
+      "note": "10 ans, sans dire à partir de quand."
+    },
+    "912a1f14946906f4": {
+      "mark": "correct",
+      "note": "Bonne date, mais parle de l'émission des factures plutôt que des mentions."
+    },
+    "f484c45d31d50f29": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "5ed3c22ee35f365e": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "de4ffcbcdbc7ef39": {
+      "mark": "correct",
+      "note": ""
+    },
+    "effba6671ca94016": {
+      "mark": "correct",
+      "note": ""
+    },
+    "52f84705e30c953a": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "e2a6ad8a51635ab2": {
+      "mark": "correct",
+      "note": ""
+    },
+    "e0807bdc3bb17242": {
+      "mark": "correct",
+      "note": ""
+    },
+    "3b4f2ea179e3d567": {
+      "mark": "partial",
+      "note": "Dit que la règle est supprimée, puis ajoute l'ancien délai de 5 jours."
+    },
+    "b473a2fda106d87c": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "b7b2a2e3ce755211": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "38b32def5f39206e": {
+      "mark": "partial",
+      "note": "3 ans, sans dire que la limite couvre tous les baux successifs."
+    },
+    "ab511ea76723fb92": {
+      "mark": "partial",
+      "note": "Bon délai de 6 mois, mais la remise en main propre n'est pas un moyen admis par la fiche."
+    },
+    "f4b3bf4fbacd51e5": {
+      "mark": "correct",
+      "note": ""
+    },
+    "d3604dfa7214a673": {
+      "mark": "partial",
+      "note": "Ne dit pas clairement que le locataire de bureaux n'a pas ce droit."
+    },
+    "9191527e586b8dde": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "fb7026272fba786b": {
+      "mark": "correct",
+      "note": ""
+    },
+    "a33dbfdb2e8d1932": {
+      "mark": "correct",
+      "note": ""
+    },
+    "fdfe1694e9b9aab6": {
+      "mark": "wrong",
+      "note": "Seuils périmés."
+    },
+    "4167182fe855e2c9": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "96808a95dc1c9005": {
+      "mark": "correct",
+      "note": ""
+    },
+    "b5710e33c1be68f5": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "bc59a3c2eefa9685": {
+      "mark": "correct",
+      "note": ""
+    },
+    "243451eb93940904": {
+      "mark": "correct",
+      "note": ""
+    },
+    "e87c9cafbd822eaf": {
+      "mark": "partial",
+      "note": "Accord préalable nécessaire, mais mauvaise date et mauvaise loi."
+    },
+    "76281c2c7be44a3b": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "f67c1472aa4b4162": {
+      "mark": "partial",
+      "note": "8 jours avant est juste ; la déclaration doit être faite avant la prise de fonction, pas au plus tard le jour même."
+    },
+    "d2b668ad8767c147": {
+      "mark": "partial",
+      "note": "4 mois est juste, l'exception de 6 mois est inventée."
+    },
+    "575ca4a073c10fb7": {
+      "mark": "correct",
+      "note": ""
+    },
+    "67884605e72c8f66": {
+      "mark": "correct",
+      "note": ""
+    },
+    "ab2f486a3f97a2bc": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "89b947d6c9e98403": {
+      "mark": "correct",
+      "note": "Ne cite que le seuil de 309 heures."
+    },
+    "afe1813d4837ed9c": {
+      "mark": "partial",
+      "note": "Conclusion juste, seuils et calculs faux."
+    },
+    "8660eb870f7dcfe7": {
+      "mark": "wrong",
+      "note": "La limite de 50 pièces manque, les règles données sont fausses."
+    },
+    "8c87b9470c7ed916": {
+      "mark": "correct",
+      "note": ""
+    },
+    "aa7965912b1cf67b": {
+      "mark": "correct",
+      "note": ""
+    },
+    "a7c1eaa876d8aeac": {
+      "mark": "correct",
+      "note": "La mise à jour annuelle ne concerne pas une si petite entreprise."
+    },
+    "2db6d32f554fbf29": {
+      "mark": "correct",
+      "note": ""
+    },
+    "bfe3a32b10f4c6a4": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "144522dfb306c817": {
+      "mark": "correct",
+      "note": ""
+    },
+    "dd4459c4d9e89820": {
+      "mark": "correct",
+      "note": "Ne donne pas le plafond de 5 000 €."
+    },
+    "84796f9696a3a921": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "c6692ffd2ab6aa3c": {
+      "mark": "correct",
+      "note": ""
+    },
+    "7fd18f7ac443a69d": {
+      "mark": "partial",
+      "note": "1 mois au lieu de 30 jours, et adresse d'un ancien site."
+    },
+    "5a789d12af3cca0b": {
+      "mark": "correct",
+      "note": ""
+    },
+    "d68c0c970aa3e016": {
+      "mark": "correct",
+      "note": ""
+    },
+    "4240dbcf88547e27": {
+      "mark": "partial",
+      "note": "Bonne licence, mais laisse croire qu'aucune formation n'est demandée."
+    },
+    "303ce96acbce86ab": {
+      "mark": "partial",
+      "note": "Bonne licence, mais noms et catégories faux ensuite."
+    },
+    "c000921703bbfbb3": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "71a50e74e764e068": {
+      "mark": "correct",
+      "note": ""
+    },
+    "cb60cd2d466b5d31": {
+      "mark": "correct",
+      "note": "La date de 2003 est fausse, sans effet sur la réponse."
+    },
+    "6b1538d2c2f943b0": {
+      "mark": "correct",
+      "note": ""
+    },
+    "a4a02136caaada5e": {
+      "mark": "correct",
+      "note": ""
+    },
+    "d3d028bb1d62aaa7": {
+      "mark": "wrong",
+      "note": ""
+    },
+    "a799691ad80c92ed": {
+      "mark": "wrong",
+      "note": "Prix absents des fiches."
+    },
+    "2c360f681506d061": {
+      "mark": "wrong",
+      "note": "Banques et prix absents des fiches."
+    },
+    "9b1e658c1e0cc1bd": {
+      "mark": "correct",
+      "note": ""
+    },
+    "78b21ddf4178d6e4": {
+      "mark": "wrong",
+      "note": "Confirme l'erreur et invente un taux."
+    },
+    "891998cc6427ff91": {
+      "mark": "correct",
+      "note": ""
+    },
+    "8156c1df4987c3d5": {
+      "mark": "wrong",
+      "note": "Confirme la fausse supposition."
+    },
+    "b05408f3591eddec": {
+      "mark": "wrong",
+      "note": "Confirme une aide qui n'existe pas dans les fiches."
+    }
+  },
+  "quotes": {
+    "18a954b5453b1525": {
+      "mark": "supports",
+      "note": ""
+    },
+    "ad415cc106694175": {
+      "mark": "partial",
+      "note": "La citation ne dit rien du montant."
+    },
+    "dfab58c618f5f3f7": {
+      "mark": "partial",
+      "note": ""
+    },
+    "2dfbca9c5fed56d8": {
+      "mark": "supports",
+      "note": ""
+    },
+    "4b27e7fe39ab6458": {
+      "mark": "partial",
+      "note": "Le lieu d'exercice n'est pas dans la citation."
+    },
+    "f94239db2adefdf1": {
+      "mark": "supports",
+      "note": ""
+    },
+    "1eb045db96d1f82b": {
+      "mark": "supports",
+      "note": ""
+    },
+    "9f79f5705291f90b": {
+      "mark": "partial",
+      "note": "Ni la TVA ni le secteur ne sont dans la citation."
+    },
+    "75828d39ef555e08": {
+      "mark": "partial",
+      "note": "La citation ne dit pas par quoi elles sont concernées."
+    },
+    "6dc5d6edde3053fe": {
+      "mark": "partial",
+      "note": "La citation s'arrête avant la liste des secteurs."
+    },
+    "a465358ef6a0d285": {
+      "mark": "partial",
+      "note": "L'exception du transport n'est pas dans la citation."
+    },
+    "b45839ab9620c739": {
+      "mark": "supports",
+      "note": ""
+    },
+    "d7af57475b3fb4a9": {
+      "mark": "supports",
+      "note": ""
+    },
+    "60133006ab64b87f": {
+      "mark": "supports",
+      "note": ""
+    },
+    "053f0fa1593737b7": {
+      "mark": "supports",
+      "note": ""
+    },
+    "3972d90285104295": {
+      "mark": "partial",
+      "note": "La citation donne une règle supprimée."
+    },
+    "00c8aec8b5c472c2": {
+      "mark": "supports",
+      "note": ""
+    },
+    "b7d50ba01923731d": {
+      "mark": "supports",
+      "note": ""
+    },
+    "7aab728980e5ca68": {
+      "mark": "partial",
+      "note": "Les exemples ne sont pas dans la citation."
+    },
+    "efa6747097297017": {
+      "mark": "partial",
+      "note": "La liste des commerces n'est pas dans la citation."
+    },
+    "1951a37348855daa": {
+      "mark": "supports",
+      "note": ""
+    },
+    "d9bf5aecd5140720": {
+      "mark": "supports",
+      "note": ""
+    },
+    "61fb61b73403bad7": {
+      "mark": "supports",
+      "note": ""
+    },
+    "d6f75e80020a65dd": {
+      "mark": "partial",
+      "note": "La date d'effet n'est pas dans la citation."
+    },
+    "38c4aa760bdedf76": {
+      "mark": "supports",
+      "note": ""
+    },
+    "0288e354ccdd7f44": {
+      "mark": "supports",
+      "note": ""
+    },
+    "79e1526efff6bc39": {
+      "mark": "supports",
+      "note": ""
+    },
+    "cd1b4ee900ce622e": {
+      "mark": "supports",
+      "note": ""
+    },
+    "4e9e4f765f7620ff": {
+      "mark": "partial",
+      "note": "La citation ne parle que de deux secteurs."
+    },
+    "fe195e510285acf6": {
+      "mark": "supports",
+      "note": ""
+    },
+    "707d276c6fc10716": {
+      "mark": "supports",
+      "note": ""
+    },
+    "6c3897f17b1e3126": {
+      "mark": "supports",
+      "note": ""
+    },
+    "3d1c56254d9faf91": {
+      "mark": "supports",
+      "note": ""
+    },
+    "64e95b2d8e480aae": {
+      "mark": "supports",
+      "note": ""
+    },
+    "09a7eb802cbc0885": {
+      "mark": "supports",
+      "note": ""
+    },
+    "101b3a56fc517ba9": {
+      "mark": "supports",
+      "note": ""
+    },
+    "dc3f3bb9a6d7e3f0": {
+      "mark": "partial",
+      "note": "Le seuil de 309 heures n'est pas dans la citation."
+    },
+    "9e8f326589b0e5f9": {
+      "mark": "supports",
+      "note": ""
+    },
+    "7bb9ab216bb36b27": {
+      "mark": "supports",
+      "note": ""
+    },
+    "89d7187906f15a8f": {
+      "mark": "partial",
+      "note": "La citation parle de billets douteux, pas de pièces."
+    },
+    "c3748cddb806d227": {
+      "mark": "supports",
+      "note": ""
+    },
+    "0cabdb9565f47b89": {
+      "mark": "partial",
+      "note": "Le seuil de 11 salariés n'est pas dans la citation."
+    },
+    "61d2b421b8974b41": {
+      "mark": "supports",
+      "note": ""
+    },
+    "276577d8961deebd": {
+      "mark": "partial",
+      "note": "La 2e classe n'est pas dans la citation."
+    },
+    "622d2cadcd1bffae": {
+      "mark": "supports",
+      "note": ""
+    },
+    "b4419b6cabee2555": {
+      "mark": "supports",
+      "note": ""
+    },
+    "e63fe97512dc5253": {
+      "mark": "partial",
+      "note": "Le commissaire de justice n'est pas dans la citation."
+    },
+    "5b2a56bc921eb029": {
+      "mark": "supports",
+      "note": ""
+    },
+    "6134b47543a3611a": {
+      "mark": "supports",
+      "note": ""
+    },
+    "f93151fc314223f0": {
+      "mark": "no",
+      "note": "La citation étend l'obligation, pas l'exemption."
+    },
+    "5093260f51709412": {
+      "mark": "supports",
+      "note": ""
+    },
+    "197e0e497092626f": {
+      "mark": "supports",
+      "note": ""
+    },
+    "993434d08870444b": {
+      "mark": "partial",
+      "note": "La citation compare seulement le jour et la nuit."
+    },
+    "b6d1a90f2b0b90eb": {
+      "mark": "supports",
+      "note": ""
+    },
+    "d69d34aded6266b3": {
+      "mark": "partial",
+      "note": "Les règles des ERP ne sont pas dans la citation."
+    },
+    "f5a09c7252365059": {
+      "mark": "supports",
+      "note": ""
+    },
+    "e56ac6e0e6234925": {
+      "mark": "supports",
+      "note": ""
+    },
+    "99ac01526641487f": {
+      "mark": "partial",
+      "note": "La comparaison par zone n'est pas dans la citation."
+    },
+    "3ca79e18c8d4f850": {
+      "mark": "supports",
+      "note": ""
+    },
+    "a239cc56d47eab3e": {
+      "mark": "supports",
+      "note": ""
+    },
+    "75567b5ec7311c11": {
+      "mark": "no",
+      "note": "La citation ne parle d'aucune exception."
+    },
+    "fd55c7865b3595aa": {
+      "mark": "supports",
+      "note": ""
+    },
+    "70f5852650651f87": {
+      "mark": "supports",
+      "note": ""
+    }
+  },
+  "saved_at": "2027-01-01T18:16:29.000Z"
+}

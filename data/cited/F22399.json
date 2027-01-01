@@ -1,0 +1,186 @@
+{
+  "id": "F22399",
+  "title": "Taux de TVA sur les produits alimentaires et les boissons",
+  "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F22399",
+  "updated": "2025-12-03",
+  "notice": null,
+  "sections": [
+    {
+      "path": [
+        "Introduction"
+      ],
+      "conditions": [],
+      "text": "La vente de produits alimentaires et de boissons, dans le commerce, la restauration, les cafés, les bars, que ce soit sur place ou à emporter, est soumise à différents taux de TVA (taxe sur la valeur ajoutée). Il existe un taux réduit de 5,5 %, un taux intermédiaire de 10 % et le taux plein (ou normal) à 20 %."
+    },
+    {
+      "path": [
+        "Quels sont les établissements concernés ?"
+      ],
+      "conditions": [],
+      "text": "Cette liste se veut exhaustive. Il est cependant possible de trouver des établissements vendant des aliments et des boissons n’y figurant pas.\n- Restaurant traditionnel, bar, café, brasserie\n- Restauration collective (cantine scolaire ou d’entreprises)\n- Restauration rapide (fast-food) sur place\n- Restauration à emporter ou à livrer\n- Food-truck, camion-pizza, vendeur ambulant\n- Marché alimentaire\n- Grande surface alimentaire\n- Petite surface de commerce au détail (épicerie, supérette, etc.)\n- Commerce de bouche au détail : boucher, charcutier, boulanger, pâtissier, chocolatier, fromager, poissonnier, etc.\n- Traiteur avec service à table (fêtes familiales, mariages, séminaires, etc.)\n- Espace de restauration situé dans un établissement de spectacles (théâtre, cabaret, cinéma, cirque, etc.), un musée, un espace sportif, un centre commercial, une station service, une discothèque, etc.\n- Distributeur automatique de boissons ou de produits alimentaires\n- Service de restauration à bord des trains et des bateaux\n- Pension et demi-pension hôtelière, notamment le petit-déjeuner inclus dans le prix de la nuitée (gîte, chambre d'hôtes, hôtel-restaurant, etc.)."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Règle générale : consommation immédiate ou différée"
+      ],
+      "conditions": [],
+      "text": "Pour déterminer le taux de TVA applicable à un produit alimentaire ou à une boisson, il faut déterminer s'il est vendu pour une consommation immédiate ou s'il peut être conservé.\nIl existe 3 taux de TVA sur ces produits :\n- 5,5 % sur un produit conditionné dans un contenant permettant sa conservation, donc pour une consommation qui peut être différée. Le contenant doit être hermétique, avec une date limite de conservation.\n- 10 % sur un produit vendu pour une consommation immédiate (au restaurant par exemple)\n- 20 % sur tous les types de boissons alcoolisées, quel que soit le type de consommation, immédiate ou différée. Ce taux s’applique aussi à certaines confiseries, certains chocolats, aux margarines et graisses végétales ainsi qu’au caviar (hormis dans le cadre d’une consommation immédiate où le taux de 10 % s’applique alors).\nExemple : Une petite bouteille d'eau vendue pour une consommation sur place ou à emporter est vendue avec un taux de 5,5 %. En effet le produit peut être conservé pour une consommation différée, même si le client choisit de l'ouvrir immédiatement après l'achat."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Boissons"
+      ],
+      "conditions": [],
+      "text": "Les taux de TVA sont différents selon la présence ou non d’alcool dans la boisson."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Boissons"
+      ],
+      "conditions": [
+        "Alcoolisées"
+      ],
+      "text": "Toutes les boissons alcoolisées sont vendues au taux normal de 20 %.\nIl s’agit des boissons titrant à plus de 1,2 degrés d’alcool et des bières titrant à plus de 0,5°, quelle que soit leur mode de fabrication ou les mélanges effectués.\nCe taux s'applique à tous les types de vente : à emporter ou sur place, dans un contenant fermé hermétiquement ou bien à consommer immédiatement.\nExemple : Le taux appliqué de 20 % est le même pour une bouteille de whisky achetée en supérette, en grande surface ou pour un verre pris dans un bar ou au restaurant. Ce taux s’applique aussi bien pour un verre de whisky pur que pour un mélange de whisky et de coca. De même, ce taux est appliqué à un verre de kir (mélange de crème de cassis et de vin blanc) tout comme à un verre de vin ou bien un verre de vodka pure."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Boissons"
+      ],
+      "conditions": [
+        "Sans alcool"
+      ],
+      "text": "Le taux de TVA diffère en fonction du contenant : pour une consommation immédiate ou hermétique permettant à la boisson d’être conservée."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Boissons"
+      ],
+      "conditions": [
+        "Sans alcool",
+        "Verre, gobelet, etc."
+      ],
+      "text": "Le taux intermédiaire de 10 % s'applique aux boissons non alcoolisées servies dans des contenants ne permettant pas leur conservation : gobelets, verres en plastique, etc.\nCes boissons sont destinées à une consommation immédiate."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Boissons"
+      ],
+      "conditions": [
+        "Sans alcool",
+        "Bouteille, canette, fût, etc."
+      ],
+      "text": "Le taux réduit à 5,5 % s'applique à l'eau et aux boissons non alcoolisées servies dans des contenants fermés hermétiquement : bouteille, canette, fût, brique, etc.\nCes boissons peuvent être conservées et destinées à une consommation différée."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "1 - Plats servis dans la restauration"
+      ],
+      "conditions": [],
+      "text": "Tous les plats servis dans la restauration sont facturés au taux intermédiaire de 10 %.\nLes types de restaurations suivants sont concernés :\n- Restaurant traditionnel\n- Bar, café, en salle ou au comptoir\n- Restauration rapide, fast-food à consommer sur place\n- Restauration rapide dans les locaux du vendeur, par exemple dans une boulangerie, un supermarché, un centre commercial.\nExemple : Une boulangerie qui propose une petite restauration sur place facture les produits concernés (café, salade, croissants, yaourt, chips, fruit à l'unité, etc.) au taux intermédiaire de 10 %."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "2 - Service de restauration par un traiteur « hors les murs » (fêtes familiales, etc.)"
+      ],
+      "conditions": [],
+      "text": "L'ensemble des produits servis par un traiteur lors d'un rassemblement de type fête familiale, professionnelle, etc., est facturé au taux intermédiaire de 10 %.\nCe service est considéré comme une restauration traditionnelle sur place."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "3 - Plats et aliments livrés (au domicile, au bureau, etc.)"
+      ],
+      "conditions": [],
+      "text": "Les pizzas, sushis, plats cuisinés, etc. livrés pour une consommation immédiate sont vendus au taux de 10 %."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "4 - Plats et aliments vendus pour être emportés"
+      ],
+      "conditions": [],
+      "text": "Le taux de TVA varie si le produit est vendu pour être consommé immédiatement ou bien d’une façon pouvant être différée."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "4 - Plats et aliments vendus pour être emportés"
+      ],
+      "conditions": [
+        "Consommation immédiate"
+      ],
+      "text": "Les sandwichs, quiches, pizzas, crêpes, frites, kébabs, hamburgers, salades, desserts, plats cuisinés, etc. vendus pour une restauration à emporter sont facturés au taux de 10 %.\nCe taux s'applique de façon identique que les aliments soient vendus chauds ou froids.\nExemple : Un plat cuisiné à emporter chez un traiteur, par exemple un traiteur de cuisine asiatique, est vendu au taux intermédiaire de 10 %. En revanche, si le traiteur ne possède pas de lieu de restauration sur place, le plat cuisiné à emporter est facturé au taux réduit de 5,5 %.\nLes glaces vendues à l'unité pour une consommation immédiate, en pot, en bâtonnet, en cornet, etc. sont facturées au taux intermédiaire de 10 %.\nAttention : Les yaourts, paquets de chips et fruits à l'unité vendus lors d'une restauration à emporter sont facturés au taux réduit de 5,5 %."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "4 - Plats et aliments vendus pour être emportés"
+      ],
+      "conditions": [
+        "Commerce au détail"
+      ],
+      "text": "Tous les aliments vendus dans un commerce de détail, comme un boucher, un charcutier, un boulanger, un poissonnier, etc. et tous les aliments vendus en supermarché sont facturés au taux réduit de 5,5 %.\nCe taux s'applique de façon identique si les produits sont emballés hermétiquement (conserves, surgelés, etc.) ou bien vendus au rayon frais.\nCes aliments sont considérés comme étant destinés à une consommation différée.\nExemple : Pains, viennoiseries, pâtisseries, viandes, charcuterie, plats préparés de charcutier traiteur, poissonnerie, fromagerie, épicerie, surgelés (glaces et autres), conserves, yaourts, crème, beurre, légumes, fruits, etc. sont facturés au taux réduit de 5,5 %.\nLe chocolat noir (comme par exemple la tablette de chocolat noir) est imposé à un taux réduit de 5,5 %.\nEn revanche le chocolat blanc ou au lait est imposé à un taux normal de 20 %. Ce même taux normal s’applique aussi aux bouchées au chocolat autre que noir dépassant 5 cm ou 20 gr.\nPour plus de détails, il est possible de consulter le bulletin officiel des finances publiques dédié aux aliments dont le chocolat.\nLes pâtisseries contenant de l'alcool (par exemple les babas au rhum) sont aussi vendues au taux réduit de 5,5 %, ainsi que les produits de nappage au chocolat et de glaçage considérés comme des desserts.\nLes plats cuisinés d'un traiteur, s'il ne possède pas de lieu de restauration sur place, sont facturés aussi au taux réduit de 5,5 %."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "5 - Confiseries, chocolat et produits chocolatés, caviar, margarines"
+      ],
+      "conditions": [],
+      "text": "Le taux de TVA varie si le produit est acheté en magasin ou s’il est consommé au restaurant."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "5 - Confiseries, chocolat et produits chocolatés, caviar, margarines"
+      ],
+      "conditions": [
+        "En magasin"
+      ],
+      "text": "Les confiseries, produits chocolatés, margarines et caviar ont un taux plein de 20 % lorsqu'ils sont vendus dans des contenants permettant leur conservation.\nIls sont destinés à une consommation différée.\nAttention : Le chocolat noir (comme par exemple la tablette de chocolat noir) est imposé à un taux réduit de 5,5 %. En revanche le chocolat blanc ou au lait est imposé à un taux normal de 20 %. Ce même taux normal s’applique aussi aux bouchées au chocolat autre que noir dépassant 5 cm ou 20 gr.\nPour plus de détails, il est possible de consulter le bulletin officiel des finances publiques dédié aux aliments dont le chocolat.\nQuels produits correspondent aux confiseries ? : Les confiseries correspondent aux produits suivants :\n- Bonbons (dragées, pralines, pastilles, etc.)\n- Caramels, nougats\n- Cachou, chewing-gum\n- Fruits et produits végétaux, confits ou glacés au sucre (exemple : marrons glacés)\n- Pâtes d'amandes, pralines ; mélanges d'amandes ou de noisettes et de sucre cuits ou crus, le « tant pour tant » (mélange d'égale quantité de poudre d'amandes et de sucre), lorsqu'ils sont présentés sous forme de confiserie\n- Pâtes de fruits dans la mesure où elles constituent des articles de confiserie : bonbons, bouchées, beignets, palets, etc.\n- Calissons.\nÀ noter : Les articles à la saveur sucrée présentés sous forme de confiserie et dans lesquels les sucres ont été partiellement ou totalement substitués sont aussi soumis au taux plein de 20 %."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "5 - Confiseries, chocolat et produits chocolatés, caviar, margarines"
+      ],
+      "conditions": [
+        "Dans la restauration"
+      ],
+      "text": "Le taux intermédiaire à 10 % s'applique aux confiseries, produits chocolatés, margarines et caviar lorsqu'ils sont vendus dans le cadre de la restauration.\nIls sont destinés à une consommation immédiate.\nQuels produits correspondent aux confiseries ? : Les confiseries correspondent aux produits suivants :\n- Bonbons (dragées, pralines, pastilles, etc.)\n- Caramels, nougats\n- Cachou, chewing-gum\n- Fruits et produits végétaux, confits ou glacés au sucre\n- Pâtes d'amandes, pralines ; mélanges d'amandes ou de noisettes et de sucre cuits ou crus, le « tant pour tant » (mélange d'égale quantité de poudre d'amandes et de sucre), lorsqu'ils sont présentés sous forme de confiserie\n- Pâtes de fruits dans la mesure où elles constituent des articles de confiserie : bonbons, bouchées, beignets, palets, etc.\n- Calissons."
+    },
+    {
+      "path": [
+        "Quel taux s'applique à quel produit ?",
+        "Aliments",
+        "6 - Plateau de fruits de mer"
+      ],
+      "conditions": [],
+      "text": "Les fruits de mer servis pour une consommation immédiate, c'est-à-dire les fruits de mer ouverts, sont facturés au taux intermédiaire de 10 %.\nIl s'agit des plateaux de fruits de mer servis dans la restauration traditionnelle mais aussi lors d'une restauration à emporter ou encore vendue par un food-truck.\nÀ savoir : En revanche, les fruits de mer achetés chez un poissonnier ou au rayon poissonnerie d'un supermarché, sont facturés au taux réduit de 5,5 %."
+    },
+    {
+      "path": [
+        "Est-il possible de répartir plusieurs taux de TVA dans une même vente ?"
+      ],
+      "conditions": [],
+      "text": "Lorsqu’une vente comprend plusieurs produits soumis à des taux de TVA différents, le vendeur a le choix entre 2 méthodes de répartition des taux, qui sont chacune acceptées par l'administration fiscale.\n- Le vendeur peut appliquer à chaque produit son taux correspondant. On parle de ventilation des recettes.\n- Il peut décider de ne pas appliquer la ventilation : dans ce cas, la totalité de la facture est alors soumise au taux de TVA le plus élevé.\nExemple : Si un food-truck vend un sandwich accompagné d'une boisson alcoolisée sans effectuer de ventilation, la TVA appliquée sur cette vente sera la plus élevée, c'est-à-dire celle de la boisson alcoolisée, au taux plein de 20 %. Alors que s'il ventile ses taux de TVA, il appliquera le taux intermédiaire de 10 % sur le sandwich et le taux normal de 20 % sur la boisson."
+    }
+  ]
+}

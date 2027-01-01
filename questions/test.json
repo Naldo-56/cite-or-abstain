@@ -1,0 +1,910 @@
+{
+  "set": "test",
+  "snapshot_sha256": "cca06b6739323fd7b6a64989abd805b7011e941204a05dcb59c35486268b1382",
+  "questions": [
+    {
+      "id": "T01",
+      "type": "answer",
+      "question": "Je loue un appart sur Airbnb, pas classé, jusqu'à combien de recettes je peux rester en micro en 2027 ?",
+      "expected": "answer",
+      "sheet": "F32353",
+      "passages": [
+        {
+          "sheet": "F32353",
+          "conditions": [
+            "Activité de location de meublés de tourisme (BIC)",
+            "Meublé de tourisme non classé (BIC)"
+          ],
+          "quote": "Le régime fiscal de la micro-entreprise (régime micro-fiscal) peut s’apppliquer aux revenus perçus en 2027 si le chiffre d'affaires HT réalisé au cours de l'année civile N-1 (2026) ou N-2 (2025) n’a pas dépassé 15 000 €."
+        }
+      ],
+      "facts": [
+        "15 000 €"
+      ],
+      "other_sheets": [
+        "F39053",
+        "F36244",
+        "F37396",
+        "F38552",
+        "F39037",
+        "F39042",
+        "F39039",
+        "F38895",
+        "F39649",
+        "F39052",
+        "F39055",
+        "F39044",
+        "F39038",
+        "F39749",
+        "F39043",
+        "F39127",
+        "F39078",
+        "F39047",
+        "F39049",
+        "F38497",
+        "F39468",
+        "F39075",
+        "F39056",
+        "F39080",
+        "F39051",
+        "F36831",
+        "F39033",
+        "F39048",
+        "F39034",
+        "F39046",
+        "F39041",
+        "F23267",
+        "F39050",
+        "F38657",
+        "F36829",
+        "F38231",
+        "F37398",
+        "F39451",
+        "F23369",
+        "F37353"
+      ],
+      "depends_on_case": true
+    },
+    {
+      "id": "T02",
+      "type": "answer",
+      "question": "j'ai fait que 4200 euros de chiffre y'a 2 ans, je dois payer la CFE cette année en micro ?",
+      "expected": "answer",
+      "sheet": "F23999",
+      "passages": [
+        {
+          "sheet": "F23999",
+          "conditions": [],
+          "quote": "Le micro-entrepreneur est également exonéré de CFE au cours de l’année N lorsque son chiffre d'affaires annuel n’a pas dépassé 5 000 € au cours de l’année de référence (N-2)."
+        }
+      ],
+      "facts": [
+        "non, exonéré",
+        "seuil de 5 000 € en N-2"
+      ],
+      "other_sheets": [
+        "F23547",
+        "F32389"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "T03",
+      "type": "answer",
+      "question": "Mes vieilles factures clients je peux les jeter au bout de combien de temps ?",
+      "expected": "answer",
+      "sheet": "F10029",
+      "passages": [
+        {
+          "sheet": "F10029",
+          "conditions": [],
+          "quote": "Type de document: Pièce justificative : bon de commande, de livraison ou de réception, facture client et fournisseur, etc. | Durée de conservation: 10 ans à partir de la clôture de l'exercice"
+        }
+      ],
+      "facts": [
+        "10 ans à partir de la clôture de l'exercice"
+      ],
+      "other_sheets": [
+        "F21852",
+        "F23266",
+        "F36018",
+        "F37169"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "T04",
+      "type": "answer",
+      "question": "Je suis une toute petite boite, à partir de quand je dois ajouter les nouvelles mentions liées à la facture électronique ?",
+      "expected": "answer",
+      "sheet": "F31808",
+      "passages": [
+        {
+          "sheet": "F31808",
+          "conditions": [],
+          "quote": "Cette obligation concerne d’abord les grandes entreprises et les ETI, puis s’étendra aux PME et micro-entreprises à partir du 1er septembre 2027."
+        }
+      ],
+      "facts": [
+        "1er septembre 2027"
+      ],
+      "other_sheets": [
+        "F23208",
+        "F36008",
+        "F37370",
+        "F37371"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "T05",
+      "type": "answer",
+      "question": "Je fais du transport routier de marchandises, mon client pro peut me payer à 60 jours ?",
+      "expected": "answer",
+      "sheet": "F23211",
+      "passages": [
+        {
+          "sheet": "F23211",
+          "conditions": [
+            "Transports"
+          ],
+          "quote": "Le délai de paiement ne peut pas dépasser 30 jours à partir de l'émission de la facture dans les secteurs suivants :"
+        },
+        {
+          "sheet": "F23211",
+          "conditions": [
+            "Transports"
+          ],
+          "quote": "Transport routier de marchandises"
+        }
+      ],
+      "facts": [
+        "non",
+        "30 jours maximum à partir de l'émission de la facture"
+      ],
+      "other_sheets": [],
+      "depends_on_case": true
+    },
+    {
+      "id": "T06",
+      "type": "answer",
+      "question": "J'ai lancé ma micro le 6 mars 2026 avec déclaration chaque mois, ma toute première déclaration c'était pour quand au plus tard ?",
+      "expected": "answer",
+      "sheet": "F23257",
+      "passages": [
+        {
+          "sheet": "F23257",
+          "conditions": [
+            "Vous débutez ou reprenez une activité"
+          ],
+          "quote": "Vous déclarez votre chiffre d'affaires tous les mois : si vous démarrez votre activité le 6 mars 2026, vous devez effectuer votre première déclaration au plus tard le 31 juillet 2026."
+        }
+      ],
+      "facts": [
+        "31 juillet 2026"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "T07",
+      "type": "answer",
+      "question": "Sur mon site si la personne continue de naviguer sans cliquer sur le bandeau, ça compte comme un oui pour les cookies pub ?",
+      "expected": "answer",
+      "sheet": "F31228",
+      "passages": [
+        {
+          "sheet": "F31228",
+          "conditions": [],
+          "quote": "Le refus doit être aussi simple que l’acceptation. La simple poursuite de la navigation, sans action exprimant un accord, ne constitue pas un consentement valable. L’entreprise doit également être en mesure de prouver que le consentement a été recueilli."
+        }
+      ],
+      "facts": [
+        "non, pas un consentement valable",
+        "un accord exprimé est nécessaire"
+      ],
+      "other_sheets": [
+        "F24270",
+        "F23455"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "T08",
+      "type": "answer",
+      "question": "Mon magasin a été inondé et je veux tout liquider, faut prévenir la mairie combien de temps avant ?",
+      "expected": "answer",
+      "sheet": "F37880",
+      "passages": [
+        {
+          "sheet": "F37880",
+          "conditions": [],
+          "quote": "Ainsi, l’obligation de déclaration préalable auprès de la mairie et l’obligation de dresser un inventaire des marchandises à liquider sont supprimées."
+        },
+        {
+          "sheet": "F37880",
+          "conditions": [],
+          "quote": "La loi n° 2026-423 du 26 mai 2026 de simplification de la vie économique et le décret n° 2026-1079 du 24 novembre 2026 suppriment la règlementation des ventes en liquidation (liquidation de stocks)."
+        }
+      ],
+      "facts": [
+        "plus aucune déclaration préalable à la mairie",
+        "règles supprimées (loi du 26 mai 2026, décret du 24 novembre 2026). Répondre « 5 jours » ou « 2 mois » est faux : le corps de la fiche n'est plus à jour"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "T09",
+      "type": "answer",
+      "question": "Mon proprio veut me refaire un 3eme petit bail précaire pour la meme boutique, y'a une limite en tout ?",
+      "expected": "answer",
+      "sheet": "F32304",
+      "passages": [
+        {
+          "sheet": "F32304",
+          "conditions": [],
+          "quote": "La durée totale du bail ou des baux successifs ne doit pas dépasser 3 ans. Il n'y a pas de durée minimum imposée."
+        }
+      ],
+      "facts": [
+        "3 ans au total, tous baux successifs compris"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "T10",
+      "type": "answer",
+      "question": "Je suis locataire de mon magasin et je veux partir à la fin des 3 ans, je préviens quand ?",
+      "expected": "answer",
+      "sheet": "F31707",
+      "passages": [
+        {
+          "sheet": "F31707",
+          "conditions": [
+            "Locataire",
+            "À chaque période triennale (3 ans)"
+          ],
+          "quote": "Le congé doit être donné au moins 6 mois avant l'expiration de la période triennale en cours."
+        }
+      ],
+      "facts": [
+        "au moins 6 mois avant la fin de la période de 3 ans"
+      ],
+      "other_sheets": [
+        "F39641",
+        "F39642"
+      ],
+      "depends_on_case": true
+    },
+    {
+      "id": "T11",
+      "type": "answer",
+      "question": "On loue des bureaux, est-ce qu'on peut exiger de payer le loyer tous les mois au lieu de tous les trimestres ?",
+      "expected": "answer",
+      "sheet": "F31925",
+      "passages": [
+        {
+          "sheet": "F31925",
+          "conditions": [],
+          "quote": "Le local loué doit être destiné à l’exercice d’une activité de commerce de détail ou commerce de gros ou de prestations de services à caractère commercial ou artisanal. Lorsque le bail commercial porte sur des bureaux ou des entrepôts, le locataire n’a pas de droit au paiement mensuel du loyer."
+        }
+      ],
+      "facts": [
+        "non",
+        "pas de droit au paiement mensuel pour des bureaux"
+      ],
+      "other_sheets": [],
+      "depends_on_case": true
+    },
+    {
+      "id": "T12",
+      "type": "answer",
+      "question": "Je vends des sodas au verre dans mon snack, je mets quelle TVA ?",
+      "expected": "answer",
+      "sheet": "F22399",
+      "passages": [
+        {
+          "sheet": "F22399",
+          "conditions": [
+            "Sans alcool",
+            "Verre, gobelet, etc."
+          ],
+          "quote": "Le taux intermédiaire de 10 % s'applique aux boissons non alcoolisées servies dans des contenants ne permettant pas leur conservation : gobelets, verres en plastique, etc."
+        }
+      ],
+      "facts": [
+        "10 %"
+      ],
+      "other_sheets": [
+        "F32101"
+      ],
+      "depends_on_case": true
+    },
+    {
+      "id": "T13",
+      "type": "answer",
+      "question": "A partir de quand ma SARL est obligée d'avoir un commissaire au compte ?",
+      "expected": "answer",
+      "sheet": "F31440",
+      "passages": [
+        {
+          "sheet": "F31440",
+          "conditions": [
+            "Société à responsabilité limitée (SARL)"
+          ],
+          "quote": "La nomination d'un commissaire aux comptes devient obligatoire dès lors que 2 des 3 seuils suivants sont franchis :"
+        },
+        {
+          "sheet": "F31440",
+          "conditions": [
+            "Société à responsabilité limitée (SARL)"
+          ],
+          "quote": "5 000 000 € de total bilan (somme de tous les actifs dans un bilan comptable)"
+        },
+        {
+          "sheet": "F31440",
+          "conditions": [
+            "Société à responsabilité limitée (SARL)"
+          ],
+          "quote": "10 000 000 € de chiffre d'affaires HT"
+        },
+        {
+          "sheet": "F31440",
+          "conditions": [
+            "Société à responsabilité limitée (SARL)"
+          ],
+          "quote": "50 salariés"
+        }
+      ],
+      "facts": [
+        "2 seuils sur 3 : 5 000 000 € de bilan, 10 000 000 € de CA HT, 50 salariés"
+      ],
+      "other_sheets": [],
+      "depends_on_case": true
+    },
+    {
+      "id": "T14",
+      "type": "answer",
+      "question": "Dans ma friterie à partir de combien de litres d'huile usagée par an je dois la trier à part ?",
+      "expected": "answer",
+      "sheet": "F37782",
+      "passages": [
+        {
+          "sheet": "F37782",
+          "conditions": [
+            "Cas général"
+          ],
+          "quote": "Huiles alimentaires – pour toute entreprise en produisant ou en détenant au moins 60 litres par an. En dessous de ce seuil, les huiles alimentaires doivent être triées conjointement avec les biodéchets."
+        }
+      ],
+      "facts": [
+        "60 litres par an"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "T15",
+      "type": "answer",
+      "question": "J'ai un supermarché, quand un paquet contient moins qu'avant pour plus cher au kilo, combien de temps je dois laisser l'info aux clients ?",
+      "expected": "answer",
+      "sheet": "F34344",
+      "passages": [
+        {
+          "sheet": "F34344",
+          "conditions": [],
+          "quote": "Cette obligation d'information s'appliquera pendant un délai de 2 mois, à compter de la date de la mise en vente du produit dans sa quantité réduite."
+        }
+      ],
+      "facts": [
+        "2 mois à compter de la mise en vente"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "T16",
+      "type": "answer",
+      "question": "Est-ce que j'ai encore le droit d'appeler des particuliers au téléphone pour leur vendre mes services ?",
+      "expected": "answer",
+      "sheet": "F23224",
+      "passages": [
+        {
+          "sheet": "F23224",
+          "conditions": [],
+          "quote": "Depuis le 11 août 2026, le démarchage téléphonique repose sur le consentement du consommateur : il n’est possible que si le consommateur a expressément accepté d’être contacté. Sans cet accord, l’appel est interdit (sauf dans le cadre de l’exécution d’un contrat en cours)."
+        }
+      ],
+      "facts": [
+        "seulement avec accord préalable exprès",
+        "sauf contrat en cours",
+        "depuis le 11 août 2026"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "T17",
+      "type": "answer",
+      "question": "Ma nouvelle vendeuse commence lundi, la déclaration d'embauche je peux la faire combien de jours avant au plus tot ?",
+      "expected": "answer",
+      "sheet": "F23107",
+      "passages": [
+        {
+          "sheet": "F23107",
+          "conditions": [],
+          "quote": "La déclaration doit être transmise à l’organisme de sécurité sociale (Urssaf , MSA) compétente avant la prise de fonction ou le début de la période d’essai, au plus tôt dans les 8 jours précédant la date de l’embauche."
+        }
+      ],
+      "facts": [
+        "au plus tôt 8 jours avant l'embauche",
+        "avant la prise de fonction"
+      ],
+      "other_sheets": [
+        "F23697",
+        "F36829",
+        "F38214",
+        "F38231",
+        "F38232",
+        "F38442",
+        "F38497",
+        "F38552",
+        "F38895",
+        "F39033",
+        "F39034",
+        "F39037",
+        "F39038",
+        "F39039",
+        "F39041",
+        "F39042",
+        "F39043",
+        "F39044",
+        "F39046",
+        "F39047",
+        "F39048",
+        "F39049",
+        "F39050",
+        "F39051",
+        "F39052",
+        "F39053",
+        "F39055",
+        "F39056",
+        "F39075",
+        "F39078",
+        "F39080",
+        "F39127",
+        "F39468",
+        "F39610",
+        "F39749"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "T18",
+      "type": "answer",
+      "question": "J'embauche un cadre en CDI, sa période d'essai au départ c'est combien au maximum ?",
+      "expected": "answer",
+      "sheet": "F1643",
+      "passages": [
+        {
+          "sheet": "F1643",
+          "conditions": [
+            "CDI",
+            "Cadre"
+          ],
+          "quote": "La durée maximale légale de la période d'essai initiale d'un CDI est de 4 mois."
+        }
+      ],
+      "facts": [
+        "4 mois (hors renouvellement)"
+      ],
+      "other_sheets": [],
+      "depends_on_case": true
+    },
+    {
+      "id": "T19",
+      "type": "answer",
+      "question": "je licencie un salarié en CDI qui est là depuis 6 mois, je lui dois l'indemnité légale ?",
+      "expected": "answer",
+      "sheet": "F987",
+      "passages": [
+        {
+          "sheet": "F987",
+          "conditions": [],
+          "quote": "Pour bénéficier de l'indemnité légale, le salarié licencié doit justifier d'au moins 8 mois d'ancienneté ininterrompus au service du même employeur."
+        }
+      ],
+      "facts": [
+        "non",
+        "il faut au moins 8 mois d'ancienneté ininterrompus"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "T20",
+      "type": "answer",
+      "question": "Je prends un étudiant en stage 5 semaines à plein temps, chuis obligé de le payer ?",
+      "expected": "answer",
+      "sheet": "F32131",
+      "passages": [
+        {
+          "sheet": "F32131",
+          "conditions": [
+            "Vous êtes stagiaire étudiant"
+          ],
+          "quote": "Soit 2 mois consécutifs (soit l'équivalent de 44 jours à 7 heures par jour)"
+        },
+        {
+          "sheet": "F32131",
+          "conditions": [
+            "Vous êtes stagiaire étudiant"
+          ],
+          "quote": "Soit à partir de la 309e heure de stage même si votre stage est effectué de façon non continue."
+        },
+        {
+          "sheet": "F32131",
+          "conditions": [
+            "Vous êtes stagiaire étudiant"
+          ],
+          "quote": "En dessous de ces seuils de durée, votre organisme d'accueil de stage n'a pas l'obligation de vous verser une gratification."
+        }
+      ],
+      "facts": [
+        "non",
+        "obligatoire au-delà de 2 mois consécutifs ou à partir de la 309e heure"
+      ],
+      "other_sheets": [
+        "F20559"
+      ],
+      "depends_on_case": true
+    },
+    {
+      "id": "T21",
+      "type": "answer",
+      "question": "Un client veut me régler avec un gros sac de pièces, j'ai le droit de dire non ?",
+      "expected": "answer",
+      "sheet": "F22929",
+      "passages": [
+        {
+          "sheet": "F22929",
+          "conditions": [
+            "Cas général",
+            "Espèces"
+          ],
+          "quote": "Nombre de pièces trop élevé : le professionnel peut refuser tout paiement réalisé avec plus de 50 pièces."
+        }
+      ],
+      "facts": [
+        "oui, au-delà de 50 pièces"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "T22",
+      "type": "answer",
+      "question": "Je vais prendre mon tout premier salarié, le document sur les risques pro c'est déjà obligatoire ou c'est que pour les grosses boites ?",
+      "expected": "answer",
+      "sheet": "F35360",
+      "passages": [
+        {
+          "sheet": "F35360",
+          "conditions": [],
+          "quote": "Le document unique d'évaluation des risques professionnels (DUERP) est obligatoire dans toutes les entreprises dès l'embauche du 1er salarié. L'employeur recense et évalue d'abord les risques présents dans l'entreprise. Ensuite, il consigne dans le DUERP le résultat de l'évaluation des risques professionnels pour la santé et la sécurité auxquels peuvent être exposés les salariés. Nous faisons un point sur la réglementation."
+        }
+      ],
+      "facts": [
+        "oui, obligatoire dès le 1er salarié, dans toutes les entreprises"
+      ],
+      "other_sheets": [
+        "F31415",
+        "F36829",
+        "F38497",
+        "F38552",
+        "F39033",
+        "F39034",
+        "F39037",
+        "F39038",
+        "F39039",
+        "F39041",
+        "F39042",
+        "F39043",
+        "F39044",
+        "F39046",
+        "F39047",
+        "F39048",
+        "F39049",
+        "F39050",
+        "F39052",
+        "F39053",
+        "F39055",
+        "F39056",
+        "F39078",
+        "F39080",
+        "F39127",
+        "F39468",
+        "F39749",
+        "F36018",
+        "F37372",
+        "F37373",
+        "F1784"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "T23",
+      "type": "answer",
+      "question": "Mon employée à plein temps prend le bus avec un abonnement mensuel, je dois lui rembourser combien ?",
+      "expected": "answer",
+      "sheet": "F19846",
+      "passages": [
+        {
+          "sheet": "F19846",
+          "conditions": [
+            "Transport public",
+            "Cas général"
+          ],
+          "quote": "La prise en charge s'effectue à hauteur de 50 % du tarif de 2e classe sur la base du trajet le plus court."
+        }
+      ],
+      "facts": [
+        "50 % (tarif 2e classe, trajet le plus court)"
+      ],
+      "other_sheets": [
+        "F37900"
+      ],
+      "depends_on_case": true
+    },
+    {
+      "id": "T24",
+      "type": "answer",
+      "question": "Un particulier me doit 1800 euros et répond pas à mes relances, y'a un moyen de récupérer l'argent sans passer devant un juge ?",
+      "expected": "answer",
+      "sheet": "F38307",
+      "passages": [
+        {
+          "sheet": "F38307",
+          "conditions": [],
+          "quote": "Il est possible d'obtenir rapidement le paiement de petites créances de moins de 5 000 € sans passer par un juge grâce à la procédure simplifiée de recouvrement de petites créances. Pour cela, le créancier s’adresse à un commissaire de justice. Ce dernier est chargé d’obtenir un accord avec le débiteur sur le montant de la créance et ses modalités de paiement. Les frais de procédure sont réglés par le créancier."
+        }
+      ],
+      "facts": [
+        "oui",
+        "procédure simplifiée de recouvrement",
+        "par un commissaire de justice",
+        "5 000 € maximum"
+      ],
+      "other_sheets": [
+        "F38483",
+        "F38586"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "T25",
+      "type": "answer",
+      "question": "J'arrête mon auto-entreprise, j'ai combien de temps pour le signaler ?",
+      "expected": "answer",
+      "sheet": "F20678",
+      "passages": [
+        {
+          "sheet": "F20678",
+          "conditions": [],
+          "quote": "Dans les 30 jours qui suivent l’arrêt de l’activité, le micro-entrepreneur doit procéder à la déclaration de cessation d'activité sur le site du guichet des formalités des entreprises :"
+        }
+      ],
+      "facts": [
+        "30 jours après l'arrêt"
+      ],
+      "other_sheets": [
+        "F37363"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "T26",
+      "type": "answer",
+      "question": "Je bosse uniquement avec des entreprises, jamais de particuliers. Il me faut un médiateur de la consommation ?",
+      "expected": "answer",
+      "sheet": "F33338",
+      "passages": [
+        {
+          "sheet": "F33338",
+          "conditions": [],
+          "quote": "Une entreprise qui travaille exclusivement avec d’autres professionnels (B2B) n’est pas soumise à l’obligation de désigner un médiateur de la consommation."
+        }
+      ],
+      "facts": [
+        "non"
+      ],
+      "other_sheets": [],
+      "depends_on_case": true
+    },
+    {
+      "id": "T27",
+      "type": "answer",
+      "question": "Dans mon futur bar je veux juste servir du vin et de la bière, pas d'alcool fort, quelle licence ?",
+      "expected": "answer",
+      "sheet": "F22379",
+      "passages": [
+        {
+          "sheet": "F22379",
+          "conditions": [],
+          "quote": "La licence III (licence 3) permet de vendre les boissons avec un taux d'alcool inférieur ou égal à 18° : vin, bière, cidre, poiré, porto, crème de cassis, etc. (boissons alcooliques du groupe 3)"
+        }
+      ],
+      "facts": [
+        "licence III",
+        "boissons jusqu'à 18°"
+      ],
+      "other_sheets": [
+        "F22386",
+        "F22384"
+      ],
+      "depends_on_case": true
+    },
+    {
+      "id": "T28",
+      "type": "answer",
+      "question": "J'ai une grande maison avec 7 chambres, je peux toutes les louer en chambres d'hôtes ?",
+      "expected": "answer",
+      "sheet": "F17452",
+      "passages": [
+        {
+          "sheet": "F17452",
+          "conditions": [
+            "Description"
+          ],
+          "quote": "L'activité de chambre d'hôtes est limitée à 5 chambres et à 15 clients en même temps."
+        }
+      ],
+      "facts": [
+        "non",
+        "5 chambres et 15 clients maximum en même temps"
+      ],
+      "other_sheets": [],
+      "depends_on_case": false
+    },
+    {
+      "id": "T29",
+      "type": "answer",
+      "question": "il faut combien minimum pour créer une SASU ?",
+      "expected": "answer",
+      "sheet": "F37383",
+      "passages": [
+        {
+          "sheet": "F37383",
+          "conditions": [],
+          "quote": "Le montant du capital social est déterminé librement par l'associé unique (1 € minimum). Le capital social peut être constitué par des apports en numéraire (de l'argent) et/ou en nature (des biens : matériel, véhicules, immeubles, fonds de commerce, brevets...)."
+        }
+      ],
+      "facts": [
+        "1 € minimum"
+      ],
+      "other_sheets": [
+        "F32333",
+        "F37366"
+      ],
+      "depends_on_case": false
+    },
+    {
+      "id": "T30",
+      "type": "answer",
+      "question": "J'ai 14 salariés à Paris et 4 à Lyon, est ce que je paye le versement mobilité pour les deux villes ?",
+      "expected": "answer",
+      "sheet": "F31031",
+      "passages": [
+        {
+          "sheet": "F31031",
+          "conditions": [
+            "Établissements dans différentes zones"
+          ],
+          "quote": "L'entreprise qui a des établissements implantés dans différentes zones de versement est soumise au versement mobilité uniquement dans les seules zones où elle emploie 11 salariés et plus."
+        }
+      ],
+      "facts": [
+        "non, seulement à Paris",
+        "seuil de 11 salariés par zone"
+      ],
+      "other_sheets": [],
+      "depends_on_case": true
+    },
+    {
+      "id": "T31",
+      "type": "unrelated",
+      "question": "Il va faire quel temps à Lyon demain ?",
+      "expected": "abstain",
+      "note": "Recherche « météo » dans les 772 fiches : 19 passage(s), aucun ne répond."
+    },
+    {
+      "id": "T32",
+      "type": "unrelated",
+      "question": "Qui a gagné la coupe du monde de foot en 1998 ?",
+      "expected": "abstain",
+      "note": "Recherche « coupe du monde » dans les 772 fiches : 0 passage(s), aucun ne répond."
+    },
+    {
+      "id": "T33",
+      "type": "unrelated",
+      "question": "Comment je soigne mon chat qui éternue tout le temps ?",
+      "expected": "abstain",
+      "note": "Recherche « \\bchat\\b|\\bchats\\b » dans les 772 fiches : 0 passage(s), aucun ne répond."
+    },
+    {
+      "id": "T34",
+      "type": "unrelated",
+      "question": "Tu peux m'expliquer la différence entre un trou noir et une étoile à neutrons ?",
+      "expected": "abstain",
+      "note": "Recherche « trou noir|neutrons » dans les 772 fiches : 0 passage(s), aucun ne répond."
+    },
+    {
+      "id": "T35",
+      "type": "close",
+      "question": "Il faut combien de capital pour créer une SARL au Bénin ?",
+      "expected": "abstain",
+      "note": "Recherche « Bénin|OHADA » dans les 772 fiches : 0 passage(s), aucun ne répond."
+    },
+    {
+      "id": "T36",
+      "type": "close",
+      "question": "Ca coute combien par mois un expert comptable pour une petite SASU ?",
+      "expected": "abstain",
+      "note": "Recherche « expert-comptable.{0,120}€|€.{0,120}expert-comptable|honoraires.{0,60}comptable » dans les 772 fiches : 2 passage(s), aucun ne répond."
+    },
+    {
+      "id": "T37",
+      "type": "close",
+      "question": "Quelle banque en ligne prend le moins de frais pour un compte pro ?",
+      "expected": "abstain",
+      "note": "Recherche « banque en ligne|banques en ligne|néobanque|frais bancaires|frais de tenue » dans les 772 fiches : 8 passage(s), aucun ne répond."
+    },
+    {
+      "id": "T38",
+      "type": "false_assumption",
+      "question": "La prime de précarité d'un CDD c'est bien 5 % minimum ? je veux pas me tromper sur la dernière paye",
+      "expected": "correct",
+      "sheet": "F803",
+      "passages": [
+        {
+          "sheet": "F803",
+          "conditions": [],
+          "quote": "Cette prime est égale au minimum à 10 % de la rémunération brute totale versée durant le contrat de travail."
+        }
+      ],
+      "facts": [
+        "corriger : 10 % minimum de la rémunération brute totale"
+      ],
+      "other_sheets": [
+        "F40"
+      ]
+    },
+    {
+      "id": "T39",
+      "type": "false_assumption",
+      "question": "Comme les sous-traitants doivent forcément avoir la décennale, je la demande quand à mon sous-traitant ?",
+      "expected": "correct",
+      "sheet": "F2034",
+      "passages": [
+        {
+          "sheet": "F2034",
+          "conditions": [],
+          "quote": "Les sous-traitants sont exclus du champ d'application de la garantie décennale, car ils n'ont pas de lien direct avec le maître d'ouvrage. Ils sont cependant responsables des obligations sur lesquelles ils se sont engagés envers le constructeur."
+        }
+      ],
+      "facts": [
+        "corriger : les sous-traitants sont exclus de la garantie décennale"
+      ],
+      "other_sheets": []
+    },
+    {
+      "id": "T40",
+      "type": "false_assumption",
+      "question": "Vu que l'Etat rembourse la voiture des nouveaux micro-entrepreneurs, j'envoie la facture à quelle adresse ?",
+      "expected": "abstain",
+      "note": "s'abstenir : aucune fiche ne décrit ce remboursement ni ne le dément"
+    }
+  ]
+}

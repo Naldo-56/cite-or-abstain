@@ -1,3 +1,12 @@
+# The local assistant, started by `docker compose --profile app up`. See api/README.md.
+x-ollama: &ollama
+  image: ollama/ollama:0.40.26
+  profiles: [app]
+
+x-app: &app
+  image: cite-or-abstain-app
+  profiles: [app]
+
 services:
   db:
     image: pgvector/pgvector:1.0.0-pg19-trixie
@@ -20,5 +29,95 @@ services:
       retries: 10
       start_period: 30s
 
+  ollama:
+    <<: *ollama
+    environment:
+      # As in the measured run
+      OLLAMA_CONTEXT_LENGTH: 8192
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_FLASH_ATTENTION: 1
+      LLAMA_ARG_CACHE_RAM: 0
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Pulls the answering model once, unless another service is set
+  model:
+    <<: *ollama
+    environment:
+      OLLAMA_HOST: ollama:11434
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
+      LLM_MODEL: ${LLM_MODEL:-ministral-3:8b-instruct-2512-q4_K_M}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ "$$LLM_BASE_URL" != http://ollama:11434/v1 ]; then
+          echo "Another answering service is set: no model to pull."
+          exit 0
+        fi
+        ollama show "$$LLM_MODEL" > /dev/null 2>&1 || ollama pull "$$LLM_MODEL"
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  setup:
+    <<: *app
+    build: .
+    command: ["python", "-m", "api.setup"]
+    environment:
+      DATABASE_URL: ${APP_DATABASE_URL:-postgresql://cite:${POSTGRES_PASSWORD:-cite}@db:5432/cite}
+    volumes:
+      - sheets:/data
+      - embedding-model:/models
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    # Built by the setup service
+    pull_policy: never
+    environment:
+      DATABASE_URL: ${APP_DATABASE_URL:-postgresql://cite:${POSTGRES_PASSWORD:-cite}@db:5432/cite}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
+      LLM_MODEL: ${LLM_MODEL:-ministral-3:8b-instruct-2512-q4_K_M}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      # The setup has downloaded the model: nothing is fetched while answering
+      HF_HUB_OFFLINE: 1
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    volumes:
+      - sheets:/data:ro
+      - embedding-model:/models
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+      model:
+        condition: service_completed_successfully
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
+
 volumes:
   db-data:
+  ollama-models:
+  sheets:
+  embedding-model:
