@@ -71,9 +71,8 @@ One question out of 40 is 2.5 points.
 
 ![Comparison of the three systems on the results page](docs/comparison-en.png)
 
-The [results page](web/README.md) shows the three answers to each of the 40 questions, with each
-quote in its passage, and everything cite-or-abstain got wrong. It is not online yet: see
-"Run it" to open it on your computer.
+The **[results page](https://naldo-56.github.io/cite-or-abstain/en/)** shows the three answers to each of the 40 questions, with each
+quote in its passage, and everything cite-or-abstain got wrong.
 
 ## How it works
 
