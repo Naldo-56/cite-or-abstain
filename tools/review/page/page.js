@@ -8,6 +8,7 @@ const EXPECTED = {
 };
 const CHOICES = {
   answers: ["Correct", "Partly correct", "Wrong", "Abstained"],
+  quotes: ["Supports the statement", "Supports it partly", "Does not support it"],
 };
 const HELP = "Correct: answers the question, nothing false. " +
   "Partly correct: right but incomplete. " +
@@ -29,7 +30,11 @@ function startPage() {
   let refresh = () => {};
 
   function pages() {
-    return state.step === 1 ? data.questions : [];
+    if (state.step === 1) {
+      return data.questions;
+    }
+    return data.questions.flatMap((question) => question.quotes.map(
+      (item, index) => ({ id: item.id, number: index + 1, question, item })));
   }
 
   function kindNow() {
@@ -37,7 +42,7 @@ function startPage() {
   }
 
   function idsOf(page) {
-    return page.answers.map((card) => card.id);
+    return state.step === 1 ? page.answers.map((card) => card.id) : [page.id];
   }
 
   function isDone(page) {
@@ -172,7 +177,7 @@ function startPage() {
     }
   }
 
-  function markForm(kind, id, legend) {
+  function markForm(kind, id) {
     const entry = state[kind][id] || { mark: null, note: "" };
     const radios = MARKS[kind].map((value, index) => el("input", {
       type: "radio",
@@ -185,6 +190,7 @@ function startPage() {
       el("label", { className: "choice" }, radio, `${index + 1}. ${CHOICES[kind][index]}`));
     const note = el("textarea", { rows: 2, value: entry.note });
     note.addEventListener("input", () => mark(kind, id, { note: note.value }));
+    const legend = `Your mark (keys 1 to ${radios.length})`;
     const form = el("div", {},
       el("fieldset", {}, el("legend", { text: legend }), ...choices),
       el("label", { className: "note" }, "Note (optional)", note));
@@ -220,7 +226,7 @@ function startPage() {
 
   function answersView(question) {
     const cards = question.answers.map((card, index) => {
-      const { form, choose } = markForm("answers", card.id, "Your mark (keys 1 to 4)");
+      const { form, choose } = markForm("answers", card.id);
       const section = el("section", { className: "card", tabIndex: 0 },
         el("h3", { text: `Answer ${index + 1}` }),
         ...card.statements.map((text) => el("p", { className: "text", lang: "fr", text })),
@@ -238,11 +244,52 @@ function startPage() {
     ];
   }
 
+  function marked(parts) {
+    return el("p", { className: "passage", lang: "fr" },
+      ...parts.map((part, index) => (index === 1 ? el("mark", { text: part }) : part)));
+  }
+
+  function passageView(passage) {
+    if (passage === null) {
+      return [el("p", { text: "The statement names no passage that was given." })];
+    }
+    const conditions = passage.conditions.join(" > ");
+    return [
+      el("h3", { lang: "fr", text: passage.title }),
+      passage.headings.length
+        ? el("p", { className: "muted", lang: "fr", text: passage.headings.join(" > ") }) : null,
+      conditions ? el("p", {}, "Applies to: ", el("span", { lang: "fr", text: conditions })) : null,
+      passage.notice ? el("h3", { text: "Sheet notice" }) : null,
+      passage.notice ? marked(passage.notice) : null,
+      el("h3", { text: "Passage" }),
+      marked(passage.text),
+    ];
+  }
+
+  function quoteView({ question, item }) {
+    const { form, choose } = markForm("quotes", item.id);
+    const section = el("section", { className: "card", tabIndex: 0 },
+      el("h3", { text: "Does the quote support the statement?" }), form);
+    section.choose = choose;
+    return [
+      el("h2", { lang: "fr", text: question.question }),
+      el("h3", { text: "Statement" }),
+      el("p", { className: "text", lang: "fr", text: item.statement }),
+      el("h3", { text: "Quote" }),
+      el("p", { className: "text" }, el("q", { lang: "fr", text: item.quote })),
+      item.found ? null : el("p", { className: "message", text: "This quote is not in the passage" }),
+      ...passageView(item.passage),
+      section,
+    ];
+  }
+
   function endView() {
     return [
       el("h2", { text: "Everything is marked" }),
       el("p", { text: "Download your marks file and keep it: it is the result of the review." }),
       button("Download my marks", download, { className: "main" }),
+      state.step === 2 && pages().length
+        ? button("Back to the quotes", () => go(0)) : null,
     ];
   }
 
@@ -254,7 +301,8 @@ function startPage() {
         entry.setAttribute("aria-current", "true");
       }
       updaters.push(() => {
-        entry.textContent = `${page.id} ${isDone(page) ? "done" : "to do"}`;
+        const name = state.step === 1 ? page.id : `${page.question.id} quote ${page.number}`;
+        entry.textContent = `${name} ${isDone(page) ? "done" : "to do"}`;
       });
       return el("li", {}, entry);
     });
@@ -271,13 +319,14 @@ function startPage() {
       }
     });
     const list = el("details", { open: listOpen },
-      el("summary", { text: "All questions" }), el("ol", { className: "jump" }, ...entries));
+      el("summary", { text: state.step === 1 ? "All questions" : "All quotes" }), el("ol", { className: "jump" }, ...entries));
     list.addEventListener("toggle", () => {
       listOpen = list.open;
     });
     return el("header", {},
       el("h1", { text: "Answer review" }),
       progress,
+      state.step === 2 ? el("p", { text: "Your answer marks are locked." }) : null,
       el("p", { className: "bar" },
         button("Download my marks", download),
         button("Load marks", () => file.click()),
@@ -298,14 +347,29 @@ function startPage() {
         locking.disabled = !allMarked(state.answers, ids.answers);
       });
       bar.append(locking);
+    } else {
+      const finishing = button("Finish", () => {
+        position = pages().length;
+        render();
+      }, { className: "main" });
+      updaters.push(() => {
+        finishing.disabled = !allMarked(state.quotes, ids.quotes);
+      });
+      bar.append(finishing);
     }
     return bar;
   }
 
   function render() {
     const updaters = [];
+    if (position >= pages().length && !allMarked(state[kindNow()], ids[kindNow()])) {
+      position = firstToDo();
+    }
     const page = pages()[position];
-    const view = page ? answersView(page) : endView();
+    let view = endView();
+    if (page) {
+      view = state.step === 1 ? answersView(page) : quoteView(page);
+    }
     app.replaceChildren(
       toolbar(updaters), ...view.filter((node) => node !== null),
       ...(page ? [navigation(updaters)] : []));

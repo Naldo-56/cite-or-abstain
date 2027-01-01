@@ -427,3 +427,164 @@ def test_the_page_never_writes_html(tmp_path):
         assert forbidden not in scripts
     assert "</script" not in scripts
     assert scripts.isascii()
+
+
+def quote_items(data):
+    return {item["statement"]: item for q in data["questions"] for item in q["quotes"]}
+
+
+def test_only_shown_quotes_are_asked_and_mapped(tmp_path):
+    _, data, key = made(tmp_path)
+
+    items = quote_items(data)
+    assert sorted(items) == ["Le délai est de 30 jours.", "Un mois.\nEnviron."]
+    found = items["Le délai est de 30 jours."]
+    assert found["found"]
+    assert found["passage"]["text"][1] == "d\u2019envoi est de\u00a030 jours"
+    assert "".join(found["passage"]["text"]) == PASSAGE.text
+    assert found["passage"]["notice"] == [PASSAGE.notice]
+    assert not items["Un mois.\nEnviron."]["found"]
+    assert items["Un mois.\nEnviron."]["passage"]["text"] == [PASSAGE.text]
+    assert key["quotes"][found["id"]] == {
+        "question": "D01",
+        "shown_by": [{"system": "cite-or-abstain", "statement": 0}],
+    }
+
+
+def test_the_same_quote_of_two_systems_is_asked_once(tmp_path):
+    results = answers()
+    shared = results["cite-or-abstain"][0].statements[0]
+    results["basic-rag"][0] = result("D01", shared, shared)
+
+    _, data, key = made(tmp_path, results)
+
+    (item,) = quote_items(data).values()
+    assert key["quotes"][item["id"]]["shown_by"] == [
+        {"system": "basic-rag", "statement": 0},
+        {"system": "basic-rag", "statement": 1},
+        {"system": "cite-or-abstain", "statement": 0},
+    ]
+
+
+def test_quotes_in_the_notice_or_in_no_passage(tmp_path):
+    results = answers()
+    results["basic-rag"][0] = result(
+        "D01",
+        Statement("Dans l'avis.", 1, "la règle de **cette** fiche", True),
+        Statement("Passage inconnu.", 9, "d'envoi est de 30 jours", True),
+    )
+
+    _, data, _ = made(tmp_path, results)
+
+    items = quote_items(data)
+    notice = items["Dans l'avis."]
+    assert notice["found"] and notice["quote"] == "la règle de cette fiche"
+    assert notice["passage"]["notice"][1] == "la règle de cette fiche"
+    assert notice["passage"]["text"] == [PASSAGE.text]
+    assert items["Passage inconnu."]["passage"] is None
+    assert not items["Passage inconnu."]["found"]
+
+
+# Just enough of a browser to run the page's script from start to end.
+BROWSER = r"""
+const fs = require("fs");
+const vm = require("vm");
+const page = fs.readFileSync(process.argv[2], "utf8");
+const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
+const data = page.match(/id="data">([\s\S]*?)<\/script>/)[1];
+class Node {
+  constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.on = {}; }
+  append(...nodes) { for (const node of nodes) { this.children.push(node); if (node instanceof Node) node.parent = this; } }
+  replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
+  addEventListener(name, action) { this.on[name] = action; }
+  setAttribute(name, value) { this[name] = value; }
+  all() { return [this, ...this.children.flatMap((c) => (c instanceof Node ? c.all() : []))]; }
+  querySelector() { return this.all().find((n) => n.className === "card") || null; }
+  closest() { let n = this; while (n && n.className !== "card") n = n.parent; return n || null; }
+  focus() { focused = this; }
+  remove() {}
+  click() { if (this.download) downloads.push(blobs.at(-1)); }
+  text() { return (this.textContent || "") + this.children.map(
+    (c) => (c instanceof Node ? c.text() : c)).join(" "); }
+}
+let focused = null;
+const blobs = [];
+const downloads = [];
+const saved = {};
+const app = new Node("main");
+const listeners = {};
+const context = {
+  document: {
+    body: new Node("body"),
+    createElement: (tag) => new Node(tag),
+    getElementById: (id) => (id === "app" ? app : { textContent: data }),
+    addEventListener: (name, action) => { listeners[name] = action; },
+  },
+  window: { addEventListener() {}, scrollTo() {} },
+  localStorage: {
+    getItem: (k) => (k in saved ? saved[k] : null),
+    setItem: (k, v) => { saved[k] = v; },
+    removeItem: (k) => { delete saved[k]; },
+  },
+  Blob: class { constructor(parts) { blobs.push(parts.join("")); } },
+  URL: { createObjectURL: () => "blob:x", revokeObjectURL() {} },
+  setTimeout() {},
+  confirm: () => true,
+};
+const start = () => vm.runInNewContext(script, { ...context });
+const button = (label) => app.all().find((n) => n.tagName === "BUTTON" && n.textContent === label);
+const press = (key) => listeners.keydown(
+  { key, code: "", target: focused, preventDefault() {} });
+start();
+const seen = { first: app.text() };
+while (button("Lock answers and continue").disabled) {
+  for (const card of app.all().filter((n) => n.className === "card")) {
+    focused = card;
+    press("1");
+  }
+  if (!button("Next").disabled) press("ArrowRight");
+}
+button("Lock answers and continue").on.click();
+seen.second = app.text();
+while (button("Finish").disabled) {
+  press("3");
+  press("ArrowRight");
+}
+button("Finish").on.click();
+seen.end = app.text();
+button("Download my marks").on.click();
+seen.marks = JSON.parse(downloads[0]);
+start();
+seen.reopened = app.text();
+console.log(JSON.stringify(seen));
+"""
+
+
+def test_the_page_runs_from_the_first_mark_to_the_download(tmp_path):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    _, _, key = made(tmp_path)
+    script = tmp_path / "browser.js"
+    script.write_text(BROWSER, encoding="utf-8")
+
+    done = subprocess.run(
+        [node, str(script), str(tmp_path / "out" / "review.html")],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    assert done.returncode == 0, done.stderr
+    seen = json.loads(done.stdout)
+    assert "Quel est le délai ?" in seen["first"] and "d'envoi" not in seen["first"]
+    assert "Your answer marks are locked." in seen["second"]
+    assert "Fiche inventée" in seen["second"]
+    assert "Everything is marked" in seen["end"]
+    assert "Everything is marked" in seen["reopened"]
+    marks = seen["marks"]
+    assert marks["step"] == 2 and marks["review_id"] == key["review_id"]
+    assert sorted(marks["answers"]) == sorted(key["answers"])
+    assert sorted(marks["quotes"]) == sorted(key["quotes"])
+    assert {entry["mark"] for entry in marks["quotes"].values()} == {"no"}

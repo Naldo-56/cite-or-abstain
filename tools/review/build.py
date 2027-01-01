@@ -8,7 +8,9 @@ import secrets
 from collections.abc import Sequence
 from pathlib import Path
 
+from assistant.quote_check import find_quote
 from assistant.systems import Kind
+from pipeline.passages import Passage
 from tools.questions import Question, file_hash, load_questions
 from tools.runs import SYSTEMS, Result, Run, read_run
 
@@ -130,7 +132,56 @@ def _question(question: Question, results: dict[str, Result], key: dict) -> dict
         ],
         "answers": answers,
         "no_answer": sum(result.kind is not Kind.ANSWER for result in results.values()),
+        "quotes": _quotes(question.id, results, key),
     }
+
+
+def _quotes(question: str, results: dict[str, Result], key: dict) -> list[dict]:
+    """The quotes shown for one question, each distinct one once."""
+    items: dict[tuple[str, str, Passage | None], list[dict]] = {}
+    for system, result in results.items():
+        # The rejected statements are kept apart and were never shown.
+        for position, statement in enumerate(result.statements):
+            if statement.quote is None:
+                continue
+            number = statement.passage
+            # Without checks, a system can name a passage that it was not given.
+            named = number is not None and 1 <= number <= len(result.passages)
+            passage = result.passages[number - 1] if named else None
+            item = (_clean(statement.text), _clean(statement.quote), passage)
+            items.setdefault(item, []).append({"system": system, "statement": position})
+    shown = []
+    for (text, quote, passage), uses in _shuffled(items.items()):
+        identifier = secrets.token_hex(8)
+        key["quotes"][identifier] = {"question": question, "shown_by": uses}
+        view = None if passage is None else _passage(quote, passage)
+        found = view is not None and any(len(view[part] or ()) > 1 for part in ("text", "notice"))
+        shown.append(
+            {"id": identifier, "statement": text, "quote": quote, "passage": view, "found": found}
+        )
+    return shown
+
+
+def _passage(quote: str, passage: Passage) -> dict:
+    """The passage, its text or else its notice cut around the quote."""
+    text, notice = [passage.text], [passage.notice] if passage.notice else None
+    # Cut here and not in the page, whose positions do not count characters the same way.
+    if span := find_quote(quote, passage.text):
+        text = _cut(passage.text, span)
+    elif notice and (span := find_quote(quote, passage.notice)):
+        notice = _cut(passage.notice, span)
+    return {
+        "title": passage.sheet_title,
+        "headings": passage.path,
+        "conditions": passage.conditions,
+        "notice": notice,
+        "text": text,
+    }
+
+
+def _cut(text: str, span: tuple[int, int]) -> list[str]:
+    start, end = span
+    return [text[:start], text[start:end], text[end:]]
 
 
 def _shuffled(items: Sequence) -> list:
