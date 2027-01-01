@@ -105,7 +105,7 @@ def _parse(data: bytes) -> tuple[Sheet, list[str]]:
     kind = _required(root.get("type"), "type")
     if kind in SKIPPED_TYPES:
         raise SheetSkipped(f"sheet type: {kind}")
-    walker = _Walker()
+    walker = _Walker(_vocabulary(root))
     for child in root:
         if child.tag in MAIN_TEXT:
             walker.element(child, ("Introduction",) if child.tag == "Introduction" else ())
@@ -122,6 +122,38 @@ def _parse(data: bytes) -> tuple[Sheet, list[str]]:
     return sheet, walker.warnings
 
 
+def _vocabulary(root: ElementTree.Element) -> dict[str, str]:
+    """The words the sheet's questionnaire gives to each variable it can set to true."""
+    phrases: dict[str, dict[str, None]] = {}
+
+    def words(element: ElementTree.Element, tag: str) -> str:
+        child = element.find(tag)
+        return "" if child is None else _clean(" ".join(child.itertext()))
+
+    def record(answer: ElementTree.Element, phrase: str) -> None:
+        for assignment in answer.findall("SiSelectionne/affecteVrai"):
+            if phrase:
+                phrases.setdefault(assignment.get("var"), {})[phrase] = None
+
+    def follow(branch: ElementTree.Element, trail: tuple[str, ...]) -> None:
+        trail = (*trail, words(branch, "Titre"))
+        record(branch, " > ".join(filter(None, trail)))
+        for child in branch.findall("Branche"):
+            follow(child, trail)
+
+    for questionnaire in root.findall("Questionnaire"):
+        for branch in questionnaire.findall("Branche"):
+            follow(branch, ())
+        for question in questionnaire.findall("Question"):
+            for choice in question.findall("Choix"):
+                answer = (words(question, "Titre"), words(choice, "Titre"))
+                record(
+                    choice,
+                    words(choice, "IntituleSiSelectionne") or " > ".join(filter(None, answer)),
+                )
+    return {variable: " ou ".join(found) for variable, found in phrases.items()}
+
+
 @dataclass(frozen=True)
 class _Block:
     path: tuple[str, ...]
@@ -132,7 +164,8 @@ class _Block:
 class _Walker:
     """Collect the blocks of text of a sheet, each with its headings and conditions."""
 
-    def __init__(self):
+    def __init__(self, vocabulary: dict[str, str]):
+        self.vocabulary = vocabulary
         self.blocks: list[_Block] = []
         self.warnings: list[str] = []
 
@@ -154,18 +187,29 @@ class _Walker:
         tag = element.tag
         if tag in EXCLUDED:
             return
+        title = self.title(element) if tag in CASES | HEADED else ""
+        if tag in CASES and title:
+            conditions = (*conditions, title)
+        condition = element.find("Condition")
+        if condition is not None:
+            words = self.in_words(condition)
+            if words is None:
+                # Text shown without its condition would be a wrong answer.
+                variables = sorted({e.get("var") for e in condition.iter() if e.get("var")})
+                self.warnings.append(
+                    f"condition not put into words, content left out: "
+                    f"{', '.join(variables)} on {tag} {title or self.title(element)!r}"
+                )
+                return
+            conditions = (*conditions, *(word for word in words if word not in conditions))
         if tag == "Paragraphe":
             self.emit(self.inline(element), path, conditions)
         elif tag == "ServiceEnLigne":
             label = SERVICE_LABELS.get(element.get("type"), "Service en ligne")
             self.emit(f"{label} : {self.title(element)}", path, conditions)
         elif tag in HEADED:
-            heading = self.title(element)
-            self.children(element, (*path, heading) if heading else path, conditions)
-        elif tag in CASES:
-            title = self.title(element)
-            self.children(element, path, (*conditions, title) if title else conditions)
-        elif tag in CONTAINERS:
+            self.children(element, (*path, title) if title else path, conditions)
+        elif tag in CONTAINERS | CASES | {"FragmentConditionne"}:
             self.children(element, path, conditions)
         else:
             self.unknown(element, path, conditions)
@@ -175,7 +219,7 @@ class _Walker:
     ) -> None:
         current = path
         for child in element:
-            if child.tag in ("Titre", "TitreRiche"):
+            if child.tag in ("Titre", "TitreRiche", "Condition"):
                 continue
             if child.tag == "TitreFlottant":
                 # A floating title heads what follows it, up to the next heading.
@@ -189,6 +233,20 @@ class _Walker:
         """Keep the text of a tag we do not know, and say so."""
         self.warnings.append(f"unknown tag: {element.tag}")
         self.emit(_clean("".join(element.itertext())), path, conditions)
+
+    def in_words(self, group: ElementTree.Element) -> list[str] | None:
+        """The conditions of a group, all required, or None if one cannot be said."""
+        found: list[str] = []
+        for test in group:
+            if test.tag == "estVrai" and test.get("var") in self.vocabulary:
+                found.append(self.vocabulary[test.get("var")])
+            elif test.tag == "et" and (inner := self.in_words(test)) is not None:
+                found.extend(inner)
+            elif test.tag == "ou" and (inner := self.in_words(test)):
+                found.append(" ou ".join(inner))
+            else:
+                return None
+        return found
 
     def title(self, element: ElementTree.Element) -> str:
         title = element.find("Titre")

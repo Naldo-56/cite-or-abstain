@@ -178,3 +178,74 @@ def test_floating_title_stays_inside_its_case():
         Section(("Vote",), ("SA",), "A."),
         Section((), (), "B."),
     )
+
+
+def choice(label, sentence, variable):
+    return (
+        f"<Choix><Titre>{p(label)}</Titre>"
+        f"<IntituleSiSelectionne>{p(sentence)}</IntituleSiSelectionne>"
+        f'<SiSelectionne><affecteVrai var="{variable}"/><affecteFaux var="T0"/></SiSelectionne>'
+        "</Choix>"
+    )
+
+
+def branch(title, body):
+    return f"<Branche><Titre>{p(title)}</Titre>{body}</Branche>"
+
+
+def sets(variable):
+    return f'<SiSelectionne><affecteVrai var="{variable}"/></SiSelectionne>'
+
+
+def when(variable):
+    return f'<Condition><estVrai var="{variable}"/></Condition>'
+
+
+def test_condition_is_said_with_the_questionnaire_sentence():
+    questionnaire = (
+        f"<Questionnaire><Question><Titre>{p('Forme ?')}</Titre>"
+        + choice("SARL", "Vous créez une SARL", "T1")
+        + "</Question></Questionnaire>"
+    )
+    body = questionnaire + text(
+        titled("Chapitre", "Annonce", when("T1") + p("A."))
+        + cases(case("Gérant", when("T1") + p("B.")))
+        + f"<FragmentConditionne>{when('T1')}{p('C.')}</FragmentConditionne>"
+    )
+
+    assert sections(body) == (
+        Section(("Annonce",), ("Vous créez une SARL",), "A."),
+        Section((), ("Gérant", "Vous créez une SARL"), "B."),
+        Section((), ("Vous créez une SARL",), "C."),
+    )
+
+
+def test_condition_is_said_with_the_full_branch_path():
+    questionnaire = (
+        "<Questionnaire>"
+        + branch("En France", branch("Cotée", sets("T1")) + branch("Non cotée", sets("T2")))
+        + branch("Hors UE", sets("T1"))
+        + "</Questionnaire>"
+    )
+    body = questionnaire + text(cases(case("Cas", when("T1") + p("A."))))
+
+    assert sections(body)[0].conditions == ("Cas", "En France > Cotée ou Hors UE")
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        when("T9"),
+        '<Condition><estFaux var="T1"/></Condition>',
+        '<Condition><non><estVrai var="T1"/></non></Condition>',
+    ],
+)
+def test_content_with_an_unsayable_condition_is_left_out(condition):
+    questionnaire = "<Questionnaire>" + branch("Oui", sets("T1")) + "</Questionnaire>"
+    body = questionnaire + text(p("Avant.") + titled("Chapitre", "Secret", condition + p("Caché.")))
+
+    sheet, warnings = _parse(make_sheet(body))
+
+    assert sheet.sections == (Section((), (), "Avant."),)
+    assert len(warnings) == 1
+    assert "content left out" in warnings[0] and "Secret" in warnings[0]
