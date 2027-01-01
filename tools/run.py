@@ -227,9 +227,10 @@ def git_commit(root: Path) -> Commit:
         return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()
 
     try:
-        # Asked for explicitly: a user setting can hide new files.
-        changes = git("status", "--porcelain", "--untracked-files=normal")
-        return Commit(git("rev-parse", "HEAD"), bool(changes))
+        tracked = git("status", "--porcelain", "--untracked-files=no")
+        # New files in runs/ are results, not code: one test run must not block the next.
+        new = git("ls-files", "--others", "--exclude-standard", "--", ":(top,exclude)runs/")
+        return Commit(git("rev-parse", "HEAD"), bool(tracked or new))
     except (OSError, subprocess.CalledProcessError):
         raise Refused("cannot read the Git commit of the code") from None
 

@@ -442,22 +442,73 @@ def test_an_interrupted_command_says_so(setup, capsys, monkeypatch):
     assert "incomplete" in capsys.readouterr().err
 
 
-def test_the_git_commit_and_its_changes_are_read(tmp_path):
-    def git(*args):
-        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.org"]
-        options = [*identity, "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
-        subprocess.run(["git", "-C", str(tmp_path), *options, *args], check=True)
+def git(folder, *args):
+    identity = ["-c", "user.name=Test", "-c", "user.email=test@example.org"]
+    options = [*identity, "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+    subprocess.run(["git", "-C", str(folder), *options, *args], check=True)
 
-    git("init", "--quiet")
-    git("config", "status.showUntrackedFiles", "no")
-    git("commit", "--quiet", "--allow-empty", "-m", "Start")
 
-    clean = git_commit(tmp_path)
-    (tmp_path / "new.py").write_text("x = 1\n", encoding="utf-8")
+def add_file(repository, name):
+    path = repository / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x = 1\n", encoding="utf-8")
+    return path
 
-    assert len(clean.hash) == 40
-    assert not clean.uncommitted
-    assert git_commit(tmp_path) == Commit(clean.hash, True)
+
+@pytest.fixture
+def repository(tmp_path):
+    git(tmp_path, "init", "--quiet")
+    # A setting that hides new files must not hide them from the check.
+    git(tmp_path, "config", "status.showUntrackedFiles", "no")
+    for name in ("code.py", "runs/README.md", "runs/old/run.json"):
+        add_file(tmp_path, name)
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "--quiet", "-m", "Start")
+    return tmp_path
+
+
+def test_the_git_commit_of_a_clean_tree_is_read(repository):
+    commit = git_commit(repository)
+
+    assert len(commit.hash) == 40
+    assert not commit.uncommitted
+
+
+@pytest.mark.parametrize(
+    "name", ["runs/new.json", "runs/2027-01-01-model-alone/run.json", 'runs/é " x/run.json']
+)
+def test_new_files_in_runs_are_not_uncommitted_changes(repository, name):
+    add_file(repository, name)
+
+    assert not git_commit(repository).uncommitted
+
+
+@pytest.mark.parametrize("name", ["new.py", "é.py", "runs-old/run.json", "tools/runs/new.py"])
+def test_new_files_elsewhere_are_uncommitted_changes(repository, name):
+    add_file(repository, name)
+
+    assert git_commit(repository).uncommitted
+
+
+@pytest.mark.parametrize("name", ["code.py", "runs/README.md", "runs/old/run.json"])
+@pytest.mark.parametrize("change", ["modified", "deleted", "staged"])
+def test_a_change_to_a_tracked_file_is_uncommitted(repository, name, change):
+    path = repository / name
+    if change == "deleted":
+        path.unlink()
+    else:
+        path.write_text("x = 2\n", encoding="utf-8")
+    if change == "staged":
+        git(repository, "add", name)
+
+    assert git_commit(repository).uncommitted
+
+
+def test_a_new_file_of_runs_that_is_staged_is_uncommitted(repository):
+    add_file(repository, "runs/new.json")
+    git(repository, "add", "runs")
+
+    assert git_commit(repository).uncommitted
 
 
 def test_a_folder_without_git_is_refused(tmp_path, monkeypatch):

@@ -22,7 +22,7 @@ The systems are `model-alone`, `basic-rag` and `cite-or-abstain`.
 | `system_prompt` | the exact instructions given to the model |
 | `threshold` | only for `cite-or-abstain`, otherwise `null` |
 | `search` | search settings and index information, `null` for `model-alone` |
-| `commit` | `hash` of the code, and `uncommitted`: whether the tree had changes |
+| `commit` | `hash` of the code, and `uncommitted`: whether the tree had changes (new files in `runs/` aside) |
 | `warm_up` | whether the model was called once, unmeasured, before the first question |
 | `complete` | `false` if the run stopped before the last question |
 
