@@ -29,3 +29,19 @@ dev = [
 local = [
     "sentence-transformers>=6.3.0",
 ]
+# The image of the local assistant: the same packages, with torch built for the CPU only
+docker = [
+    "sentence-transformers>=6.3.0",
+    "torch>=2.16.0",
+]
+
+[tool.uv]
+conflicts = [[{ group = "local" }, { group = "docker" }]]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", group = "docker" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
