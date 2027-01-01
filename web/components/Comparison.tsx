@@ -16,7 +16,12 @@ export function Comparison({ results, lang }: { results: Results; lang: Lang }) 
   const t = TEXTS[lang];
   const { scores, totals, settings } = results;
   const rows = t.compare.rows;
-  const none = <span className="none">{t.compare.notApplicable}</span>;
+  const none = (
+    <>
+      <span aria-hidden="true">—</span>
+      <span className="hidden">{t.compare.notApplicable}</span>
+    </>
+  );
   const count = (value: number, of: number) => <Count count={value} of={of} lang={lang} />;
   const ratio = (value: number, of: number) => (
     <>

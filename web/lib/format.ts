@@ -16,5 +16,8 @@ export function number(value: number, lang: Lang, digits = 1): string {
 export function date(value: string, lang: Lang): string {
   const day = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(day.getTime())) return value;
-  return new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "long", timeZone: "UTC" }).format(day);
+  const format = new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "long", timeZone: "UTC" });
+  const text = format.format(day);
+  // French writes the first day of a month as an ordinal.
+  return lang === "fr" ? text.replace(/^1 /, "1er ") : text;
 }

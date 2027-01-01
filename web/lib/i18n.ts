@@ -99,7 +99,6 @@ type Texts = {
     title: string;
     intro: string;
     steps: (limit: number, threshold: string) => { name: string; text: string; stop?: string }[];
-    stopLabel: string;
   };
   limits: {
     title: string;
@@ -168,7 +167,10 @@ const fr: Texts = {
       median: "Temps de réponse médian",
     },
     seconds: "s",
-    falseAssumption: (n) => `Les ${n} questions qui partent d’une idée fausse`,
+    falseAssumption: (n) =>
+      n === 1
+        ? "La question qui part d’une idée fausse"
+        : `Les ${n} questions qui partent d’une idée fausse`,
     points: (all, answerable, questions, n) =>
       `Une question sur ${questions} vaut ${all} points, une sur ${n} vaut ${answerable} points : un petit écart ne prouve rien.`,
     time: "Le temps médian dépend de l’ordinateur qui a fait les mesures.",
@@ -280,7 +282,7 @@ const fr: Texts = {
     cause: "Cause probable",
     noCause: "Les données enregistrées ne désignent pas de cause.",
     sheetMissed: (sheets) =>
-      `La fiche de la réponse officielle (${sheets}) n’est pas parmi les fiches trouvées.`,
+      `La fiche de référence (${sheets}) n’est pas parmi les fiches trouvées ; une autre fiche peut contenir la même règle.`,
     rejected: (why) => `Une affirmation a été retirée. ${why}`,
     unsupported: {
       partial: "Une citation ne prouve qu’en partie son affirmation.",
@@ -323,7 +325,6 @@ const fr: Texts = {
         stop: "Si une affirmation indispensable a été retirée : pas de réponse.",
       },
     ],
-    stopLabel: "Sinon",
   },
   limits: {
     title: "Les limites",
@@ -404,7 +405,10 @@ const en: Texts = {
       median: "Median answer time",
     },
     seconds: "s",
-    falseAssumption: (n) => `The ${n} questions that start from a false assumption`,
+    falseAssumption: (n) =>
+      n === 1
+        ? "The question that starts from a false assumption"
+        : `The ${n} questions that start from a false assumption`,
     points: (all, answerable, questions, n) =>
       `One question out of ${questions} is ${all} points, one out of ${n} is ${answerable} points: a small gap proves nothing.`,
     time: "The median time depends on the computer that ran the measures.",
@@ -515,7 +519,7 @@ const en: Texts = {
     cause: "Likely cause",
     noCause: "The saved data points to no cause.",
     sheetMissed: (sheets) =>
-      `The sheet of the official answer (${sheets}) is not among the sheets found.`,
+      `The reference sheet (${sheets}) is not among the sheets found; another sheet may state the same rule.`,
     rejected: (why) => `A statement was removed. ${why}`,
     unsupported: {
       partial: "A quote supports only part of its statement.",
@@ -558,7 +562,6 @@ const en: Texts = {
         stop: "If a needed statement was removed: no answer.",
       },
     ],
-    stopLabel: "Otherwise",
   },
   limits: {
     title: "Limits",

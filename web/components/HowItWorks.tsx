@@ -16,11 +16,7 @@ export function HowItWorks({ results, lang }: { results: Results; lang: Lang }) 
               <strong>{step.name}</strong>
               <span>{step.text}</span>
             </div>
-            {step.stop && (
-              <p className="stop">
-                <span className="label">{t.stopLabel}</span> {step.stop}
-              </p>
-            )}
+            {step.stop && <p className="stop">{step.stop}</p>}
           </li>
         ))}
       </ol>

@@ -117,6 +117,8 @@ test("a refusal gives its reason, the removed statements and the closest sheets"
 
 test("quotes are highlighted in their passage", async ({ page }) => {
   await page.goto("#T01");
+  // The page has started: only then is a change of address sure to be followed.
+  await expect(detail(page).locator("h3")).toBeFocused();
   const answer = detail(page).locator(".answer").nth(2);
   await expect(answer.locator(".passage mark")).toHaveText(
     "Le seuil d'exemple est de 15 000 € pour l'année en cours.",

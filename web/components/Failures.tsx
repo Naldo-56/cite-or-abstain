@@ -44,13 +44,15 @@ export function Failures({ results, lang }: { results: Results; lang: Lang }) {
                     {question.id} <span lang="fr">{question.question}</span>
                   </a>
                 </h3>
-                <p className="tag tag-wrong">{t.kinds[kind]}</p>
+                <p className={kind === "partial" ? "tag tag-partial" : "tag tag-wrong"}>
+                  {t.kinds[kind]}
+                </p>
                 {note && (
                   <p>
                     <span className="label">{t.note}</span> <span lang="fr">{note}</span>
                   </p>
                 )}
-                <p className="label">{t.cause}</p>
+                <h4>{t.cause}</h4>
                 {causes.length === 0 ? (
                   <p>{t.noCause}</p>
                 ) : (

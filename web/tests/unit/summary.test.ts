@@ -59,7 +59,8 @@ test("percentages are rounded and written as the language does", () => {
 });
 
 test("dates are written out without moving to another day", () => {
-  assert.equal(date("2027-01-01", "fr"), "1 janvier 2027");
+  assert.equal(date("2027-01-01", "fr"), "1er janvier 2027");
   assert.equal(date("2027-01-01T23:59:00+00:00", "en"), "1 January 2027");
+  assert.equal(date("2027-01-21", "fr"), "21 janvier 2027");
   assert.equal(date("unknown", "en"), "unknown");
 });

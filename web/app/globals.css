@@ -129,8 +129,16 @@ main:focus {
   font-size: 1.1rem;
 }
 
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .muted,
-.none,
 .percent {
   color: var(--muted);
 }
@@ -208,6 +216,11 @@ main:focus {
   padding: 0;
   margin: 0.4rem 0 0;
   font-size: 0.95rem;
+}
+
+.swatch.fill-error {
+  border-width: 2px;
+  border-style: dotted;
 }
 
 .swatch {
@@ -298,7 +311,6 @@ footer dd {
 
 .label {
   font-weight: 600;
-  margin-right: 0.25rem;
 }
 
 .label::after {
@@ -545,4 +557,8 @@ mark {
   margin: 0.35rem 0 0 1rem;
   font-size: 0.95rem;
   color: var(--muted);
+}
+
+.stop::before {
+  content: "↳ " / "";
 }
